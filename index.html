@@ -216,6 +216,7 @@ dialog form{padding:22px;max-height:86vh;overflow-y:auto}
     <div style="margin-top:20px"><button class="btn g" style="width:100%">Enter WorkQuest</button></div>
     <p class="mut" style="margin:14px 0 0">WorkQuest records only what you do in the app: login and logout, breaks, fixed and to-do tasks, task timers, timeline entries, daily reports and next-day plans. Your manager can view these records. Nothing runs in the background.</p>
   </form>
+  <div id="authBox" class="card hide"></div>
 </div>
 
 <div id="appView" class="shell hide">
@@ -241,6 +242,7 @@ dialog form{padding:22px;max-height:86vh;overflow-y:auto}
 <div id="toast" class="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 {
 const TZ='Asia/Kolkata';
@@ -294,10 +296,11 @@ function dedupeFixed(st){const seen={};st.tasks=st.tasks.filter(t=>{if(t.type!==
   if(!seen[k]){seen[k]=t;return true}const keep=seen[k];if(t.sessions.length>keep.sessions.length||t.status==='Completed'&&keep.status!=='Completed'){Object.assign(keep,t)}return false})}
 
 /* ---------- storage ---------- */
-let S=blank(),docRef=null,writing=false,dirty=false,saveT=null,MODE='local',IS_ADMIN=false,USER=null,DB=null,CONF=null,confRef=null,SAMPLE=null;
-try{const raw=localStorage.getItem(LKEY);if(raw)S=normalize(JSON.parse(raw))}catch(e){}
+const inClaude=!!(window.claude&&window.claude.use);
+let S=blank(),docRef=null,writing=false,dirty=false,saveT=null,MODE=inClaude?'local':'supa-loading',IS_ADMIN=false,USER=null,DB=null,CONF=null,confRef=null,SAMPLE=null;
+if(inClaude){try{const raw=localStorage.getItem(LKEY);if(raw)S=normalize(JSON.parse(raw))}catch(e){}}
 dedupeFixed(S);
-function save(){S.savedAt=now();try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}if(docRef){dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,700)}}
+function save(){S.savedAt=now();try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}if(isSupa()){dirty=true;clearTimeout(saveT);saveT=setTimeout(supaFlush,700);return}if(docRef){dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,700)}}
 async function flush(){
   if(!docRef||writing||!dirty)return;writing=true;dirty=false;
   const json=JSON.stringify(S);
@@ -306,10 +309,139 @@ async function flush(){
   writing=false;if(dirty)flush();
 }
 function setSync(t){const p=$('#syncPill');if(p)p.textContent=t}
-const inClaude=!!(window.claude&&window.claude.use);
 const org=()=>CONF||{templates:S.settings.fixedTemplates,eodTime:S.settings.eodTime,workingDays:S.settings.workingDays};
+/* ---------- Supabase sync (hosted phone/laptop version) ---------- */
+const SUPA_URL='https://gfcepafjboomtbjujfkf.supabase.co',SUPA_KEY='sb_publishable_7ly1FxJ1u-nrj4KL6cMZdw_ZPwtAGOM';
+let sb=null,SUID=null,AUTH={mode:'signin',msg:'',err:'',busy:false},retryT=null;
+const lkey=()=>MODE==='supa'&&SUID?LKEY+'_'+SUID:LKEY;
+const isSupa=()=>MODE==='supa';
+async function supaBoot(){
+  if(!window.supabase){MODE='supa-auth';AUTH.err="Couldn't reach the WorkQuest server. Check your internet connection and reload.";render();return}
+  sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'wq-auth'}});
+  sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){AUTH.recover=true;setTimeout(newPasswordDialog,300)}});
+  let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
+  if(session)await supaLoad(session.user);else{MODE='supa-auth';render()}
+}
+function cacheFor(id){try{return JSON.parse(localStorage.getItem(LKEY+'_'+id)||'null')}catch(e){return null}}
+async function supaLoad(user){
+  SUID=user.id;
+  let p=null,st=null,o=null,offline=false,loadErr='';
+  try{
+    const r=await Promise.all([sb.from('profiles').select('*').eq('id',user.id).maybeSingle(),sb.from('employee_state').select('data,saved_at').eq('user_id',user.id).maybeSingle(),sb.from('org_settings').select('*').eq('id',1).maybeSingle()]);
+    if(r[0].error||r[1].error)throw r[0].error||r[1].error;
+    p=r[0].data;st=r[1].data;o=r[2].data;
+    if(!p){const md=user.user_metadata||{};const ins=await sb.from('profiles').insert({id:user.id,email:user.email,full_name:md.full_name||'',emp_id:md.emp_id||'',designation:md.designation||'',department:md.department||''}).select().maybeSingle();p=ins.data||{full_name:md.full_name,emp_id:md.emp_id,designation:md.designation,department:md.department,role:'employee'}}
+  }catch(e){offline=true;loadErr=e_msg(e)}
+  const cache=cacheFor(user.id);
+  if(offline&&!cache){MODE='supa-auth';AUTH.err=/relation|does not exist|schema cache|Could not find the table/i.test(loadErr)?'The database is not set up yet. Run the setup script in Supabase first.':"Couldn't load your data. Check your internet connection and try again.";render();return}
+  let base=st&&st.data?st.data:null,baseAt=st?Number(st.saved_at)||0:0;
+  if(cache&&(!base||(cache.savedAt||0)>baseAt))base=cache;
+  let migrated=false;
+  if(!base&&!localStorage.getItem(LKEY+'_migrated')){try{const lg=JSON.parse(localStorage.getItem(LKEY)||'null');if(lg&&lg.tasks&&lg.tasks.length){base=lg;migrated=true}}catch(e){}}
+  S=normalize(base||{});dedupeFixed(S);
+  IS_ADMIN=(p&&p.role==='admin')||(offline&&cache&&cache.profile&&cache.profile.role==='admin');
+  const pr=p||{};S.profile={name:pr.full_name||S.profile?.name||user.email.split('@')[0],empId:pr.emp_id||S.profile?.empId||'',designation:pr.designation??S.profile?.designation??'',department:pr.department??S.profile?.department??'',email:user.email,role:IS_ADMIN?'Admin':'Employee'};
+  if(o)CONF={templates:Array.isArray(o.templates)&&o.templates.length?o.templates:defTemplates(),eodTime:o.eod_time||'20:00',workingDays:Array.isArray(o.working_days)&&o.working_days.length?o.working_days:[1,2,3,4,5,6]};
+  MODE='supa';
+  if(migrated){try{localStorage.setItem(LKEY+'_migrated','1')}catch(e){}}
+  ensureFixed();save();
+  setSync(offline?'Offline · saved on this device':'Synced');
+  if(!location.hash)location.hash='today';
+  render();
+  if(migrated)toast('Your earlier entries on this device were added to your account');
+}
+const e_msg=x=>x&&x.message||'';
+async function supaFlush(){
+  if(!sb||!SUID||writing||!dirty)return;writing=true;dirty=false;
+  const at=S.savedAt;
+  const {error}=await sb.from('employee_state').upsert({user_id:SUID,data:S,saved_at:at,updated_at:new Date().toISOString()});
+  writing=false;
+  if(error){dirty=true;setSync('Offline · will sync');clearTimeout(retryT);retryT=setTimeout(supaFlush,15000);return}
+  setSync('Synced');if(dirty)supaFlush();
+}
+async function supaPull(){
+  if(!isSupa()||dirty||writing)return;
+  try{
+    const [r,o]=await Promise.all([sb.from('employee_state').select('data,saved_at').eq('user_id',SUID).maybeSingle(),sb.from('org_settings').select('*').eq('id',1).maybeSingle()]);
+    if(o.data)CONF={templates:Array.isArray(o.data.templates)&&o.data.templates.length?o.data.templates:defTemplates(),eodTime:o.data.eod_time||'20:00',workingDays:Array.isArray(o.data.working_days)&&o.data.working_days.length?o.data.working_days:[1,2,3,4,5,6]};
+    if(r.data&&Number(r.data.saved_at)>(S.savedAt||0)&&!dirty){const prof=S.profile;S=normalize(r.data.data);dedupeFixed(S);S.profile=Object.assign({},S.profile,prof);try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}if(ensureFixed())save();render();setSync('Synced')}
+    else if(o.data){if(ensureFixed()){save();render()}}
+  }catch(e){}
+}
+function authHtml(){
+  const m=AUTH.mode,b=AUTH.busy?'disabled':'';
+  if(MODE==='supa-loading')return `<p class="mut"><span class="spin"></span> Loading WorkQuest…</p>`;
+  const msg=(AUTH.err?`<p class="c-r" style="margin:0 0 10px;font-weight:600">${esc(AUTH.err)}</p>`:'')+(AUTH.msg?`<p class="c-g" style="margin:0 0 10px;font-weight:600">${esc(AUTH.msg)}</p>`:'');
+  if(m==='reset')return `<h3 style="text-transform:none;font-size:20px;margin-bottom:6px">Reset password</h3>${msg}
+   <label for="aE">Work email</label><input id="aE" value="${esc(AUTH.vals?.aE||'')}" type="email" autocomplete="email" required>
+   <div style="margin-top:18px"><button class="btn g" style="width:100%" data-auth="reset" ${b}>Send reset link</button></div>
+   <p class="mut" style="margin:14px 0 0"><a href="#" data-amode="signin">Back to sign in</a></p>`;
+  if(m==='signup')return `<h3 style="text-transform:none;font-size:20px;margin-bottom:6px">Create your account</h3>${msg}
+   <label for="aN">Full name</label><input id="aN" value="${esc(AUTH.vals?.aN||'')}" required autocomplete="name">
+   <div class="two"><div><label for="aI">Employee ID</label><input id="aI" value="${esc(AUTH.vals?.aI||'')}" required placeholder="e.g. TAT-014"></div><div><label for="aDp">Department</label><input id="aDp" value="${esc(AUTH.vals?.aDp||'')}" placeholder="e.g. Marketing"></div></div>
+   <label for="aDs">Designation</label><input id="aDs" value="${esc(AUTH.vals?.aDs||'')}" placeholder="e.g. Marketing executive">
+   <label for="aE">Work email</label><input id="aE" value="${esc(AUTH.vals?.aE||'')}" type="email" autocomplete="email" required>
+   <label for="aP">Password (at least 8 characters)</label><input id="aP" type="password" autocomplete="new-password" minlength="8" required>
+   <div style="margin-top:18px"><button class="btn g" style="width:100%" data-auth="signup" ${b}>Create account</button></div>
+   <p class="mut" style="margin:14px 0 0">Already have an account? <a href="#" data-amode="signin">Sign in</a></p>`;
+  return `<h3 style="text-transform:none;font-size:20px;margin-bottom:6px">Sign in</h3>${msg}
+   <label for="aE">Work email</label><input id="aE" value="${esc(AUTH.vals?.aE||'')}" type="email" autocomplete="email" required>
+   <label for="aP">Password</label><input id="aP" type="password" autocomplete="current-password" required>
+   <div style="margin-top:18px"><button class="btn g" style="width:100%" data-auth="signin" ${b}>Sign in</button></div>
+   <p class="mut" style="margin:14px 0 0"><a href="#" data-amode="reset">Forgot password?</a> · New here? <a href="#" data-amode="signup">Create account</a></p>
+   <p class="mut" style="margin:14px 0 0;font-size:13px">WorkQuest records only what you do in the app: attendance, breaks, tasks, timers, reports and next-day plans. Your admin can view these records.</p>`;
+}
+function renderAuth(){$('#loginForm').classList.add('hide');const box=$('#authBox');box.classList.remove('hide');box.innerHTML=authHtml()}
+async function doAuth(kind){
+  const g=id=>($('#'+id)?.value||'').trim();
+  const vals={aN:g('aN'),aI:g('aI'),aDs:g('aDs'),aDp:g('aDp'),aE:g('aE')};AUTH.vals=vals;
+  const v=id=>vals[id]||'';
+  AUTH.err='';AUTH.msg='';
+  const email=v('aE'),pw=$('#aP')?.value||'';
+  if(!email)return(AUTH.err='Enter your email.',renderAuth());
+  AUTH.busy=true;renderAuth();
+  try{
+    if(kind==='signin'){
+      const {data,error}=await sb.auth.signInWithPassword({email,password:pw});
+      if(error)throw error;AUTH.busy=false;await supaLoad(data.user);return;
+    }
+    if(kind==='signup'){
+      if(!v('aN')||!v('aI'))throw new Error('Enter your full name and employee ID.');
+      if(pw.length<8)throw new Error('Password must be at least 8 characters.');
+      const {data,error}=await sb.auth.signUp({email,password:pw,options:{data:{full_name:v('aN'),emp_id:v('aI'),designation:v('aDs'),department:v('aDp')},emailRedirectTo:location.href.split('#')[0]}});
+      if(error)throw error;
+      AUTH.busy=false;
+      if(data.session){await supaLoad(data.user);return}
+      AUTH.mode='signin';AUTH.msg='Account created. Check your email to confirm it, then sign in.';renderAuth();return;
+    }
+    if(kind==='reset'){
+      const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]});
+      if(error)throw error;AUTH.mode='signin';AUTH.msg='If that email has an account, a reset link is on its way.';
+    }
+  }catch(e){const m=e&&e.message||'Something went wrong.';AUTH.err=/invalid login/i.test(m)?'Wrong email or password.':/already registered/i.test(m)?'That email already has an account. Sign in instead.':/fetch|network/i.test(m)?"Couldn't reach the server. Check your internet.":m}
+  AUTH.busy=false;renderAuth();
+}
+function newPasswordDialog(){
+  dialog(`<h3 style="text-transform:none;font-size:20px">Set a new password</h3><label for="np">New password (at least 8 characters)</label><input id="np" type="password" minlength="8" autocomplete="new-password" required>`,f=>{
+    const pw=f.querySelector('#np').value;if(pw.length<8){toast('At least 8 characters');return false}
+    sb.auth.updateUser({password:pw}).then(({error})=>toast(error?error.message:'Password updated'));
+  },'Save password');
+}
+$('#authBox').addEventListener('click',e=>{const a=e.target.closest('[data-amode]');if(a){e.preventDefault();AUTH.mode=a.dataset.amode;AUTH.err='';AUTH.msg='';renderAuth();return}const b=e.target.closest('[data-auth]');if(b){e.preventDefault();doAuth(b.dataset.auth)}});
+$('#authBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();const b=$('#authBox [data-auth]');if(b)doAuth(b.dataset.auth)}});
+let empLoadAt=0;
+async function loadEmps(force){
+  if(!force&&now()-empLoadAt<15000)return;empLoadAt=now();
+  const [a,b]=await Promise.all([sb.from('employee_state').select('user_id,data,saved_at'),sb.from('profiles').select('*')]);
+  if(a.error||b.error){adminErr='Could not load employee records: '+e_msg(a.error||b.error);render();return}
+  const P={};(b.data||[]).forEach(p=>P[p.id]=p);const E={};
+  (a.data||[]).forEach(r=>{try{const st=normalize(r.data);dedupeFixed(st);E[r.user_id]=st}catch(e){}});
+  Object.values(P).forEach(p=>{const st=E[p.id]||normalize({});st.profile=Object.assign({},st.profile||{},{name:p.full_name||st.profile?.name||p.email,empId:p.emp_id||st.profile?.empId||'',designation:p.designation||'',department:p.department||'',email:p.email});E[p.id]=st});
+  EMPS=E;adminErr='';if(['admin','adminexport'].includes(route()))render();
+}
+
 (async()=>{
-  if(!inClaude){if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});return}
+  if(!inClaude){if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});await supaBoot();return}
   try{
     const [d,u,sm]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('sample')]);
     USER=u;SAMPLE=sm;IS_ADMIN=u?!!(await u.canEdit()):false;
@@ -928,15 +1060,16 @@ V.alerts=()=>{
    <section class="card"><h3>Phone notifications</h3><p class="mut" style="margin-bottom:0">${inClaude?'Inside Claude, reminders show in the app. Phone pop-ups need the installed phone version.':perm==='granted'?'Allowed ✓ Reminders appear as phone notifications while WorkQuest is open or running in the background.':perm==='denied'?'Blocked. Turn them on in your phone settings for this app.':perm==='unsupported'?'Not supported in this browser. On iPhone, install WorkQuest to your home screen first.':'<button class="btn s g" data-act="perm">Enable notifications</button>'}</p></section></div></div>`;
 };
 function templateEditor(){
-  const tpl=org().templates.slice().sort(byOrder);const ro=MODE==='cloud'&&!IS_ADMIN;
+  const tpl=org().templates.slice().sort(byOrder);const ro=(MODE==='cloud'||MODE==='supa')&&!IS_ADMIN;
   return `<section class="card"><h3>Fixed task template ${ro?'':'(admin)'}</h3><p class="mut">${ro?'Set by your admin. These are added to your day automatically.':'These tasks are added for every employee on each working day. Changes apply from the next time the app opens.'}</p>
-   <div class="list">${tpl.map((t,i)=>`<div class="row sb" style="flex-wrap:nowrap"><div style="${t.active?'':'opacity:.5'}"><b>${esc(t.title)}</b>${t.active?'':' <span class="tag">Inactive</span>'}</div>${ro?'':`<div class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn s ghost" data-tup="${t.id}" aria-label="Move up" ${i===0?'disabled':''}>▲</button><button class="btn s ghost" data-tdn="${t.id}" aria-label="Move down" ${i===tpl.length-1?'disabled':''}>▼</button><button class="btn s ghost" data-tedit="${t.id}">Edit</button><button class="btn s ghost" data-ttog="${t.id}">${t.active?'Deactivate':'Activate'}</button></div>`}</div>`).join('')}</div>
+   <div class="list">${tpl.map((t,i)=>`<div class="row sb"><div style="${t.active?'':'opacity:.5'};min-width:160px;flex:1"><b>${esc(t.title)}</b>${t.active?'':' <span class="tag">Inactive</span>'}</div>${ro?'':`<div class="row" style="gap:4px"><button class="btn s ghost" data-tup="${t.id}" aria-label="Move up" ${i===0?'disabled':''}>▲</button><button class="btn s ghost" data-tdn="${t.id}" aria-label="Move down" ${i===tpl.length-1?'disabled':''}>▼</button><button class="btn s ghost" data-tedit="${t.id}">Edit</button><button class="btn s ghost" data-ttog="${t.id}">${t.active?'Deactivate':'Activate'}</button></div>`}</div>`).join('')}</div>
    ${ro?'':'<button class="btn s p" data-act="taddfx" style="margin-top:10px">+ Add fixed task</button>'}
    <div class="two" style="margin-top:8px"><div><label for="oEod">End-of-day reminder time</label><input type="time" id="oEod" value="${org().eodTime}" ${ro?'disabled':''}></div>
    <div><label>Working days</label><div class="chips">${DOW.map((d,i)=>`<button class="chip ${org().workingDays.includes(i)?'on':''}" ${ro?'disabled':''} data-wday="${i}">${d}</button>`).join('')}</div></div></div></section>`;
 }
 async function saveOrg(c){
-  if(MODE==='cloud'){if(!IS_ADMIN)return;CONF=c;try{await confRef.set({templates:c.templates,eodTime:c.eodTime,workingDays:c.workingDays,updatedAt:now()})}catch(e){toast('Could not save admin settings')}}
+  if(MODE==='supa'){if(!IS_ADMIN)return;CONF=c;const {error}=await sb.from('org_settings').upsert({id:1,templates:c.templates,eod_time:c.eodTime,working_days:c.workingDays,updated_at:new Date().toISOString()});if(error)toast('Could not save admin settings: '+error.message)}
+  else if(MODE==='cloud'){if(!IS_ADMIN)return;CONF=c;try{await confRef.set({templates:c.templates,eodTime:c.eodTime,workingDays:c.workingDays,updatedAt:now()})}catch(e){toast('Could not save admin settings')}}
   else{S.settings.fixedTemplates=c.templates;S.settings.eodTime=c.eodTime;S.settings.workingDays=c.workingDays}
   S.audit.push({at:now(),actor:S.profile.name,record:'Fixed template',id:'org',field:'settings',old:'',new:JSON.stringify(c).slice(0,400),reason:'Admin change'});
   ensureFixed();save();render();
@@ -960,20 +1093,21 @@ V.settings=()=>{
   <section class="card"><h3>Profile</h3>
    <div class="two"><div><label for="pN">Name</label><input id="pN" value="${esc(p.name)}"></div><div><label for="pI">Employee ID</label><input id="pI" value="${esc(p.empId)}"></div></div>
    <div class="two"><div><label for="pD">Designation</label><input id="pD" value="${esc(p.designation||'')}"></div><div><label for="pDp">Department</label><input id="pDp" value="${esc(p.department||'')}"></div></div>
-   <div class="row" style="margin-top:14px"><button class="btn s g" data-act="saveprof">Save profile</button><button class="btn s ghost" data-act="signout">Switch user</button></div>
+   <div class="row" style="margin-top:14px"><button class="btn s g" data-act="saveprof">Save profile</button><button class="btn s ghost" data-act="signout">${isSupa()?'Sign out':'Switch user'}</button></div>
   </section></div>
   <div style="display:grid;gap:18px;align-content:start">
   ${templateEditor()}
-  <section class="card"><h3>Your data</h3><p class="mut" style="margin-bottom:0">${MODE==='cloud'?'Synced to your Claude account, so it follows you on any device where you open this link.':'Saved on this device only. Export to Excel regularly as a backup.'} ${S.audit.length} audit entries kept.</p></section>
+  <section class="card"><h3>Your data</h3><p class="mut" style="margin-bottom:0">${MODE==='supa'?`Signed in as ${esc(S.profile.email||'')}${IS_ADMIN?' (admin)':''}. Synced to the WorkQuest database, so it follows you on your laptop and phone.`:MODE==='cloud'?'Synced to your Claude account, so it follows you on any device where you open this link.':'Saved on this device only. Export to Excel regularly as a backup.'} ${S.audit.length} audit entries kept.</p></section>
   </div></div>`;
 };
 V.more=()=>`<h2 style="margin-bottom:16px">More</h2><div class="card list">${NAV.filter(([k])=>!['today','tasks','report','timeline'].includes(k)&&(k!=='admin'||showAdmin())).map(([k,l,i])=>`<a href="#${k}" class="row" style="text-decoration:none;color:var(--ink);font-weight:700;padding:14px 0"><svg width="20" height="20" style="color:var(--green)"><use href="#${i}"/></svg>${l}</a>`).join('')}</div>`;
 
 /* ---------- admin ---------- */
 let EMPS={},empUnsub=null,adminSel=null,adminErr='',adDate=null,adDept='All',adQ='';
-function showAdmin(){return MODE==='cloud'&&IS_ADMIN}
+function showAdmin(){return (MODE==='cloud'||MODE==='supa')&&IS_ADMIN}
 function empList(){return Object.entries(EMPS).map(([key,st])=>({key,st})).filter(e=>e.st.profile).sort((a,b)=>(a.st.profile.name||'').localeCompare(b.st.profile.name||''))}
 function subscribeEmps(){
+  if(MODE==='supa'){loadEmps();return}
   if(empUnsub||!DB)return;
   const t=setTimeout(()=>{adminErr='Employee records are taking a while to load.';if(route()==='admin')render()},10000);
   empUnsub=DB.collection('emp').onSnapshot(snap=>{clearTimeout(t);adminErr='';EMPS={};snap.docs.forEach(d=>{try{const st=normalize(JSON.parse(d.data().json));dedupeFixed(st);EMPS[d.id]=st}catch(e){}});if(['admin','adminexport'].includes(route()))render()},e=>{clearTimeout(t);adminErr='Could not load employee records.';render()});
@@ -981,7 +1115,7 @@ function subscribeEmps(){
 function empStatus(st,k){const d=st.days[k];if(!d||!d.login)return [k===today()?'Not logged in':'Absent','c-r'];if(d.logout)return ['Logged out','mut'];if(k!==today())return ['Incomplete','c-a'];if(openBreak(d))return ['On break','c-a'];return ['Working','c-g']}
 function planStatus(st,k){const nd=nextWorkDay(k);const ts=st.todo[nd];if(ts&&ts.status==='SUBMITTED')return ['Prepared','st-ok',ts.reminder||'—'];if(ts&&ts.skippedAt)return ['Skipped · pending','st-pend',ts.reminder||'Scheduled'];return ['Pending','st-no',ts?.reminder||(hhmm(now())>=org().eodTime&&k===today()?'Due':'Not yet due')]}
 V.admin=()=>{
-  if(!showAdmin())return `<h2>Admin dashboard</h2><section class="card" style="margin-top:16px"><p>The admin dashboard is for the WorkQuest owner and editors.</p><p class="mut">${inClaude?'Your account has employee access to this app.':'This installed copy keeps data on this phone only, so it has no team view. Open the shared WorkQuest link in Claude to see all employees. Fixed-task templates for this device are in Settings.'}</p></section>`;
+  if(!showAdmin())return `<h2>Admin dashboard</h2><section class="card" style="margin-top:16px"><p>The admin dashboard is for the WorkQuest owner and editors.</p><p class="mut">${inClaude||isSupa()?'Your account has employee access. Ask your admin if you need admin rights.':'This copy keeps data on this device only.'}</p></section>`;
   subscribeEmps();
   const k=adDate||today();
   if(adminSel&&EMPS[adminSel])return adminDetail(adminSel,k);
@@ -1083,6 +1217,7 @@ function navHtml(){
 }
 let lastDay=today();
 function render(){
+  if(MODE==='supa-loading'||MODE==='supa-auth'){$('#loginView').classList.remove('hide');$('#appView').classList.add('hide');renderAuth();return}
   if(!S.profile){$('#loginView').classList.remove('hide');$('#appView').classList.add('hide');return}
   $('#loginView').classList.add('hide');$('#appView').classList.remove('hide');
   const r=route();navHtml();
@@ -1139,9 +1274,10 @@ $('#main').addEventListener('click',e=>{
   else if(A==='readall'){S.notifs.forEach(n=>n.read=true);save();render()}
   else if(A==='testrem'){const l=pendingForRemind();if(!l.length)return toast('No pending tasks to remind you about');fireReminder(l)}
   else if(A==='perm'){try{Notification.requestPermission().then(()=>render())}catch(x){}}
-  else if(A==='saveprof'){Object.assign(S.profile,{name:$('#pN').value.trim()||S.profile.name,empId:$('#pI').value.trim()||S.profile.empId,designation:$('#pD').value.trim(),department:$('#pDp').value.trim()});save();render();toast('Profile saved')}
+  else if(A==='saveprof'){Object.assign(S.profile,{name:$('#pN').value.trim()||S.profile.name,empId:$('#pI').value.trim()||S.profile.empId,designation:$('#pD').value.trim(),department:$('#pDp').value.trim()});save();if(isSupa())sb.from('profiles').update({full_name:S.profile.name,emp_id:S.profile.empId,designation:S.profile.designation,department:S.profile.department}).eq('id',SUID).then(({error})=>{if(error)toast('Profile saved on device; server update failed')});render();toast('Profile saved')}
   else if(A==='saveai'){S.settings.aiKey=$('#aiK').value.trim();S.settings.aiModel=$('#aiM').value.trim()||'claude-sonnet-5-5';save();render();toast('AI settings saved on this device')}
   else if(A==='clearai'){S.settings.aiKey='';save();render();toast('Key removed')}
+  else if(A==='signout'&&isSupa())ask('Sign out?','Your records are saved to your account. Sign in again on any device to continue.',async()=>{clearTimeout(saveT);await supaFlush();await sb.auth.signOut();S=blank();SUID=null;IS_ADMIN=false;EMPS={};CONF=null;MODE='supa-auth';AUTH={mode:'signin',msg:'Signed out.',err:'',busy:false};hideRemind();render()},'Sign out');
   else if(A==='signout')ask('Switch user?','Your records stay saved. Signing in with a different employee ID on this device starts a fresh record.',()=>{const p=S.profile;S.profile=null;save();render();if(p){$('#lName').value=p.name;$('#lId').value=p.empId}},'Switch');
   else if(A==='taddfx')addPrompt('Add fixed task','Task name',v=>{const c=cloneOrg();c.templates.push({id:'fx'+uid(),title:v,active:true,order:c.templates.length?Math.max(...c.templates.map(t=>t.order))+1:0});saveOrg(c)});
   else if(D.tedit){const c=cloneOrg();const t=c.templates.find(x=>x.id===D.tedit);addPrompt('Edit fixed task','Task name',v=>{t.title=v;saveOrg(c)},t.title)}
@@ -1174,10 +1310,12 @@ $('#main').addEventListener('change',e=>{
   else if(id==='sSt'){st.start=v;save()}else if(id==='sEn'){st.end=v;save()}
 });
 addEventListener('hashchange',()=>{if(route()!=='admin')adminSel=null;render();scrollTo(0,0)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){supaPull();tick()}else if(isSupa()&&dirty){clearTimeout(saveT);supaFlush()}});
+setInterval(()=>{if(!document.hidden)supaPull()},90000);
+addEventListener('online',()=>{if(isSupa()){dirty=true;supaFlush()}});
 if(S.profile&&ensureFixed())save();
 setInterval(tick,1000);
-setInterval(()=>{if(route()==='admin'&&S.profile)render()},30000);
+setInterval(()=>{if(route()==='admin'&&S.profile){if(isSupa())loadEmps();render()}},30000);
 render();
 }
 
