@@ -309,7 +309,8 @@ async function flush(){
   writing=false;if(dirty)flush();
 }
 function setSync(t){const p=$('#syncPill');if(p)p.textContent=t}
-const org=()=>CONF||{templates:S.settings.fixedTemplates,eodTime:S.settings.eodTime,workingDays:S.settings.workingDays};
+const companyOrg=()=>CONF||{templates:S.settings.fixedTemplates,eodTime:S.settings.eodTime,workingDays:S.settings.workingDays,officeStart:S.settings.officeStart||'09:30'};
+const org=()=>{const c=companyOrg();return USER_FIXED?Object.assign({},c,{templates:USER_FIXED}):c};
 /* ---------- Supabase sync (hosted phone/laptop version) ---------- */
 const SUPA_URL='https://gfcepafjboomtbjujfkf.supabase.co',SUPA_KEY='sb_publishable_7ly1FxJ1u-nrj4KL6cMZdw_ZPwtAGOM';
 let sb=null,SUID=null,AUTH={mode:'signin',msg:'',err:'',busy:false},retryT=null;
@@ -341,7 +342,8 @@ async function supaLoad(user){
   S=normalize(base||{});dedupeFixed(S);
   IS_ADMIN=(p&&p.role==='admin')||(offline&&cache&&cache.profile&&cache.profile.role==='admin');
   const pr=p||{};S.profile={name:pr.full_name||S.profile?.name||user.email.split('@')[0],empId:pr.emp_id||S.profile?.empId||'',designation:pr.designation??S.profile?.designation??'',department:pr.department??S.profile?.department??'',email:user.email,role:IS_ADMIN?'Admin':'Employee'};
-  if(o)CONF={templates:Array.isArray(o.templates)&&o.templates.length?o.templates:defTemplates(),eodTime:o.eod_time||'20:00',workingDays:Array.isArray(o.working_days)&&o.working_days.length?o.working_days:[1,2,3,4,5,6]};
+  if(o)CONF=confFrom(o);
+  if(!offline)await loadMyFixed();
   MODE='supa';
   if(migrated){try{localStorage.setItem(LKEY+'_migrated','1')}catch(e){}}
   ensureFixed();save();
@@ -349,6 +351,7 @@ async function supaLoad(user){
   if(!location.hash)location.hash='today';
   render();
   if(migrated)toast('Your earlier entries on this device were added to your account');
+  if(!offline){syncAssign();loadMyRequests()}
 }
 const e_msg=x=>x&&x.message||'';
 async function supaFlush(){
@@ -363,9 +366,11 @@ async function supaPull(){
   if(!isSupa()||dirty||writing)return;
   try{
     const [r,o]=await Promise.all([sb.from('employee_state').select('data,saved_at').eq('user_id',SUID).maybeSingle(),sb.from('org_settings').select('*').eq('id',1).maybeSingle()]);
-    if(o.data)CONF={templates:Array.isArray(o.data.templates)&&o.data.templates.length?o.data.templates:defTemplates(),eodTime:o.data.eod_time||'20:00',workingDays:Array.isArray(o.data.working_days)&&o.data.working_days.length?o.data.working_days:[1,2,3,4,5,6]};
+    if(o.data)CONF=confFrom(o.data);
+    await loadMyFixed();
     if(r.data&&Number(r.data.saved_at)>(S.savedAt||0)&&!dirty){const prof=S.profile;S=normalize(r.data.data);dedupeFixed(S);S.profile=Object.assign({},S.profile,prof);try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}if(ensureFixed())save();render();setSync('Synced')}
-    else if(o.data){if(ensureFixed()){save();render()}}
+    else if(ensureFixed()){save();render()}
+    syncAssign();loadMyRequests(true);
   }catch(e){}
 }
 function authHtml(){
@@ -460,6 +465,256 @@ async function loadEmps(force){
   }catch(e){render()}
 })();
 
+/* ---------- admin panel v2: assign work, per-employee fixed work, approvals, attendance ---------- */
+let USER_FIXED=null,ASSIGN=[],ADM_FIXED={},ADM_REQ=[],MY_REQ=[],ADM_ERR='',admLoadAt=0,adTab='overview';
+let AF={emps:[],kind:'DAILY',date:'',start:'',dl:'',dlt:'',note:'',drafts:[],src:''},AL={f:'open',emp:'all'},AT={from:'',to:'',emp:'all',dept:'All'},FX={emp:'',draft:null,for:null,dirty:false};
+function confFrom(o){return {templates:Array.isArray(o.templates)&&o.templates.length?o.templates:defTemplates(),eodTime:o.eod_time||'20:00',workingDays:Array.isArray(o.working_days)&&o.working_days.length?o.working_days:[1,2,3,4,5,6],officeStart:o.office_start||'09:30'}}
+const nowIso=()=>new Date().toISOString();
+const empName=id=>EMPS[id]?.profile?.name||(id===SUID?S.profile?.name:'')||'Employee';
+async function loadMyFixed(){if(!sb||!SUID)return;try{const {data,error}=await sb.from('employee_settings').select('fixed_templates').eq('user_id',SUID).maybeSingle();if(error)return;USER_FIXED=data&&Array.isArray(data.fixed_templates)&&data.fixed_templates.length?data.fixed_templates:null}catch(e){}}
+async function loadMyRequests(rerender){if(!sb||!SUID)return;try{const {data,error}=await sb.from('fixed_requests').select('*').eq('user_id',SUID).order('created_at',{ascending:false});if(error)return;const before=JSON.stringify(MY_REQ);MY_REQ=data||[];if(rerender&&before!==JSON.stringify(MY_REQ))render()}catch(e){}}
+function closeMissed(){let ch=false;const k=today();S.tasks.forEach(t=>{if(t.assignKind==='DAILY'&&t.planned<k&&isOpen(t)){const s=t.sessions.find(x=>!x.e);if(s)s.e=Math.min(now(),istMs(t.planned,'23:59'));t.status='Missed';t.updated=now();ev('Task Missed',{taskId:t.id,text:t.title,cat:'VARIABLE'});ch=true}});return ch}
+async function syncAssign(){
+  if(!isSupa()||!SUID)return;
+  let rows;try{const r=await sb.from('assignments').select('*').eq('user_id',SUID);if(r.error)return;rows=r.data||[]}catch(e){return}
+  let ch=false;const fresh=[];
+  rows.forEach(a=>{
+    let t=S.tasks.find(x=>x.assignId===a.id);
+    const dl=a.kind==='WEEKLY'?(a.deadline||''):'',dt=a.kind==='WEEKLY'&&a.deadline?(a.deadline_time||''):'';
+    if(!t){if(a.status==='cancelled')return;
+      t={id:uid(),assignId:a.id,type:'VARIABLE',title:a.title,planned:a.start_date,order:-1e6+S.tasks.length,status:'Pending',created:now(),updated:now(),completed:null,notes:'',sessions:[],history:[],remind:true,deadline:dl,deadlineTime:dt,assignKind:a.kind,assignNote:a.note||'',source:'Admin'};
+      S.tasks.push(t);ev('Work Assigned',{taskId:t.id,text:`${a.title} (${a.kind==='DAILY'?'Daily':'Weekly'})`,cat:'VARIABLE'});fresh.push(t);ch=true;return}
+    if(t.title!==a.title||t.deadline!==dl||(t.deadlineTime||'')!==dt||t.assignKind!==a.kind||(t.assignNote||'')!==(a.note||'')||(t.planned!==a.start_date&&t.status==='Pending'&&!t.sessions.length)){
+      t.title=a.title;t.deadline=dl;t.deadlineTime=dt;t.assignKind=a.kind;t.assignNote=a.note||'';if(t.status==='Pending'&&!t.sessions.length)t.planned=a.start_date;t.updated=now();ch=true}
+    if(a.status==='cancelled'&&isOpen(t)){const s=t.sessions.find(x=>!x.e);if(s)s.e=now();t.status='Cancelled';t.updated=now();ev('Task Cancelled',{taskId:t.id,text:`${t.title} (cancelled by admin)`,cat:'VARIABLE'});ch=true}
+  });
+  if(closeMissed())ch=true;
+  if(fresh.length){const body=fresh.length===1?`"${fresh[0].title}" was added to your list.`:`${fresh.length} new tasks were added to your list.`;
+    S.notifs.push({id:uid(),at:now(),kind:'assign',title:'New work from admin',body,taskIds:fresh.map(t=>t.id),read:false});toast('New work from admin added to your list');deviceNotify('WorkQuest – New work assigned',body)}
+  if(ch){save();render()}
+}
+async function loadAdminData(force){
+  if(!isSupa()||!IS_ADMIN)return;if(!force&&now()-admLoadAt<15000)return;admLoadAt=now();
+  const [a,f,q]=await Promise.all([sb.from('assignments').select('*').order('created_at',{ascending:false}),sb.from('employee_settings').select('user_id,fixed_templates'),sb.from('fixed_requests').select('*').order('created_at',{ascending:false})]);
+  if(a.error){ADM_ERR=/assignments|schema cache|does not exist/i.test(e_msg(a.error))?'Assign work, per-employee fixed work and approvals need the admin update script (WorkQuest_Admin_Update.sql) run once in Supabase.':'Could not load assignments: '+e_msg(a.error)}else{ADM_ERR='';ASSIGN=a.data||[]}
+  if(!f.error){ADM_FIXED={};(f.data||[]).forEach(r=>{if(Array.isArray(r.fixed_templates)&&r.fixed_templates.length)ADM_FIXED[r.user_id]=r.fixed_templates})}
+  if(!q.error)ADM_REQ=q.data||[];
+  if(route()==='admin')render();
+}
+function aTask(a){const st=EMPS[a.user_id];return st&&st.tasks.find(x=>x.assignId===a.id)}
+function aStatus(a){
+  if(a.status==='cancelled')return ['Cancelled','mut'];
+  const t=aTask(a),k=today();
+  if(t&&t.status==='Completed')return ['Done '+fD(dkey(t.completed)),'c-g'];
+  if(a.kind==='DAILY'&&a.start_date<k)return ['Missed','c-r'];
+  if(a.kind==='WEEKLY'&&a.deadline&&(a.deadline_time?istMs(a.deadline,a.deadline_time)<now():a.deadline<k))return ['Overdue','c-r'];
+  if(a.start_date>k)return ['Scheduled '+fD(a.start_date),'mut'];
+  if(t&&t.status==='In Progress')return ['In progress','c-b'];
+  if(t&&t.sessions.length)return ['Started · '+fDur(taskMs(t)),'c-b'];
+  if(!t)return ['Not seen yet','mut'];
+  return ['Pending','c-a'];
+}
+const teaOf=d=>d?d.breaks.filter(b=>/tea/i.test(b.type)):[];
+function teaCell(d){const t=teaOf(d);return t.length?`<b>${t.length}</b> <span class="mut">${t.map(b=>fT(b.start)+(b.end?` (${Math.round((b.end-b.start)/6e4)}m)`:' (now)')).join(', ')}</span>`:'<span class="mut">—</span>'}
+const teaText=d=>teaOf(d).map(b=>`${fT(b.start)}${b.end?` (${Math.round((b.end-b.start)/6e4)}m)`:''}`).join(', ');
+const isLate=d=>!!(d&&d.login&&hhmm(d.login)>companyOrg().officeStart);
+const minsT=x=>{if(x==null)return '';x=Math.round(x);return `${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`};
+const mm=x=>x==null?'—':fT(istMs(today(),minsT(x)));
+
+/* till-date performance (employee and admin) */
+function perf(st){
+  const ks=Object.keys(st.days).filter(k=>st.days[k].login).sort();
+  let net=0,br=0,tea=0,late=0,li=0;ks.forEach(k=>{const d=st.days[k];net+=netMs(d);br+=breakMs(d);tea+=teaOf(d).length;if(isLate(d))late++;const [h,m]=hhmm(d.login).split(':').map(Number);li+=h*60+m});
+  const T=st.tasks.filter(t=>t.planned<=today()&&t.status!=='Cancelled');const done=T.filter(t=>t.status==='Completed');
+  const withDl=done.filter(t=>t.deadline);const onTime=withDl.filter(t=>dkey(t.completed)<=t.deadline).length;
+  const asg=T.filter(t=>t.assignKind);const asgDone=asg.filter(t=>t.status==='Completed').length;
+  const fx=T.filter(t=>t.type==='FIXED');const fxDone=fx.filter(t=>t.status==='Completed').length;
+  const reps=st.reports.length,first=ks[0];
+  return {first,days:ks.length,net,br,tea,late,avgIn:ks.length?li/ks.length:null,total:T.length,done:done.length,pct:T.length?Math.round(done.length/T.length*100):0,
+    onTime,withDl:withDl.length,asg:asg.length,asgDone,fx:fx.length,fxDone,reps,repPct:ks.length?Math.round(reps/ks.length*100):0,xp:xpTotal(st),missed:T.filter(t=>t.status==='Missed').length,tracked:st.tasks.reduce((a,t)=>a+taskMs(t),0)};
+}
+function perfCard(st,title){
+  const p=perf(st);
+  return `<section class="card"><div class="secH"><h3>${esc(title||'Performance till date')}</h3><span class="mut">${p.first?'Since '+fD(p.first):'No working days yet'}</span></div>
+   <div class="prog" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+    <div class="stat"><div class="lab">Days worked</div><b>${p.days}</b></div>
+    <div class="stat"><div class="lab">Net hours</div><b class="c-b">${Math.round(p.net/36e5)}h</b></div>
+    <div class="stat"><div class="lab">Avg / day</div><b>${p.days?fDur(p.net/p.days):'—'}</b></div>
+    <div class="stat"><div class="lab">Tasks done</div><b class="c-g">${p.done} / ${p.total}</b></div>
+    <div class="stat"><div class="lab">Completion</div><b class="c-p">${p.pct}%</b></div>
+    <div class="stat"><div class="lab">Fixed done</div><b>${p.fxDone} / ${p.fx}</b></div>
+    <div class="stat"><div class="lab">Admin work done</div><b>${p.asgDone} / ${p.asg}</b></div>
+    <div class="stat"><div class="lab">Missed</div><b class="${p.missed?'c-r':''}">${p.missed}</b></div>
+    <div class="stat"><div class="lab">On-time deadlines</div><b>${p.onTime} / ${p.withDl}</b></div>
+    <div class="stat"><div class="lab">Reports sent</div><b>${p.reps} · ${p.repPct}%</b></div>
+    <div class="stat"><div class="lab">Avg login</div><b style="font-size:20px">${mm(p.avgIn)}</b></div>
+    <div class="stat"><div class="lab">Late logins</div><b class="${p.late?'c-a':''}">${p.late}</b></div>
+    <div class="stat"><div class="lab">Tea breaks</div><b class="c-a">${p.tea}</b></div>
+    <div class="stat"><div class="lab">Break time</div><b>${Math.round(p.br/36e5*10)/10}h</b></div>
+    <div class="stat"><div class="lab">On task timers</div><b>${Math.round(p.tracked/36e5)}h</b></div>
+    <div class="stat"><div class="lab">XP</div><b class="c-g">${p.xp}</b></div>
+   </div></section>`;
+}
+
+/* employee: request fixed-work change (admin approval) */
+function requestFixed(){
+  const fx=org().templates.filter(t=>t.active).sort(byOrder);
+  dialog(`<h3 style="text-transform:none;font-size:20px">Request a fixed work change</h3><p class="mut">Fixed work changes go to your admin for approval. Your variable to-do list you can change yourself any time.</p>
+   <label for="rqA">What do you want to change?</label><select id="rqA"><option value="add">Add a new fixed task</option><option value="rename">Rename a fixed task</option><option value="remove">Remove a fixed task</option></select>
+   <div id="rqPick" class="hide"><label for="rqT">Which task?</label><select id="rqT">${fx.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('')}</select></div>
+   <div id="rqNew"><label for="rqN" id="rqNl">New task name</label><input id="rqN"></div>
+   <label for="rqR">Reason</label><input id="rqR" required placeholder="e.g. I now handle the LinkedIn page daily">`,f=>{
+    const a=$('#rqA').value,tid=$('#rqT')?.value||'',tt=fx.find(x=>x.id===tid),nn=$('#rqN').value.trim(),reason=$('#rqR').value.trim();
+    if(a!=='remove'&&!nn){toast('Enter the task name');return false}
+    if(a!=='add'&&!tt){toast('Pick a task');return false}
+    const row={action:a,template_id:a==='add'?null:tid,title:a==='add'?nn:tt.title,new_title:a==='rename'?nn:null,reason};
+    sb.from('fixed_requests').insert(row).then(({error})=>{if(error)toast(/fixed_requests|schema cache/i.test(e_msg(error))?'Requests are not switched on yet. Ask your admin.':'Could not send: '+error.message);else{toast('Request sent to your admin');loadMyRequests().then(render)}});
+  },'Send request');
+  const sync=()=>{const a=$('#rqA').value;$('#rqPick').classList.toggle('hide',a==='add');$('#rqNew').classList.toggle('hide',a==='remove');$('#rqNl').textContent=a==='rename'?'New name':'New task name'};
+  $('#rqA').onchange=sync;sync();
+}
+function myRequestsHtml(){
+  if(!isSupa()||!MY_REQ.length)return '';
+  const lbl={add:'Add',rename:'Rename',remove:'Remove'};
+  return `<div class="lab" style="margin:16px 0 8px">My change requests</div><div class="list" style="font-size:14px">${MY_REQ.slice(0,6).map(r=>`<div class="row sb"><span>${lbl[r.action]}: <b>${esc(r.title)}</b>${r.new_title?' → '+esc(r.new_title):''}${r.admin_note?`<span class="mut"> · ${esc(r.admin_note)}</span>`:''}</span><span class="${r.status==='approved'?'st-ok':r.status==='rejected'?'st-no':'st-pend'}">${r.status==='pending'?'Waiting for approval':r.status==='approved'?'Approved':'Not approved'}${r.status==='pending'?` <button class="btn s ghost" data-rqx="${r.id}">Withdraw</button>`:''}</span></div>`).join('')}</div>`;
+}
+
+/* admin tabs */
+function adminAssign(){
+  if(!isSupa())return '<section class="card"><p class="mut">Assigning work needs the hosted WorkQuest app (sign in with email).</p></section>';
+  const E=empList(),k=today();if(!AF.date)AF.date=k;if(!AF.start)AF.start=k;
+  const isOpenA=a=>a.status==='active'&&!/^(Done|Missed|Cancelled)/.test(aStatus(a)[0]);
+  const list=ASSIGN.filter(a=>AL.emp==='all'||a.user_id===AL.emp).filter(a=>{const s=aStatus(a)[0];return AL.f==='all'||(AL.f==='open'&&isOpenA(a))||(AL.f==='nodl'&&a.kind==='WEEKLY'&&!a.deadline&&isOpenA(a))||(AL.f==='done'&&/^Done/.test(s))||(AL.f==='missed'&&/^(Missed|Overdue)/.test(s))});
+  const nodl=ASSIGN.filter(a=>a.kind==='WEEKLY'&&!a.deadline&&isOpenA(a)).length;
+  return `${ADM_ERR?`<div class="banner">${esc(ADM_ERR)}</div>`:''}<div class="grid g2">
+  <section class="card"><h3>Assign new work</h3>
+   <label>Employees</label><div class="chips">${E.map(e=>`<button class="chip ${AF.emps.includes(e.key)?'on':''}" data-afemp="${esc(e.key)}">${esc(e.st.profile.name)}</button>`).join('')}${E.length?`<button class="chip" data-afemp="__all">${AF.emps.length===E.length?'Clear all':'Select all'}</button>`:'<span class="mut">No employees yet</span>'}</div>
+   <label>Type</label><div class="chips"><button class="chip ${AF.kind==='DAILY'?'on':''}" data-afkind="DAILY">Daily · ends that day</button><button class="chip ${AF.kind==='WEEKLY'?'on':''}" data-afkind="WEEKLY">Weekly · until done</button></div>
+   ${AF.kind==='DAILY'?`<label for="afDate">Date</label><input type="date" id="afDate" value="${AF.date}"><p class="mut" style="margin:6px 0 0">If it isn't completed that day, it is marked Missed.</p>`
+    :`<div class="two"><div><label for="afStart">Starts on</label><input type="date" id="afStart" value="${AF.start}"></div><div><label for="afDl">Deadline (optional)</label><input type="date" id="afDl" value="${AF.dl}"></div></div><label for="afDlt">Deadline time (optional)</label><input type="time" id="afDlt" value="${AF.dlt}"><p class="mut" style="margin:6px 0 0">No deadline yet? Leave it empty and set it later from the list.</p>`}
+   <label for="afIn">Tasks</label><div class="addrow"><input id="afIn" placeholder="Type a task and press Add"><button class="btn g" data-act="afadd">Add</button><button class="btn p" data-act="afcap">Capture</button></div>
+   <div>${AF.drafts.map((t,i)=>`<div class="draft"><input value="${esc(t)}" data-afe="${i}" aria-label="Task ${i+1}"><button class="btn s ghost" data-afdel="${i}">Delete</button></div>`).join('')||'<div class="empty">Type tasks or capture a photo of a written list.</div>'}</div>
+   <label for="afNote">Note for employee (optional)</label><input id="afNote" value="${esc(AF.note)}" placeholder="e.g. Share the file with me when done">
+   <button class="btn g" data-act="afgo" style="margin-top:16px;width:100%">Assign ${AF.drafts.length||''} task${AF.drafts.length===1?'':'s'}${AF.emps.length?` to ${AF.emps.length} employee${AF.emps.length>1?'s':''}`:''}</button>
+  </section>
+  <section class="card"><div class="secH"><h3>Assigned work</h3>${nodl?`<span class="st-pend">${nodl} weekly without deadline</span>`:''}</div>
+   <div class="row" style="margin-bottom:10px"><div class="chips">${[['open','Open'],['nodl','No deadline'],['missed','Missed / overdue'],['done','Done'],['all','All']].map(([x,l])=>`<button class="chip ${AL.f===x?'on':''}" data-afl="${x}">${l}</button>`).join('')}</div>
+    <select id="alEmp" style="width:auto;min-height:36px;padding:6px 10px;font-size:14px" aria-label="Employee filter"><option value="all">All employees</option>${E.map(e=>`<option value="${esc(e.key)}" ${AL.emp===e.key?'selected':''}>${esc(e.st.profile.name)}</option>`).join('')}</select></div>
+   <div class="list">${list.map(a=>{const [s,c]=aStatus(a);return `<div><div class="row sb" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1;min-width:0"><b>${esc(a.title)}</b><div class="mut" style="font-size:13px">${esc(empName(a.user_id))} · ${a.kind==='DAILY'?'Daily · '+fD(a.start_date):'Weekly from '+fD(a.start_date)+(a.deadline?' · due '+fD(a.deadline)+(a.deadline_time?' '+a.deadline_time:''):' · <span class="c-a">deadline not set</span>')}${a.note?' · '+esc(a.note):''}</div></div><span class="${c}" style="font-weight:800;font-size:13px;white-space:nowrap">${esc(s)}</span></div>
+    ${isOpenA(a)?`<div class="row" style="margin-top:6px">${a.kind==='WEEKLY'?`<button class="btn s ${a.deadline?'ghost':'a'}" data-aset="${a.id}">${a.deadline?'Change deadline':'Set deadline'}</button>`:''}<button class="btn s ghost" data-aedit="${a.id}">Edit</button><button class="btn s ghost" data-acx="${a.id}">Cancel</button></div>`:''}</div>`}).join('')||'<div class="empty">Nothing here.</div>'}</div>
+  </section></div>`;
+}
+async function assignGo(){
+  const titles=AF.drafts.map(x=>x.trim()).filter(Boolean);
+  if(!AF.emps.length)return toast('Pick at least one employee');if(!titles.length)return toast('Add at least one task');
+  if(AF.kind==='WEEKLY'&&AF.dlt&&!AF.dl)return toast('Pick a deadline date for the time');
+  if(AF.kind==='WEEKLY'&&AF.dl&&AF.dl<AF.start)return toast('The deadline is before the start date');
+  const rows=[];AF.emps.forEach(u=>titles.forEach(t=>rows.push({user_id:u,title:t,kind:AF.kind,start_date:AF.kind==='DAILY'?AF.date:AF.start,deadline:AF.kind==='WEEKLY'&&AF.dl?AF.dl:null,deadline_time:AF.kind==='WEEKLY'&&AF.dl&&AF.dlt?AF.dlt:null,note:AF.note.trim(),source:AF.src||'Typed',created_by:SUID})));
+  const {error}=await sb.from('assignments').insert(rows);
+  if(error)return toast('Could not assign: '+error.message);
+  toast(`${rows.length} task${rows.length>1?'s':''} assigned`);AF.drafts=[];AF.note='';AF.src='';AF.dl='';AF.dlt='';
+  await loadAdminData(true);if(AF.emps.includes(SUID))syncAssign();render();
+}
+function editAssign(a,deadlineOnly){
+  dialog(`<h3 style="text-transform:none;font-size:20px">${deadlineOnly?'Set deadline':'Edit assigned task'}</h3><p class="mut">${esc(a.title)} · ${esc(empName(a.user_id))}</p>
+   ${deadlineOnly?'':`<label for="xaT">Task</label><input id="xaT" required value="${esc(a.title)}">`}
+   ${!deadlineOnly&&a.kind==='DAILY'?`<label for="xaD">Date</label><input type="date" id="xaD" value="${a.start_date}">`:''}
+   ${a.kind==='WEEKLY'?`<div class="two"><div><label for="xaDl">Deadline</label><input type="date" id="xaDl" value="${a.deadline||''}" ${deadlineOnly?'required':''}></div><div><label for="xaDt">Time (optional)</label><input type="time" id="xaDt" value="${a.deadline_time||''}"></div></div>`:''}
+   ${deadlineOnly?'':`<label for="xaN">Note</label><input id="xaN" value="${esc(a.note||'')}">`}`,f=>{
+    const g=s=>f.querySelector(s)?f.querySelector(s).value:null;const up={updated_at:nowIso()};
+    if(!deadlineOnly){const t=(g('#xaT')||'').trim();if(!t)return false;up.title=t;up.note=(g('#xaN')||'').trim();if(a.kind==='DAILY')up.start_date=g('#xaD')||a.start_date}
+    if(a.kind==='WEEKLY'){const dl=g('#xaDl')||null,dt=g('#xaDt')||null;if(dt&&!dl){toast('Pick a date for the time');return false}if(dl&&dl<a.start_date){toast('The deadline is before the start date');return false}up.deadline=dl;up.deadline_time=dl?dt:null}
+    sb.from('assignments').update(up).eq('id',a.id).then(({error})=>{if(error)toast('Could not save: '+error.message);else{toast('Saved. It reaches the employee on their next refresh.');loadAdminData(true).then(()=>{if(a.user_id===SUID)syncAssign()})}});
+  },'Save');
+}
+function cancelAssign(a){ask('Cancel this task?',`"${a.title}" will be removed from ${empName(a.user_id)}'s list.`,()=>{sb.from('assignments').update({status:'cancelled',updated_at:nowIso()}).eq('id',a.id).then(({error})=>{if(error)toast('Could not cancel: '+error.message);else{toast('Task cancelled');loadAdminData(true).then(()=>{if(a.user_id===SUID)syncAssign()})}})},'Cancel task','a')}
+
+function attRows(){
+  const L=empList().filter(e=>(AT.emp==='all'||e.key===AT.emp)&&(AT.dept==='All'||e.st.profile.department===AT.dept));const daily=[],sum=[];
+  L.forEach(e=>{const st=e.st;const ks=Object.keys(st.days).filter(k=>k>=AT.from&&k<=AT.to&&st.days[k].login).sort();let net=0,br=0,tea=0,late=0,inc=0,li=0,lo=0,lon=0;
+    ks.forEach(k=>{const d=st.days[k];net+=netMs(d);br+=breakMs(d);tea+=teaOf(d).length;if(isLate(d))late++;if(!d.logout&&k!==today())inc++;const [h,m]=hhmm(d.login).split(':').map(Number);li+=h*60+m;if(d.logout){const [h2,m2]=hhmm(d.logout).split(':').map(Number);lo+=h2*60+m2;lon++}daily.push({e,k,d})});
+    sum.push({e,days:ks.length,net,br,tea,late,inc,avgIn:ks.length?li/ks.length:null,avgOut:lon?lo/lon:null})});
+  daily.sort((a,b)=>b.k.localeCompare(a.k)||a.e.st.profile.name.localeCompare(b.e.st.profile.name));
+  return {daily,sum};
+}
+function adminAttendance(){
+  if(!AT.from){AT.from=today().slice(0,8)+'01';AT.to=today()}
+  const E=empList();const depts=[...new Set(E.map(e=>e.st.profile.department).filter(Boolean))];const {daily,sum}=attRows();
+  const st=d=>d.logout?(d.status||'Present'):'Working';
+  return `<div class="filters"><div><label for="atF">From</label><input type="date" id="atF" value="${AT.from}"></div><div><label for="atT">To</label><input type="date" id="atT" value="${AT.to}"></div>
+   <div><label for="atE">Employee</label><select id="atE"><option value="all">All employees</option>${E.map(e=>`<option value="${esc(e.key)}" ${AT.emp===e.key?'selected':''}>${esc(e.st.profile.name)}</option>`).join('')}</select></div>
+   <div><label for="atD">Department</label><select id="atD"><option>All</option>${depts.map(d=>`<option ${d===AT.dept?'selected':''}>${esc(d)}</option>`).join('')}</select></div>
+   <div><button class="btn g" data-act="attxl">Download attendance Excel</button></div></div>
+  <p class="mut" style="margin-top:-6px">Late = login after the office start time (${companyOrg().officeStart}), set in Settings &amp; export. Payroll rules come in the next stage.</p>
+  <section class="card"><h3>Summary · ${fD(AT.from)} – ${fD(AT.to)}</h3><div class="tbl"><table style="margin-top:8px"><thead><tr><th>Employee</th><th class="num">Days present</th><th class="num">Net hours</th><th class="num">Avg / day</th><th class="num">Breaks</th><th class="num">Tea breaks</th><th>Avg login</th><th>Avg logout</th><th class="num">Late</th><th class="num">No logout</th></tr></thead><tbody>
+   ${sum.map(s=>`<tr class="click" data-atemp="${esc(s.e.key)}"><td><b>${esc(s.e.st.profile.name)}</b><div class="mut" style="font-size:12px">${esc(s.e.st.profile.empId)}</div></td><td class="num">${s.days}</td><td class="num time">${fDur(s.net)}</td><td class="num time">${s.days?fDur(s.net/s.days):'—'}</td><td class="num time">${fDur(s.br)}</td><td class="num">${s.tea}</td><td class="time">${mm(s.avgIn)}</td><td class="time">${mm(s.avgOut)}</td><td class="num ${s.late?'c-a':''}">${s.late}</td><td class="num ${s.inc?'c-r':''}">${s.inc}</td></tr>`).join('')||'<tr><td colspan="10" class="empty">No employees.</td></tr>'}</tbody></table></div></section>
+  <section class="card" style="margin-top:18px"><h3>Daily log (${daily.length})</h3><div class="tbl"><table style="margin-top:8px"><thead><tr><th>Date</th><th>Employee</th><th>Login</th><th>Logout</th><th class="num">Gross</th><th class="num">Breaks</th><th>Tea breaks</th><th class="num">Net</th><th>Status</th></tr></thead><tbody>
+   ${daily.slice(0,400).map(({e,k,d})=>`<tr><td class="time">${fD(k)}</td><td>${esc(e.st.profile.name)}</td><td class="time ${isLate(d)?'c-a':''}">${fT(d.login)}${isLate(d)?' · late':''}</td><td class="time">${d.logout?fT(d.logout):k===today()?'<span class="mut">—</span>':'<span class="c-r">Not recorded</span>'}</td><td class="num time">${fDur(grossMs(d))}</td><td class="num time">${d.breaks.length} · ${fDur(breakMs(d))}</td><td style="font-size:13px">${teaCell(d)}</td><td class="num time"><b>${fDur(netMs(d))}</b></td><td>${esc(d.logout||k===today()?st(d):'Incomplete')}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">No attendance in this period.</td></tr>'}</tbody></table></div></section>`;
+}
+async function saveWorkbook(name,sheetList){
+  if(!window.XLSX){toast('The Excel tool is still loading. Try again in a moment.');return}
+  const wb=XLSX.utils.book_new();
+  sheetList.forEach(([n,rows])=>{const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{Note:'No records in this period'}]);const keys=Object.keys(rows[0]||{Note:1});
+    ws['!cols']=keys.map(k=>({wch:Math.min(60,Math.max(k.length,...rows.map(r=>String(r[k]??'').length))+2)}));
+    if(rows.length)ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length,c:keys.length-1}})};XLSX.utils.book_append_sheet(wb,ws,n)});
+  const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+  try{
+    if(inClaude){const dl=await claude.use('downloads');if(!dl)return toast('Downloads are not available in this view.');await dl.save({filename:name,data:buf})}
+    else{const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
+    toast('Saved '+name);
+  }catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'Could not save the file here.')}
+}
+function attendanceXlsx(){
+  const {daily,sum}=attRows();const P=e=>({Employee:e.st.profile.name,'Employee ID':e.st.profile.empId||'',Department:e.st.profile.department||''});
+  const s1=sum.map(s=>({...P(s.e),Period:`${fD(AT.from)} to ${fD(AT.to)}`,'Days present':s.days,'Net hours':hrs(s.net),'Avg net per day (h)':s.days?hrs(s.net/s.days):0,'Break hours':hrs(s.br),'Tea breaks':s.tea,'Avg login':minsT(s.avgIn),'Avg logout':minsT(s.avgOut),'Late logins':s.late,'Days without logout':s.inc}));
+  const s2=daily.slice().reverse().map(({e,k,d})=>({Date:fD(k),...P(e),Login:fT(d.login),Logout:d.logout?fT(d.logout):'NOT RECORDED','Gross (h)':hrs(grossMs(d)),'Breaks':d.breaks.length,'Break (h)':hrs(breakMs(d)),'Tea breaks':teaOf(d).length,'Tea break times':teaText(d),'Net (h)':hrs(netMs(d)),Late:isLate(d)?'Yes':'No',Status:d.logout?(d.status||'Present'):(k===today()?'Working':'Incomplete')}));
+  const s3=[];daily.slice().reverse().forEach(({e,k,d})=>d.breaks.forEach(b=>s3.push({Date:fD(k),Employee:e.st.profile.name,Type:b.type,Start:fT(b.start),End:b.end?fT(b.end):'Open',Minutes:Math.round(((b.end||d.logout||now())-b.start)/6e4),Remarks:b.remarks||''})));
+  saveWorkbook(`WorkQuest_Attendance_${AT.from}_to_${AT.to}.xlsx`,[['Payroll Summary',s1],['Daily Attendance',s2],['Break Log',s3]]);
+}
+function adminFixed(){
+  if(!isSupa())return '<section class="card"><p class="mut">Per-employee fixed work needs the hosted WorkQuest app (sign in with email).</p></section>';
+  const E=empList();if(!FX.emp&&E.length)FX.emp=E[0].key;if(!FX.emp)return '<div class="empty">No employees yet.</div>';
+  const custom=ADM_FIXED[FX.emp];
+  if(!FX.draft||FX.for!==FX.emp){FX.draft=JSON.parse(JSON.stringify(custom||companyOrg().templates));FX.for=FX.emp;FX.dirty=false}
+  const tpl=FX.draft.slice().sort(byOrder),nm=empName(FX.emp);const pend=ADM_REQ.filter(r=>r.status==='pending');const lbl={add:'Add',rename:'Rename',remove:'Remove'};
+  const todayFx=EMPS[FX.emp]?fixedOn(today(),EMPS[FX.emp]):[];
+  return `${ADM_ERR?`<div class="banner">${esc(ADM_ERR)}</div>`:''}
+  <section class="card" style="margin-bottom:18px"><div class="secH"><h3>Change requests from employees</h3><span class="${pend.length?'st-pend':'mut'}">${pend.length} waiting</span></div>
+   <div class="list">${pend.map(r=>`<div><div class="row sb" style="align-items:flex-start"><div style="flex:1;min-width:200px"><b>${esc(empName(r.user_id))}</b> · ${lbl[r.action]}: <b>${esc(r.title)}</b>${r.new_title?' → <b>'+esc(r.new_title)+'</b>':''}<div class="mut" style="font-size:13px">${r.reason?'Reason: '+esc(r.reason)+' · ':''}${fD(dkey(new Date(r.created_at).getTime()))} ${fT(new Date(r.created_at).getTime())}</div></div>
+    <div class="row"><button class="btn s g" data-rqok="${r.id}">Approve</button><button class="btn s ghost" data-rqno="${r.id}">Reject</button></div></div></div>`).join('')||'<div class="empty">No requests waiting.</div>'}</div></section>
+  <div class="grid g2"><section class="card"><h3>Fixed work per employee</h3>
+   <label for="fxEmp">Employee</label><select id="fxEmp">${E.map(e=>`<option value="${esc(e.key)}" ${FX.emp===e.key?'selected':''}>${esc(e.st.profile.name)}${ADM_FIXED[e.key]?' · custom':''}</option>`).join('')}</select>
+   <p class="${custom?'c-a':'mut'}" style="font-weight:700;margin:12px 0">${custom?`${esc(nm)} has custom fixed work`:`${esc(nm)} uses the company default`}${FX.dirty?' · unsaved changes':''}</p>
+   <div class="list">${tpl.map((t,i)=>`<div class="row sb"><div style="${t.active?'':'opacity:.5'};min-width:160px;flex:1"><b>${esc(t.title)}</b>${t.active?'':' <span class="tag">Inactive</span>'}</div><div class="row" style="gap:4px"><button class="btn s ghost" data-fup="${t.id}" aria-label="Move up" ${i===0?'disabled':''}>▲</button><button class="btn s ghost" data-fdn="${t.id}" aria-label="Move down" ${i===tpl.length-1?'disabled':''}>▼</button><button class="btn s ghost" data-fedit="${t.id}">Edit</button><button class="btn s ghost" data-ftog="${t.id}">${t.active?'Deactivate':'Activate'}</button></div></div>`).join('')}</div>
+   <button class="btn s p" data-act="fxadd" style="margin-top:10px">+ Add fixed task</button>
+   <div class="row" style="margin-top:16px"><button class="btn g" data-act="fxsave" ${FX.dirty?'':'disabled'}>Save for ${esc(nm)}</button>${custom?'<button class="btn ghost" data-act="fxreset">Reset to company default</button>':''}</div>
+   <p class="mut">Saved changes reach ${esc(nm)}'s app on its next refresh. Tasks already started today stay as they are; untouched ones update.</p></section>
+  <section class="card"><h3>Today for ${esc(nm)}</h3><div class="list" style="margin-top:6px">${todayFx.map(t=>`<div class="row sb"><span>${esc(t.title)}</span><span class="${t.status==='Completed'?'st-ok':t.status==='In Progress'?'c-b':'mut'}" style="font-size:13px;font-weight:700">${esc(t.status)}${t.sessions.length?' · '+fDur(taskMs(t)):''}</span></div>`).join('')||'<div class="mut">No fixed tasks yet today.</div>'}</div></section></div>`;
+}
+async function decideReq(id,ok){
+  const r=ADM_REQ.find(x=>x.id===id);if(!r)return;
+  const fin=async(note)=>{
+    if(ok){
+      const base=JSON.parse(JSON.stringify(ADM_FIXED[r.user_id]||companyOrg().templates));
+      if(r.action==='add')base.push({id:'fx'+uid(),title:r.title,active:true,order:base.length?Math.max(...base.map(t=>t.order))+1:0});
+      else{const t=base.find(x=>x.id===r.template_id)||base.find(x=>x.title===r.title);if(!t){toast('That fixed task no longer exists for this employee');return}if(r.action==='rename')t.title=r.new_title;else t.active=false}
+      const {error}=await sb.from('employee_settings').upsert({user_id:r.user_id,fixed_templates:base,updated_at:nowIso()});
+      if(error)return toast('Could not apply: '+error.message);
+      ADM_FIXED[r.user_id]=base;if(FX.emp===r.user_id){FX.draft=null}
+      if(r.user_id===SUID){USER_FIXED=base;if(ensureFixed())save()}
+    }
+    const {error}=await sb.from('fixed_requests').update({status:ok?'approved':'rejected',admin_note:note||'',decided_by:SUID,decided_at:nowIso()}).eq('id',id);
+    if(error)return toast('Could not save the decision: '+error.message);
+    toast(ok?'Approved and applied':'Request rejected');loadAdminData(true);
+  };
+  if(ok)fin('');else dialog(`<h3 style="text-transform:none;font-size:20px">Reject request</h3><label for="rjN">Note for ${esc(empName(r.user_id))} (optional)</label><input id="rjN">`,f=>{fin(f.querySelector('#rjN').value.trim())},'Reject','a');
+}
+function adminSettings(){
+  return `<div class="grid g2"><div style="display:grid;gap:18px;align-content:start">${templateEditor()}</div>
+  <div style="display:grid;gap:18px;align-content:start"><section class="card"><h3>Attendance &amp; payroll</h3><label for="oOff">Office start time (for late logins)</label><input type="time" id="oOff" value="${companyOrg().officeStart}"><p class="mut">Payroll rules (pay per day or hour, late deductions, overtime) come in the next stage. The attendance Excel already has everything they will need.</p></section>
+  <section class="card"><h3>Full company export</h3><p class="mut">All 8 sheets (attendance, breaks, fixed and variable tasks, timeline, reports, summary, next-day lists) for any period.</p><a class="btn g" href="#adminexport">Open company export</a></section></div></div>`;
+}
+
 /* ---------- derived ---------- */
 const curDay=(st=S)=>{const d=st.days[today()];return d&&d.login&&!d.logout?d:null};
 const openBreak=d=>d&&d.breaks.find(b=>!b.end);
@@ -470,12 +725,12 @@ const running=(st=S)=>st.tasks.find(t=>t.status==='In Progress');
 const taskMs=t=>t.sessions.reduce((a,s)=>a+((s.e||now())-s.s),0);
 const trackedOn=(k,st=S)=>st.tasks.reduce((a,t)=>a+t.sessions.filter(s=>dkey(s.s)===k).reduce((x,s)=>x+((s.e||now())-s.s),0),0);
 const doneOn=(k,st=S)=>st.tasks.filter(t=>t.status==='Completed'&&dkey(t.completed)===k);
-const isOpen=t=>t.status!=='Completed'&&t.status!=='Cancelled';
+const isOpen=t=>t.status!=='Completed'&&t.status!=='Cancelled'&&t.status!=='Missed';
 const overdue=t=>isOpen(t)&&!!t.deadline&&(t.deadlineTime?istMs(t.deadline,t.deadlineTime)<now():t.deadline<today());
 const byOrder=(a,b)=>(a.order||0)-(b.order||0);
 const fixedOn=(k,st=S)=>st.tasks.filter(t=>t.type==='FIXED'&&t.planned===k).sort(byOrder);
-const varOn=(k,st=S)=>st.tasks.filter(t=>t.type==='VARIABLE'&&t.planned===k).sort(byOrder);
-const carried=(st=S)=>st.tasks.filter(t=>t.type==='VARIABLE'&&t.planned<today()&&isOpen(t)).sort((a,b)=>a.planned.localeCompare(b.planned)||byOrder(a,b));
+const varOn=(k,st=S)=>st.tasks.filter(t=>t.type==='VARIABLE'&&(t.planned===k||(k===today()&&t.assignKind==='WEEKLY'&&t.planned<k&&isOpen(t)))).sort(byOrder);
+const carried=(st=S)=>st.tasks.filter(t=>t.type==='VARIABLE'&&!t.assignKind&&t.planned<today()&&isOpen(t)).sort((a,b)=>a.planned.localeCompare(b.planned)||byOrder(a,b));
 const dayTasks=(k,st=S)=>[...fixedOn(k,st),...varOn(k,st)].filter(t=>t.status!=='Cancelled');
 const isWorkDay=k=>org().workingDays.includes(wday(k));
 const nextWorkDay=k=>{let d=addDays(k,1);for(let i=0;i<8&&!isWorkDay(d);i++)d=addDays(d,1);return d};
@@ -494,7 +749,7 @@ const typeLabel=t=>t.type==='FIXED'?'Fixed':'Variable';
 /* ---------- fixed task generation (once per working day) ---------- */
 function ensureFixed(k=today()){
   if(!S.profile)return false;
-  let changed=false;const tpl=org().templates.slice().sort(byOrder);
+  let changed=closeMissed();const tpl=org().templates.slice().sort(byOrder);
   const inst=S.tasks.filter(t=>t.type==='FIXED'&&t.planned===k&&t.templateId);
   // tidy untouched instances whose template was removed, deactivated or renamed
   inst.forEach(t=>{const p=tpl.find(x=>x.id===t.templateId);const untouched=t.status==='Pending'&&!t.sessions.length;
@@ -596,19 +851,19 @@ function addVariable(titles,k,src){
   ev('To-Do Added',{text:`${titles.length} task${titles.length>1?'s':''} for ${fD(k)} (${src||'Manual'})`,cat:'VARIABLE'});
 }
 function editTask(t){
-  const fixed=t.type==='FIXED';
+  const fixed=t.type==='FIXED',lock=!!t.assignId;
   dialog(`<h3 style="text-transform:none;font-size:20px">Edit ${fixed?'fixed':'to-do'} task</h3>
-  <label for="ft">Task</label><input id="ft" required value="${esc(t.title)}" ${fixed&&t.templateId?'readonly':''}>
-  ${fixed&&t.templateId?'<p class="mut" style="margin:4px 0 0">Fixed task names are set by your admin.</p>':''}
-  ${!fixed?`<label for="fpl">Planned date</label><input id="fpl" type="date" value="${esc(t.planned)}" required>`:''}
-  <div class="two"><div><label for="fd">Deadline date (optional)</label><input id="fd" type="date" value="${esc(t.deadline||'')}"></div>
-  <div><label for="fdt">Deadline time (optional)</label><input id="fdt" type="time" value="${esc(t.deadlineTime||'')}"></div></div>
+  <label for="ft">Task</label><input id="ft" required value="${esc(t.title)}" ${(fixed&&t.templateId)||lock?'readonly':''}>
+  ${fixed&&t.templateId?'<p class="mut" style="margin:4px 0 0">Fixed work is set by your admin. To change it, use Request change on the Fixed tasks card.</p>':''}${lock?'<p class="mut" style="margin:4px 0 0">Assigned by your admin. Only your admin can change this task or its deadline.</p>':''}
+  ${!fixed&&!lock?`<label for="fpl">Planned date</label><input id="fpl" type="date" value="${esc(t.planned)}" required>`:''}
+  ${lock?'':`<div class="two"><div><label for="fd">Deadline date (optional)</label><input id="fd" type="date" value="${esc(t.deadline||'')}"></div>
+  <div><label for="fdt">Deadline time (optional)</label><input id="fdt" type="time" value="${esc(t.deadlineTime||'')}"></div></div>`}
   <label for="frm">Hourly reminders</label><select id="frm"><option value="1">On</option><option value="0" ${t.remind===false?'selected':''}>Off for this task</option></select>
   ${t.status==='Completed'?`<label for="fn">Completion note</label><textarea id="fn">${esc(t.notes||'')}</textarea><p class="mut">Edits to completed tasks are kept in the edit history.</p>`:''}
-  <div class="row" style="margin-top:14px">${isOpen(t)?'<button type="button" class="btn s ghost" id="cxl">Cancel task</button>':''}${!fixed&&!t.sessions.length?'<button type="button" class="btn s ghost" id="dlt">Delete task</button>':''}<button type="button" class="btn s ghost" id="clr">Clear deadline</button></div>`,f=>{
+  <div class="row" style="margin-top:14px">${isOpen(t)&&!lock?'<button type="button" class="btn s ghost" id="cxl">Cancel task</button>':''}${!fixed&&!lock&&!t.sessions.length?'<button type="button" class="btn s ghost" id="dlt">Delete task</button>':''}${lock?'':'<button type="button" class="btn s ghost" id="clr">Clear deadline</button>'}</div>`,f=>{
     const g=s=>f.querySelector(s)?.value??'';
-    const title=g('#ft').trim();if(!title)return false;
-    const dl=g('#fd'),dt=g('#fdt');if(dt&&!dl){toast('Pick a deadline date for the time');return false}
+    const title=lock?t.title:g('#ft').trim();if(!title)return false;
+    const dl=lock?t.deadline:g('#fd'),dt=lock?t.deadlineTime:g('#fdt');if(dt&&!dl){toast('Pick a deadline date for the time');return false}
     if(t.status==='Completed'){const nn=g('#fn').trim();const old={title:t.title,notes:t.notes};if(old.title!==title||old.notes!==nn){t.history.push({at:now(),old});S.audit.push({at:now(),actor:S.profile.name,record:'Task',id:t.id,field:'title/notes',old:JSON.stringify(old),new:JSON.stringify({title,notes:nn}),reason:'Edited after completion'})}t.notes=nn}
     if(!fixed){const np=g('#fpl')||t.planned;if(np!==t.planned){t.planned=np;t.order=varOn(np).length+1}}
     t.title=title;t.deadline=dl;t.deadlineTime=dl?dt:'';t.remind=g('#frm')==='1';t.updated=now();
@@ -616,7 +871,7 @@ function editTask(t){
   },'Save');
   const cx=$('#cxl');if(cx)cx.onclick=()=>{$('#dlg').close();ask('Cancel this task?',`"${t.title}" will be marked Cancelled and stop sending reminders.`,()=>{const s=t.sessions.find(x=>!x.e);if(s)s.e=now();t.status='Cancelled';t.updated=now();ev('Task Cancelled',{taskId:t.id,text:t.title,cat:t.type});save();render()},'Cancel task','a')};
   const dl=$('#dlt');if(dl)dl.onclick=()=>{$('#dlg').close();S.tasks=S.tasks.filter(x=>x!==t);ev('To-Do Deleted',{text:t.title,cat:'VARIABLE'});save();render();toast('Task deleted')};
-  $('#clr').onclick=()=>{$('#fd').value='';$('#fdt').value=''};
+  const clb=$('#clr');if(clb)clb.onclick=()=>{$('#fd').value='';$('#fdt').value=''};
 }
 function moveTask(id,dir){
   const t=S.tasks.find(x=>x.id===id);if(!t)return;const list=t.type==='FIXED'?fixedOn(t.planned):varOn(t.planned);
@@ -647,7 +902,7 @@ function capture(cb){capCb=cb;
   $('#capCam').onclick=()=>{$('#camIn').value='';$('#camIn').click()};
   $('#capUp').onclick=()=>{$('#upIn').value='';$('#upIn').click()};
 }
-function aiModeLabel(){if(SAMPLE)return 'Claude AI (through your Claude account)';if(!inClaude&&S.settings.aiKey)return 'Claude AI (your API key)';if(!inClaude)return 'Basic offline reader (best for neat writing). Add an API key in Settings for AI handwriting reading.';return 'Not available in this view'}
+function aiModeLabel(){if(SAMPLE)return 'Claude AI (through your Claude account)';if(isSupa()&&!S.settings.aiKey)return 'Claude AI on the WorkQuest server';if(!inClaude&&S.settings.aiKey)return 'Claude AI (your API key)';if(!inClaude)return 'Basic offline reader (best for neat writing). Add an API key in Settings for AI handwriting reading.';return 'Not available in this view'}
 async function shrink(file){
   const url=URL.createObjectURL(file);
   try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
@@ -666,6 +921,17 @@ async function aiExtract(blob,status){
     return (out&&Array.isArray(out.tasks)?out.tasks:[]).map(x=>String(x).trim()).filter(Boolean);
   }
   if(inClaude)throw new Error('AI reading is not available in this view.');
+  if(isSupa()&&!S.settings.aiKey){
+    status('AI is reading your handwriting…');
+    const image=await blobB64(blob);
+    let res=null,err=null;
+    try{const r=await sb.functions.invoke('read-todo-list',{body:{image}});res=r.data;err=r.error}catch(e){err=e}
+    if(!err&&res&&Array.isArray(res.tasks))return res.tasks.map(x=>String(x).trim()).filter(Boolean);
+    let body=null,code=0;try{code=err&&err.context&&err.context.status||0;body=err&&err.context&&typeof err.context.json==='function'?await err.context.json():null}catch(e){}
+    if(code&&code!==404&&body&&body.error)throw new Error(body.error);
+    if(body&&body.error&&/not set up/i.test(body.error))throw new Error(body.error);
+    status('AI reader not set up yet: using the basic reader…');
+  }
   if(S.settings.aiKey){
     status('AI is reading your handwriting…');
     const data=await blobB64(blob);
@@ -894,7 +1160,8 @@ function taskItem(t,opts={}){
     <div class="m"><span>${esc(st)}</span>${t.sessions.length||st==='Completed'?`<span>· <b class="time ${st==='In Progress'?'c-g':''}" ${st==='In Progress'?'data-live="'+t.id+'"':''}>${st==='In Progress'?fClock(taskMs(t)):fDur(taskMs(t))}</b></span>`:''}
      ${opts.showDate?`<span class="tag">Planned ${fD(t.planned)}</span>`:''}
      ${t.deadline?`<span class="tag ${overdue(t)?'od':''}">${overdue(t)?'Overdue · ':'Due '}${fD(t.deadline)}${t.deadlineTime?' '+t.deadlineTime:''}</span>`:''}
-     ${st==='Completed'?`<span class="tag ok">Done ${fT(t.completed)}</span>`:''}${t.source==='Capture'?'<span class="tag">Captured</span>':''}</div>
+     ${st==='Completed'?`<span class="tag ok">Done ${fT(t.completed)}</span>`:''}${t.source==='Capture'?'<span class="tag">Captured</span>':''}${t.assignKind?`<span class="tag" style="color:var(--amber);background:rgba(251,191,36,.12)">From admin · ${t.assignKind==='DAILY'?'Daily':'Weekly'}</span>${t.assignKind==='WEEKLY'&&!t.deadline&&isOpen(t)?'<span class="tag">Deadline to be set</span>':''}${t.assignKind==='DAILY'&&isOpen(t)?'<span class="tag">Finish today</span>':''}`:''}${st==='Missed'?'<span class="tag od">Missed</span>':''}</div>
+    ${t.assignNote?`<div class="mut" style="font-size:13px;margin-top:4px">Note from admin: ${esc(t.assignNote)}</div>`:''}
     ${t.notes&&st==='Completed'?`<div class="mut" style="font-size:13px;margin-top:4px">${esc(t.notes)}</div>`:''}</div>
    ${opts.reorder&&isOpen(t)?`<div class="ord"><button data-up="${t.id}" aria-label="Move up">▲</button><button data-dn="${t.id}" aria-label="Move down">▼</button></div>`:'<span></span>'}
    <div class="act">
@@ -913,8 +1180,8 @@ function progressStrip(k){
 }
 function fixedCard(k){
   const fx=fixedOn(k);const done=fx.filter(t=>t.status==='Completed').length;
-  return `<section class="card"><div class="secH"><h3><i style="background:var(--green)"></i>A · Fixed tasks</h3><span class="mut">${done}/${fx.length} done · ${fDur(fx.reduce((a,t)=>a+taskMs(t),0))}</span></div>
-   <div style="display:grid;gap:8px">${fx.map(t=>taskItem(t)).join('')||`<div class="empty">${isWorkDay(k)?(k>today()?'Fixed tasks are added automatically on the day.':'No fixed tasks for this day.'):'Not a working day: no fixed tasks.'}</div>`}</div></section>`;
+  return `<section class="card"><div class="secH"><h3><i style="background:var(--green)"></i>A · Fixed tasks</h3><span class="row" style="gap:8px">${isSupa()&&k>=today()?'<button class="btn s ghost" data-act="reqfx">Request change</button>':''}<span class="mut">${done}/${fx.length} done · ${fDur(fx.reduce((a,t)=>a+taskMs(t),0))}</span></span></div>
+   <div style="display:grid;gap:8px">${fx.map(t=>taskItem(t)).join('')||`<div class="empty">${isWorkDay(k)?(k>today()?'Fixed tasks are added automatically on the day.':'No fixed tasks for this day.'):'Not a working day: no fixed tasks.'}</div>`}</div>${myRequestsHtml()}</section>`;
 }
 function variableCard(k,{carry}={}){
   const vs=varOn(k);const done=vs.filter(t=>t.status==='Completed').length;const nd=nextWorkDay(today());const ts=todoSt(k);
@@ -1016,7 +1283,7 @@ V.progress=()=>{
   S.tasks.forEach(t=>t.sessions.forEach(s=>{if(dkey(s.s).startsWith(m))tt[t.type]+=((s.e||now())-s.s)}));const ct=tt.FIXED+tt.VARIABLE;
   const mT=S.tasks.filter(t=>t.planned.startsWith(m)&&t.status!=='Cancelled');const mDays=Object.keys(S.days).filter(k=>k.startsWith(m));
   const icon=on=>`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="${on?'rgba(52,211,153,.15)':'none'}" stroke="${on?'var(--green)':'var(--mut)'}" stroke-width="2"/><path d="M18 8l2.9 6 6.6.8-4.9 4.5 1.3 6.5L18 22.5l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z" fill="${on?'var(--green)':'none'}" stroke="${on?'var(--green)':'var(--mut)'}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
-  return `<h2 style="margin-bottom:16px">My performance</h2><div class="grid">
+  return `<h2 style="margin-bottom:16px">My performance</h2><div style="margin-bottom:18px">${perfCard(S,'My performance till date')}</div><div class="grid">
   <div style="display:grid;gap:18px;align-content:start">
    <section class="hero" style="grid-template-columns:minmax(0,1fr)"><div class="lab">Level ${lvl} · ${streak()}-day streak</div><div class="big c-g" style="margin:4px 0 12px">${xp} XP</div>
     <div class="bar"><i style="width:${into}%"></i></div><div class="mut" style="margin-top:8px">${100-into} XP to level ${lvl+1}</div></section>
@@ -1060,21 +1327,21 @@ V.alerts=()=>{
    <section class="card"><h3>Phone notifications</h3><p class="mut" style="margin-bottom:0">${inClaude?'Inside Claude, reminders show in the app. Phone pop-ups need the installed phone version.':perm==='granted'?'Allowed ✓ Reminders appear as phone notifications while WorkQuest is open or running in the background.':perm==='denied'?'Blocked. Turn them on in your phone settings for this app.':perm==='unsupported'?'Not supported in this browser. On iPhone, install WorkQuest to your home screen first.':'<button class="btn s g" data-act="perm">Enable notifications</button>'}</p></section></div></div>`;
 };
 function templateEditor(){
-  const tpl=org().templates.slice().sort(byOrder);const ro=(MODE==='cloud'||MODE==='supa')&&!IS_ADMIN;
-  return `<section class="card"><h3>Fixed task template ${ro?'':'(admin)'}</h3><p class="mut">${ro?'Set by your admin. These are added to your day automatically.':'These tasks are added for every employee on each working day. Changes apply from the next time the app opens.'}</p>
+  const ro=(MODE==='cloud'||MODE==='supa')&&!IS_ADMIN;const src=ro?org():companyOrg();const tpl=src.templates.slice().sort(byOrder);
+  return `<section class="card"><h3>${ro?'My fixed work':'Company default fixed work'}</h3><p class="mut">${ro?'Set by your admin and added to your day automatically. To change it, use Request change on the Fixed tasks card.':'Added for every employee on each working day, unless they have custom fixed work (Admin → Fixed work). Changes apply from the next time the app opens.'}</p>
    <div class="list">${tpl.map((t,i)=>`<div class="row sb"><div style="${t.active?'':'opacity:.5'};min-width:160px;flex:1"><b>${esc(t.title)}</b>${t.active?'':' <span class="tag">Inactive</span>'}</div>${ro?'':`<div class="row" style="gap:4px"><button class="btn s ghost" data-tup="${t.id}" aria-label="Move up" ${i===0?'disabled':''}>▲</button><button class="btn s ghost" data-tdn="${t.id}" aria-label="Move down" ${i===tpl.length-1?'disabled':''}>▼</button><button class="btn s ghost" data-tedit="${t.id}">Edit</button><button class="btn s ghost" data-ttog="${t.id}">${t.active?'Deactivate':'Activate'}</button></div>`}</div>`).join('')}</div>
    ${ro?'':'<button class="btn s p" data-act="taddfx" style="margin-top:10px">+ Add fixed task</button>'}
-   <div class="two" style="margin-top:8px"><div><label for="oEod">End-of-day reminder time</label><input type="time" id="oEod" value="${org().eodTime}" ${ro?'disabled':''}></div>
-   <div><label>Working days</label><div class="chips">${DOW.map((d,i)=>`<button class="chip ${org().workingDays.includes(i)?'on':''}" ${ro?'disabled':''} data-wday="${i}">${d}</button>`).join('')}</div></div></div></section>`;
+   <div class="two" style="margin-top:8px"><div><label for="oEod">End-of-day reminder time</label><input type="time" id="oEod" value="${src.eodTime}" ${ro?'disabled':''}></div>
+   <div><label>Working days</label><div class="chips">${DOW.map((d,i)=>`<button class="chip ${src.workingDays.includes(i)?'on':''}" ${ro?'disabled':''} data-wday="${i}">${d}</button>`).join('')}</div></div></div></section>`;
 }
 async function saveOrg(c){
-  if(MODE==='supa'){if(!IS_ADMIN)return;CONF=c;const {error}=await sb.from('org_settings').upsert({id:1,templates:c.templates,eod_time:c.eodTime,working_days:c.workingDays,updated_at:new Date().toISOString()});if(error)toast('Could not save admin settings: '+error.message)}
+  if(MODE==='supa'){if(!IS_ADMIN)return;CONF=c;const row={id:1,templates:c.templates,eod_time:c.eodTime,working_days:c.workingDays,office_start:c.officeStart||'09:30',updated_at:new Date().toISOString()};let {error}=await sb.from('org_settings').upsert(row);if(error&&/office_start/.test(error.message)){delete row.office_start;({error}=await sb.from('org_settings').upsert(row))}if(error)toast('Could not save admin settings: '+error.message)}
   else if(MODE==='cloud'){if(!IS_ADMIN)return;CONF=c;try{await confRef.set({templates:c.templates,eodTime:c.eodTime,workingDays:c.workingDays,updatedAt:now()})}catch(e){toast('Could not save admin settings')}}
-  else{S.settings.fixedTemplates=c.templates;S.settings.eodTime=c.eodTime;S.settings.workingDays=c.workingDays}
+  else{S.settings.fixedTemplates=c.templates;S.settings.eodTime=c.eodTime;S.settings.workingDays=c.workingDays;S.settings.officeStart=c.officeStart}
   S.audit.push({at:now(),actor:S.profile.name,record:'Fixed template',id:'org',field:'settings',old:'',new:JSON.stringify(c).slice(0,400),reason:'Admin change'});
   ensureFixed();save();render();
 }
-const cloneOrg=()=>JSON.parse(JSON.stringify(org()));
+const cloneOrg=()=>JSON.parse(JSON.stringify(companyOrg()));
 V.settings=()=>{
   const st=S.settings,p=S.profile;
   return `<h2 style="margin-bottom:16px">Settings</h2><div class="grid">
@@ -1086,7 +1353,7 @@ V.settings=()=>{
    <div class="two"><div><label for="sSt">Working hours start</label><input type="time" id="sSt" value="${st.start}"></div><div><label for="sEn">Working hours end</label><input type="time" id="sEn" value="${st.end}"></div></div>
   </section>
   ${inClaude?`<section class="card"><h3>Handwriting capture</h3><p class="mut" style="margin-bottom:0">${SAMPLE?'Uses Claude through your Claude account. No API key needed. Claude asks your permission the first time.':'AI reading is not available in this view.'}</p></section>`:
-  `<section class="card"><h3>Handwriting capture (AI)</h3><p class="mut">Without a key, CAPTURE uses a free offline reader that works on neat handwriting only. For real handwriting reading, add an Anthropic API key (paid, from console.anthropic.com). The key is stored on this device only and sent only to Anthropic.</p>
+  `<section class="card"><h3>Handwriting capture (AI)</h3><p class="mut">${isSupa()?'CAPTURE uses Claude AI on the WorkQuest server, set up once by your admin. No key is needed on this device. If the server reader is not set up, a basic offline reader is used instead. You can leave the key below empty.':'Without a key, CAPTURE uses a free offline reader that works on neat handwriting only. For real handwriting reading, add an Anthropic API key (paid, from console.anthropic.com). The key is stored on this device only and sent only to Anthropic.'}</p>
    <label for="aiK">Anthropic API key</label><input id="aiK" type="password" autocomplete="off" value="${esc(st.aiKey)}" placeholder="sk-ant-…">
    <label for="aiM">Model</label><input id="aiM" value="${esc(st.aiModel)}">
    <div class="row" style="margin-top:12px"><button class="btn s g" data-act="saveai">Save</button>${st.aiKey?'<button class="btn s ghost" data-act="clearai">Remove key</button>':''}</div></section>`}
@@ -1114,9 +1381,8 @@ function subscribeEmps(){
 }
 function empStatus(st,k){const d=st.days[k];if(!d||!d.login)return [k===today()?'Not logged in':'Absent','c-r'];if(d.logout)return ['Logged out','mut'];if(k!==today())return ['Incomplete','c-a'];if(openBreak(d))return ['On break','c-a'];return ['Working','c-g']}
 function planStatus(st,k){const nd=nextWorkDay(k);const ts=st.todo[nd];if(ts&&ts.status==='SUBMITTED')return ['Prepared','st-ok',ts.reminder||'—'];if(ts&&ts.skippedAt)return ['Skipped · pending','st-pend',ts.reminder||'Scheduled'];return ['Pending','st-no',ts?.reminder||(hhmm(now())>=org().eodTime&&k===today()?'Due':'Not yet due')]}
-V.admin=()=>{
+function adminOverview(){
   if(!showAdmin())return `<h2>Admin dashboard</h2><section class="card" style="margin-top:16px"><p>The admin dashboard is for the WorkQuest owner and editors.</p><p class="mut">${inClaude||isSupa()?'Your account has employee access. Ask your admin if you need admin rights.':'This copy keeps data on this device only.'}</p></section>`;
-  subscribeEmps();
   const k=adDate||today();
   if(adminSel&&EMPS[adminSel])return adminDetail(adminSel,k);
   const all=empList();const depts=[...new Set(all.map(e=>e.st.profile.department).filter(Boolean))];
@@ -1132,21 +1398,32 @@ V.admin=()=>{
   const trend=days7.map(d=>{const t=L.flatMap(e=>dayTasks(d,e.st));return t.length?Math.round(t.filter(x=>x.status==='Completed').length/t.length*100):0});
   const m=k.slice(0,7);const mt=L.flatMap(e=>e.st.tasks.filter(t=>t.planned.startsWith(m)&&t.status!=='Cancelled'));
   const mDays=L.flatMap(e=>Object.keys(e.st.days).filter(x=>x.startsWith(m)).map(x=>e.st.days[x]));
-  return `<div class="row sb"><h2>Admin dashboard</h2><a class="btn s" href="#adminexport">Company export</a></div>
-  <p class="mut" style="margin:6px 0 16px">Live view of attendance, tasks, reporting and next-day planning.</p>
-  ${adminErr?`<div class="banner">${esc(adminErr)}</div>`:''}
+  const teaN=sum(L.map(e=>teaOf(e.st.days[k]).length)),onBr=L.filter(e=>k===today()&&openBreak(curDay(e.st))).length;
+  const asgK=ASSIGN.filter(a=>a.status==='active'&&L.some(e=>e.key===a.user_id)&&((a.kind==='DAILY'&&a.start_date===k)||(a.kind==='WEEKLY'&&a.start_date<=k&&(!aTask(a)||aTask(a).status!=='Completed'||dkey(aTask(a).completed)>=k))));
+  const asgDone=asgK.filter(a=>{const t=aTask(a);return t&&t.status==='Completed'&&dkey(t.completed)===k}).length;
+  return `${adminErr?`<div class="banner">${esc(adminErr)}</div>`:''}
   <div class="filters"><div><label for="adD">Date</label><input type="date" id="adD" value="${k}"></div><div><label for="adDp">Department</label><select id="adDp"><option>All</option>${depts.map(d=>`<option ${d===adDept?'selected':''}>${esc(d)}</option>`).join('')}</select></div><div style="flex:1"><label for="adQ">Employee</label><input id="adQ" value="${esc(adQ)}" placeholder="Search name or ID"></div></div>
   <div class="stats"><div class="stat"><div class="lab">Present</div><b class="c-g">${present} / ${L.length}</b></div><div class="stat"><div class="lab">Tasks completed</div><b class="c-p">${done} / ${tot}</b></div><div class="stat"><div class="lab">Reports submitted</div><b class="c-b">${reps} / ${L.length}</b></div><div class="stat"><div class="lab">Next-day lists</div><b class="c-a">${prepared} / ${L.length}</b></div></div>
   <div class="stats" style="margin-top:14px"><div class="stat"><div class="lab">Fixed done</div><b class="c-g">${sum(fx.map(t=>t.filter(x=>x.status==='Completed').length))} / ${sum(fx.map(t=>t.length))}</b></div><div class="stat"><div class="lab">Variable done</div><b class="c-b">${sum(vr.map(t=>t.filter(x=>x.status==='Completed').length))} / ${sum(vr.map(t=>t.length))}</b></div><div class="stat"><div class="lab">Overdue tasks</div><b class="c-r">${od}</b></div><div class="stat"><div class="lab">Time on tasks</div><b>${fDur(sum(L.map(e=>trackedOn(k,e.st))))}</b></div></div>
+  <div class="stats" style="margin-top:14px"><div class="stat"><div class="lab">On break now</div><b class="c-a">${onBr}</b></div><div class="stat"><div class="lab">Tea breaks</div><b class="c-a">${teaN}</b></div><div class="stat"><div class="lab">Admin work done</div><b class="c-g">${asgDone} / ${asgK.length}</b></div><div class="stat"><div class="lab">Fixed-work requests</div><b class="${ADM_REQ.filter(r=>r.status==='pending').length?'c-a':''}">${ADM_REQ.filter(r=>r.status==='pending').length}</b></div></div>
   <section class="card" style="margin-top:18px"><h3>Employees · ${fDay(k)}</h3>
-   ${L.length?`<div class="tbl"><table style="margin-top:8px"><thead><tr><th>Employee</th><th>Dept</th><th>Attendance</th><th class="num">Net</th><th class="num">Break</th><th class="num">Fixed</th><th class="num">Variable</th><th class="num">Overdue</th><th>Report</th><th>Next-day list</th><th>EOD reminder</th></tr></thead><tbody>
+   ${L.length?`<div class="tbl"><table style="margin-top:8px"><thead><tr><th>Employee</th><th>Dept</th><th>Attendance</th><th class="num">Net</th><th class="num">Break</th><th>Tea breaks</th><th class="num">Fixed</th><th class="num">Variable</th><th class="num">Overdue</th><th>Report</th><th>Next-day list</th><th>EOD reminder</th></tr></thead><tbody>
    ${L.map(e=>{const st=e.st,d=st.days[k];const [s,c]=empStatus(st,k);const f=fixedOn(k,st),v=varOn(k,st);const r=repOn(k,st);const [ps,pc,rem]=planStatus(st,k);
-    return `<tr class="click" data-emp="${esc(e.key)}"><td><b>${esc(st.profile.name)}</b><div class="mut" style="font-size:12px">${esc(st.profile.empId)} · ${esc(st.profile.designation||'')}</div></td><td>${esc(st.profile.department||'—')}</td><td class="${c}" style="font-weight:800">${s}${d?.login?`<div class="mut" style="font-weight:400;font-size:12px">${fT(d.login)}${d.logout?' – '+fT(d.logout):''}</div>`:''}</td><td class="num time">${d?fDur(netMs(d)):'—'}</td><td class="num time">${d?fDur(breakMs(d)):'—'}</td><td class="num">${f.filter(x=>x.status==='Completed').length}/${f.length}</td><td class="num">${v.filter(x=>x.status==='Completed').length}/${v.length}</td><td class="num ${st.tasks.filter(overdue).length?'c-r':''}">${st.tasks.filter(overdue).length}</td><td>${r?`<span class="st-ok">${fT(r.at)}</span>`:'<span class="st-no">Pending</span>'}</td><td><span class="${pc}">${ps}</span></td><td class="mut" style="font-size:13px">${esc(rem)}</td></tr>`}).join('')}</tbody></table></div>`
+    return `<tr class="click" data-emp="${esc(e.key)}"><td><b>${esc(st.profile.name)}</b><div class="mut" style="font-size:12px">${esc(st.profile.empId)} · ${esc(st.profile.designation||'')}</div></td><td>${esc(st.profile.department||'—')}</td><td class="${c}" style="font-weight:800">${s}${d?.login?`<div class="mut" style="font-weight:400;font-size:12px">${fT(d.login)}${d.logout?' – '+fT(d.logout):''}</div>`:''}</td><td class="num time">${d?fDur(netMs(d)):'—'}</td><td class="num time">${d?fDur(breakMs(d)):'—'}</td><td style="font-size:13px;min-width:140px">${teaCell(d)}</td><td class="num">${f.filter(x=>x.status==='Completed').length}/${f.length}</td><td class="num">${v.filter(x=>x.status==='Completed').length}/${v.length}</td><td class="num ${st.tasks.filter(overdue).length?'c-r':''}">${st.tasks.filter(overdue).length}</td><td>${r?`<span class="st-ok">${fT(r.at)}</span>`:'<span class="st-no">Pending</span>'}</td><td><span class="${pc}">${ps}</span></td><td class="mut" style="font-size:13px">${esc(rem)}</td></tr>`}).join('')}</tbody></table></div>`
    :'<div class="empty">No employees match. Share this app with your team (Share → add them as Contributors). Each person signs in once and appears here.</div>'}
   </section>
   <div class="grid" style="margin-top:18px"><section class="card"><h3>Daily task completion · team</h3>${days7.map((d,i)=>`<div class="hbar"><span>${fDay(d).split(',')[0]}</span><div class="bar"><i style="width:${trend[i]}%;background:var(--purple)"></i></div><span class="time">${trend[i]}%</span></div>`).join('')}</section>
   <section class="card"><h3>This month · team</h3><div class="list" style="margin-top:6px"><div class="row sb"><span class="mut">Task completion</span><b>${mt.length?Math.round(mt.filter(t=>t.status==='Completed').length/mt.length*100):0}% (${mt.filter(t=>t.status==='Completed').length}/${mt.length})</b></div><div class="row sb"><span class="mut">Working hours</span><b>${Math.round(mDays.reduce((a,d)=>a+netMs(d),0)/36e5)}h</b></div><div class="row sb"><span class="mut">Break time</span><b>${Math.round(mDays.reduce((a,d)=>a+breakMs(d),0)/36e5*10)/10}h</b></div><div class="row sb"><span class="mut">Avg net per working day</span><b>${mDays.length?fDur(mDays.reduce((a,d)=>a+netMs(d),0)/mDays.length):'—'}</b></div></div></section></div>
-  <div style="margin-top:18px">${templateEditor()}</div>`;
+  `;
+}
+V.admin=()=>{
+  if(!showAdmin())return adminOverview();
+  subscribeEmps();if(isSupa())loadAdminData();
+  const tabs=[['overview','Overview'],['assign','Assign work'],['attendance','Attendance'],['fixed','Fixed work'],['settings','Settings & export']];
+  const pend=ADM_REQ.filter(r=>r.status==='pending').length;
+  const body=adTab==='assign'?adminAssign():adTab==='attendance'?adminAttendance():adTab==='fixed'?adminFixed():adTab==='settings'?adminSettings():adminOverview();
+  return `<div class="row sb"><h2>Admin panel</h2><span class="mut">Live · refreshes every 30 seconds</span></div>
+  <div class="chips" style="margin:14px 0 18px">${tabs.map(([x,l])=>`<button class="chip ${adTab===x?'on':''}" data-adtab="${x}">${l}${x==='fixed'&&pend?` (${pend})`:''}</button>`).join('')}</div>${body}`;
 };
 function adminDetail(key,k){
   const st=EMPS[key],p=st.profile,d=st.days[k];const r=repOn(k,st);const [ps,pc,rem]=planStatus(st,k);
@@ -1155,6 +1432,7 @@ function adminDetail(key,k){
   return `<button class="btn s ghost" data-back>← All employees</button>
   <div class="row sb" style="margin:14px 0"><div><h2>${esc(p.name)}</h2><div class="mut">${esc([p.empId,p.designation,p.department].filter(Boolean).join(' · '))} · ${fDay(k)}</div></div><span class="${empStatus(st,k)[1]}" style="font-weight:800;text-transform:uppercase">${empStatus(st,k)[0]}</span></div>
   ${dayStats(d,k,st)||'<p class="mut">No attendance on this day.</p>'}
+  <div style="margin-bottom:18px">${perfCard(st,'Performance till date')}</div>
   <div class="grid"><div style="display:grid;gap:18px;align-content:start"><section class="card"><h3>Timeline</h3>${timelineHtml(st,k,false)}</section>
    <section class="card"><h3>Daily report</h3>${r?`<p class="st-ok">Submitted ${fT(r.at)}</p><pre style="white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,monospace">${esc(r.text)}</pre>`:'<p class="st-no">Not submitted</p>'}<p class="mut">Next-day list: <span class="${pc}">${ps}</span> · reminder: ${esc(rem)}</p></section></div>
   <div style="display:grid;gap:18px;align-content:start">
@@ -1169,7 +1447,7 @@ V.adminexport=()=>showAdmin()?(subscribeEmps(),V.export(true)):V.admin();
 const inRange=k=>k>=exFrom&&k<=exTo;
 const hrs=ms=>Math.round(ms/36e5*100)/100;
 const fDT=ms=>ms?`${fD(dkey(ms))} ${fT(ms)}`:'';
-function taskRow(st,t,E){const ss=t.sessions;return {...E,'Employee ID':st.profile?.empId||'',Task:t.title,Type:t.type,'Planned date':fD(t.planned),Status:overdue(t)?'Overdue':t.status,Deadline:t.deadline?`${fD(t.deadline)}${t.deadlineTime?' '+t.deadlineTime:''}`:'','Start time':ss.length?fDT(ss[0].s):'','End time':t.completed?fDT(t.completed):(ss.length&&ss[ss.length-1].e?fDT(ss[ss.length-1].e):''),'Total duration (min)':Math.round(taskMs(t)/6e4),Sessions:ss.length,'Completion note':t.notes||'',Created:fDT(t.created),Updated:fDT(t.updated)}}
+function taskRow(st,t,E){const ss=t.sessions;return {...E,'Employee ID':st.profile?.empId||'',Task:t.title,Type:t.type,'Assigned by admin':t.assignKind?(t.assignKind==='DAILY'?'Daily':'Weekly'):'','Planned date':fD(t.planned),Status:overdue(t)?'Overdue':t.status,Deadline:t.deadline?`${fD(t.deadline)}${t.deadlineTime?' '+t.deadlineTime:''}`:'','Start time':ss.length?fDT(ss[0].s):'','End time':t.completed?fDT(t.completed):(ss.length&&ss[ss.length-1].e?fDT(ss[ss.length-1].e):''),'Total duration (min)':Math.round(taskMs(t)/6e4),Sessions:ss.length,'Completion note':t.notes||'',Created:fDT(t.created),Updated:fDT(t.updated)}}
 function sheets(states){
   const multi=states.length>1;const E=st=>multi?{Employee:st.profile?.name||'',Department:st.profile?.department||''}:{};
   const att=[],brk=[],fx=[],vr=[],tl=[],rp=[],nd=[],ms=[];
@@ -1309,13 +1587,51 @@ $('#main').addEventListener('change',e=>{
   else if(id==='sCh'){st.channel=v;save();if(v!=='inapp'&&!inClaude&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission()}
   else if(id==='sSt'){st.start=v;save()}else if(id==='sEn'){st.end=v;save()}
 });
+
+/* admin panel + requests: clicks and inputs */
+function afAddDraft(){const i=$('#afIn');const v=(i?.value||'').trim();if(!v){i?.focus();return toast('Type a task first')}AF.drafts.push(v);render();const n=$('#afIn');if(n)n.focus()}
+function fxMut(fn){fn(FX.draft);FX.dirty=true;render()}
+$('#main').addEventListener('click',e=>{
+  const el=e.target.closest('button,tr[data-atemp]');if(!el)return;const D=el.dataset;
+  if(D.adtab){adTab=D.adtab;adminSel=null;render();scrollTo(0,0)}
+  else if(D.afemp){const E=empList().map(x=>x.key);if(D.afemp==='__all')AF.emps=AF.emps.length===E.length?[]:E.slice();else AF.emps=AF.emps.includes(D.afemp)?AF.emps.filter(x=>x!==D.afemp):[...AF.emps,D.afemp];render()}
+  else if(D.afkind){AF.kind=D.afkind;render()}
+  else if(D.act==='afadd')afAddDraft();
+  else if(D.act==='afcap')capture(list=>{AF.drafts.push(...list);AF.src='Capture';render();toast(`${list.length} task${list.length>1?'s':''} added. Pick employees and assign.`)});
+  else if(D.afdel!==undefined){AF.drafts.splice(Number(D.afdel),1);render()}
+  else if(D.act==='afgo')assignGo();
+  else if(D.afl){AL.f=D.afl;render()}
+  else if(D.aset){const a=ASSIGN.find(x=>x.id===D.aset);if(a)editAssign(a,true)}
+  else if(D.aedit){const a=ASSIGN.find(x=>x.id===D.aedit);if(a)editAssign(a,false)}
+  else if(D.acx){const a=ASSIGN.find(x=>x.id===D.acx);if(a)cancelAssign(a)}
+  else if(D.act==='attxl')attendanceXlsx();
+  else if(D.atemp){AT.emp=D.atemp;render()}
+  else if(D.fup||D.fdn)fxMut(l=>{l.sort(byOrder);const i=l.findIndex(x=>x.id===(D.fup||D.fdn)),j=i+(D.fup?-1:1);if(j<0||j>=l.length)return;l.forEach((x,n)=>x.order=n);[l[i].order,l[j].order]=[l[j].order,l[i].order]});
+  else if(D.fedit){const t=FX.draft.find(x=>x.id===D.fedit);if(t)addPrompt('Edit fixed task','Task name',v=>{t.title=v;FX.dirty=true;render()},t.title)}
+  else if(D.ftog)fxMut(l=>{const t=l.find(x=>x.id===D.ftog);if(t)t.active=!t.active});
+  else if(D.act==='fxadd')addPrompt(`Add fixed task for ${empName(FX.emp)}`,'Task name',v=>{FX.draft.push({id:'fx'+uid(),title:v,active:true,order:FX.draft.length?Math.max(...FX.draft.map(t=>t.order))+1:0});FX.dirty=true;render()});
+  else if(D.act==='fxsave'){const u=FX.emp,list=JSON.parse(JSON.stringify(FX.draft));sb.from('employee_settings').upsert({user_id:u,fixed_templates:list,updated_at:nowIso()}).then(({error})=>{if(error)return toast('Could not save: '+error.message);ADM_FIXED[u]=list;FX.dirty=false;if(u===SUID){USER_FIXED=list;if(ensureFixed())save()}toast(`Fixed work saved for ${empName(u)}`);render()})}
+  else if(D.act==='fxreset')ask('Reset to company default?',`${empName(FX.emp)} will use the company default fixed work again.`,()=>{const u=FX.emp;sb.from('employee_settings').delete().eq('user_id',u).then(({error})=>{if(error)return toast('Could not reset: '+error.message);delete ADM_FIXED[u];FX.draft=null;if(u===SUID){USER_FIXED=null;if(ensureFixed())save()}toast('Reset to company default');render()})},'Reset','a');
+  else if(D.rqok)decideReq(D.rqok,true);else if(D.rqno)decideReq(D.rqno,false);
+  else if(D.act==='reqfx')requestFixed();
+  else if(D.rqx)sb.from('fixed_requests').delete().eq('id',D.rqx).then(({error})=>{if(error)toast('Could not withdraw');else loadMyRequests().then(render)});
+});
+$('#main').addEventListener('keydown',e=>{if(e.target.id==='afIn'&&e.key==='Enter'){e.preventDefault();afAddDraft()}});
+$('#main').addEventListener('input',e=>{const t=e.target;if(t.dataset.afe!==undefined)AF.drafts[Number(t.dataset.afe)]=t.value;else if(t.id==='afNote')AF.note=t.value});
+$('#main').addEventListener('change',e=>{const id=e.target.id,v=e.target.value;
+  if(id==='afDate')AF.date=v;else if(id==='afStart')AF.start=v;else if(id==='afDl')AF.dl=v;else if(id==='afDlt')AF.dlt=v;
+  else if(id==='alEmp'){AL.emp=v;render()}
+  else if(id==='atF'){AT.from=v;render()}else if(id==='atT'){AT.to=v;render()}else if(id==='atE'){AT.emp=v;render()}else if(id==='atD'){AT.dept=v;render()}
+  else if(id==='fxEmp'){FX.emp=v;FX.draft=null;render()}
+  else if(id==='oOff'){const c=cloneOrg();c.officeStart=v;saveOrg(c)}});
+if(location.hostname==='localhost')window.__wq={loadEmps:f=>loadEmps(f),loadAdminData:f=>loadAdminData(f),get S(){return S},fixedOn:k=>fixedOn(k),today:()=>today(),addDays:(k,n)=>addDays(k,n),sb:()=>sb};
 addEventListener('hashchange',()=>{if(route()!=='admin')adminSel=null;render();scrollTo(0,0)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){supaPull();tick()}else if(isSupa()&&dirty){clearTimeout(saveT);supaFlush()}});
 setInterval(()=>{if(!document.hidden)supaPull()},90000);
 addEventListener('online',()=>{if(isSupa()){dirty=true;supaFlush()}});
 if(S.profile&&ensureFixed())save();
 setInterval(tick,1000);
-setInterval(()=>{if(route()==='admin'&&S.profile){if(isSupa())loadEmps();render()}},30000);
+setInterval(()=>{if(route()==='admin'&&S.profile){if(isSupa()){loadEmps();loadAdminData()}render()}},30000);
 render();
 }
 
