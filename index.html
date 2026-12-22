@@ -185,7 +185,101 @@ dialog form{padding:22px;max-height:86vh;overflow-y:auto}
 @media(max-width:520px){.addrow{flex-wrap:wrap}.addrow input{flex-basis:100%}.addrow .btn{flex:1}}
 .grid.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 @media(max-width:960px){.grid.g2{grid-template-columns:minmax(0,1fr)}}
+.punchwrap{display:grid;justify-items:center;gap:8px;text-align:center}
+.punch{position:relative;width:236px;height:72px;border-radius:99px;border:0;background:#dc3c3d;color:#fff;font-weight:800;text-transform:uppercase;font-size:16px;letter-spacing:.02em;box-shadow:0 10px 30px -10px rgba(220,60,61,.7),inset 0 -3px 0 rgba(0,0,0,.18);transition:background .25s,box-shadow .25s;padding:0}
+.punch.on{background:#0aac23;box-shadow:0 10px 30px -10px rgba(10,172,35,.8),inset 0 -3px 0 rgba(0,0,0,.18)}
+.punch .pk{position:absolute;top:8px;left:8px;width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.3);transition:left .25s}
+.punch.on .pk{left:172px}
+.punch .pt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 18px 0 74px}
+.punch.on .pt{padding:0 74px 0 18px}
+.punch:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ps{font-size:13px;color:var(--mut);max-width:260px}
+.chartgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.donut{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px;margin-top:10px}
+.donut svg{width:150px;height:150px}
+.donut circle{cursor:default}
+.dn-c{fill:var(--ink);font:800 26px Inter,system-ui,sans-serif}.dn-s{fill:var(--mut);font:600 11px Inter,system-ui,sans-serif;text-transform:uppercase}
+.lg{display:grid;gap:8px;font-size:14px;width:100%}
+.lgi{display:grid;grid-template-columns:12px minmax(0,1fr) auto 44px;gap:10px;align-items:center}.lgi span:nth-child(2){overflow-wrap:anywhere}
+.lgi i{width:12px;height:12px;border-radius:3px}.lgi .mut{font-size:12px;text-align:right}
+.vcols{display:flex;align-items:flex-end;gap:3px;height:190px;margin-top:12px;padding-bottom:2px}
+.vcol{flex:1 1 0;min-width:0;display:grid;grid-template-rows:18px minmax(0,1fr) 18px;height:100%;text-align:center}
+.vcv{font-size:10px;color:var(--mut);white-space:nowrap;overflow:visible}
+.vcb{display:flex;align-items:flex-end;border-bottom:1px solid var(--line)}
+.vcb i{display:block;width:100%;max-width:34px;margin:0 auto;border-radius:4px 4px 0 0}
+.vcl{font-size:10px;color:var(--mut);white-space:nowrap}
+.allot{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto auto auto;gap:8px;align-items:center;margin-top:10px}
+.allot:has(#qDate){grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto auto}
+@media(max-width:860px){.allot,.allot:has(#qDate){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.allot #qT{grid-column:1/-1}}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.calh{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;text-align:center;padding:4px 0}
+.calc{min-height:96px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:6px;display:flex;flex-direction:column;gap:3px;text-align:left;color:var(--ink);font-size:11px;overflow:hidden}
+.calc.empty{background:transparent;border-color:transparent}.calc.off{opacity:.6}
+.calc.today{border-color:var(--green)}.calc.sel{box-shadow:0 0 0 2px var(--blue) inset}
+.cdn{font-weight:800;font-size:13px}.chol{color:var(--blue);font-weight:700}
+.cit{display:flex;gap:4px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cit i{width:7px;height:7px;border-radius:2px;flex:none}
+.cmore{color:var(--mut)}.cdots{display:none;gap:3px;flex-wrap:wrap}.cdots i{width:7px;height:7px;border-radius:50%}
+@media(max-width:700px){.calc{min-height:54px;padding:4px}.cit,.cmore,.chol{display:none}.cdots{display:flex}}
 @keyframes sp{to{transform:rotate(360deg)}}
+.roam{position:fixed;left:0;bottom:8px;z-index:22;width:64px;pointer-events:none;will-change:transform}
+.roam.hide{display:none}
+#roamPet{pointer-events:auto;cursor:pointer;background:none;border:0;padding:0;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+#roamFlip{transition:transform .15s}
+.roam.walk .pbody,.roam.walk .pxq{animation:pwaddle .42s ease-in-out infinite}
+.roam.run .pbody,.roam.run .pxq{animation:pwaddle .24s ease-in-out infinite}
+.roam.walk .pfl,.roam.run .pfl{animation:pstep .42s ease-in-out infinite}.roam.walk .pfr,.roam.run .pfr{animation:pstep .42s ease-in-out infinite reverse}
+.roam.play .pbody,.roam.play .pxq{animation:pjump .7s ease-in-out infinite}
+.roam.hopping .pbody,.roam.hopping .pxq{animation:phop .7s ease-out 1}
+.roam.nap .pbody,.roam.nap .pxq{animation:pbob 4s ease-in-out infinite;transform-origin:60px 118px}
+.rtoy{position:absolute;bottom:2px;left:56px;font-size:22px;pointer-events:none;display:none}
+.rtoy.ball{display:block;animation:pball .7s ease-in-out infinite}
+.rtoy.fly{display:block;left:30px;bottom:66px;animation:pfly 1.6s ease-in-out infinite}
+.budbub{position:absolute;bottom:calc(100% + 4px);left:0;width:max-content;max-width:min(250px,80vw);background:var(--panel);border:1px solid #3d5373;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:14px;line-height:1.4;box-shadow:0 14px 40px rgba(0,0,0,.5);display:none;pointer-events:auto}
+.budbub.lft{left:auto;right:0;border-radius:16px 16px 4px 16px}
+.budbub.on{display:block;animation:drop .25s ease}.budbub b{display:block;color:var(--amber);font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.petsvg{overflow:visible}.petsvg .pbody{transform-origin:60px 118px;animation:pbob 3s ease-in-out infinite}
+.petsvg .pfl,.petsvg .pfr{transform-box:fill-box;transform-origin:center}
+.petsvg.m-angry .pbody{animation:pshake .5s ease-in-out infinite}.petsvg.m-excited .pbody,.petsvg.m-love .pbody{animation:pjump .8s ease-in-out infinite}
+.petsvg.m-sleepy .pbody{animation:pbob 5s ease-in-out infinite}.petsvg.m-sad .pbody{animation:none;transform:scaleY(.97)}
+.petsvg .pfx{animation:pfx 1.6s ease-in-out infinite}.petsvg .ptail{transform-box:fill-box;transform-origin:0% 100%;animation:pwag 1s ease-in-out infinite}
+.petsvg .pbub{transform-box:fill-box;transform-origin:center;animation:pbubl 2.4s ease-in-out infinite}
+.pxq{display:inline-block;transform-origin:50% 95%;animation:pbob 3s steps(4) infinite}.pxq.m-angry{animation:pshake .5s steps(3) infinite}.pxq.m-excited,.pxq.m-love{animation:pjump .8s steps(4) infinite}
+.pxc{width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+@keyframes pbob{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-2px) scaleY(1.02)}}
+@keyframes pshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@keyframes pjump{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px) scale(1.03,.97)}}
+@keyframes phop{0%{transform:translateY(0)}35%{transform:translateY(-22px) rotate(-6deg)}70%{transform:translateY(0) scale(1.08,.92)}100%{transform:none}}
+@keyframes pwaddle{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-3px)}}
+@keyframes pstep{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes pwag{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes pbubl{0%,100%{transform:scale(.6)}50%{transform:scale(1.15)}}
+@keyframes pfx{0%,100%{opacity:1;transform:translateY(0)}50%{opacity:.6;transform:translateY(-3px)}}
+@keyframes pball{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(10px,-26px) rotate(180deg)}}
+@keyframes pfly{0%,100%{transform:translate(0,0)}25%{transform:translate(26px,-12px)}50%{transform:translate(48px,4px)}75%{transform:translate(20px,10px)}}
+@media(prefers-reduced-motion:reduce){.petsvg .pbody,.petsvg .pfx,.petsvg .ptail,.pxq,.roam .pbody{animation:none!important}}
+.stage{position:relative;margin:14px auto 0;max-width:520px;aspect-ratio:4/3.1;border:5px solid #2a2438;border-radius:34px;background:radial-gradient(circle at 50% 70%,#fff3e3 0,#ffd9c2 70%);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.sdeco{position:absolute;inset:auto 0 auto 0;top:38%;display:flex;justify-content:space-between;padding:0 8%;color:#ffb0a0;font-size:22px;pointer-events:none}
+.stagepet{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);cursor:pointer;width:min(210px,52vw)}
+.stagepet svg,.stagepet .pxq{width:100%!important;height:auto!important}.stagepet .pxq{aspect-ratio:120/124}
+.ssay{position:absolute;top:5%;left:50%;transform:translateX(-50%);background:#fff;color:#2a2438;border:3px solid #2a2438;border-radius:18px;padding:8px 14px;font-weight:700;font-size:14px;max-width:82%;text-align:center;z-index:2}
+.tummy{position:absolute;left:4%;bottom:4%;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.85);color:#2a2438;border:2px solid #2a2438;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:800}.tummy .bar{width:64px;height:8px;background:#e8dccd}
+.xpchip{background:#ffd23f;color:#2a2438;border:3px solid #2a2438;border-radius:99px;padding:6px 12px;font-weight:800}
+.actbar{display:flex;justify-content:center;gap:12px;margin:16px 0}
+.actb{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:var(--ink);min-width:64px}
+.actb span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:#fff3e3;border:3px solid #2a2438;box-shadow:0 4px 0 #2a2438;transition:transform .1s}
+.actb.on span{background:#ffd23f}.actb:active span{transform:translateY(3px);box-shadow:0 1px 0 #2a2438}.actb b{font-size:12px}
+.flyfood{position:fixed;z-index:60;font-size:40px;pointer-events:none;animation:flyf .7s cubic-bezier(.3,-.4,.7,1) forwards}
+@keyframes flyf{to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:.2}}
+.pickg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.picki{background:var(--tb);border:5px solid #2a2438;border-radius:28px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#2a2438;transition:transform .12s}
+.picki:hover,.picki:focus-visible{transform:translateY(-3px) rotate(-1deg)}.picki b{font-size:15px}
+.bstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.bst{background:var(--panel2);border-radius:14px;padding:12px}.bst .k{font-size:12px;color:var(--mut);font-weight:700;text-transform:uppercase}.bst .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px}
+.shopg{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:10px}
+.shopi{background:#fff3e3;border:3px solid #2a2438;border-radius:20px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#2a2438;font-size:13px;min-height:44px}
+.shopi b{font-size:14px}.shopi span{font-size:12px;font-weight:800}.shopi.on{background:#d7f7e4;box-shadow:0 0 0 3px #0aac23}.shopi:disabled{opacity:.45}.shopi .fe{font-size:40px;line-height:1.2}
+.shopi .c-g{color:#077a19}.shopi .c-a{color:#9a5a00}.shopi .c-r{color:#c42b2c}.shopi .mut{color:#6b6476}
+.swatch{width:36px;height:36px;border-radius:50%;border:3px solid #2a2438}.swatch.on{box-shadow:0 0 0 3px var(--ink)}
+.budpop{display:flex;gap:12px;align-items:flex-start}.budpopf{flex:none}
 </style>
 </head>
 <body>
@@ -200,6 +294,8 @@ dialog form{padding:22px;max-height:86vh;overflow-y:auto}
  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
  <symbol id="i-set" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
  <symbol id="i-adm" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3.1 2.4 3.5 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-paw" viewBox="0 0 24 24"><circle cx="6" cy="10" r="2.2" fill="currentColor"/><circle cx="10" cy="6" r="2.2" fill="currentColor"/><circle cx="14" cy="6" r="2.2" fill="currentColor"/><circle cx="18" cy="10" r="2.2" fill="currentColor"/><path d="M12 11c-3 0-6 4-6 7 0 2 2 2.5 3 2l3-1 3 1c1 .5 3 0 3-2 0-3-3-7-6-7z" fill="currentColor"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></symbol>
 </svg>
 
@@ -237,7 +333,9 @@ dialog form{padding:22px;max-height:86vh;overflow-y:auto}
 
 <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
 <input type="file" id="upIn" accept="image/*" hidden>
+<input type="file" id="fxIn" accept=".xlsx,.xls,.csv" hidden>
 <div id="remind" class="remind hide" role="alertdialog" aria-live="assertive"></div>
+<div id="roam" class="roam hide"><div id="budBub" class="budbub" role="status"></div><div id="roamFlip"><button id="roamPet" aria-label="Your buddy"></button></div><span id="roamToy" class="rtoy" aria-hidden="true"></span></div>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast" class="toast" role="status"></div>
 
@@ -246,7 +344,7 @@ dialog form{padding:22px;max-height:86vh;overflow-y:auto}
 <script>
 {
 const TZ='Asia/Kolkata';
-const DEF_FIXED=['Checking company WhatsApp groups','Updating the Tattvam tracking sheet','Reading business books','Checking the calendar for meetings',"Preparing the daily to-do list",'Referring to OneNote','Daily reporting'];
+const DEF_FIXED=[]; // fixed work is set by the admin (Admin → Fixed work)
 const TYPE_COL={FIXED:'var(--green)',VARIABLE:'var(--blue)'};
 const BREAKS=['Tea','Lunch','Personal','Other'];
 const LKEY='workquest_v1';
@@ -351,7 +449,7 @@ async function supaLoad(user){
   if(!location.hash)location.hash='today';
   render();
   if(migrated)toast('Your earlier entries on this device were added to your account');
-  if(!offline){syncAssign();loadMyRequests()}
+  if(!offline){syncAssign();loadMyRequests();syncActions();loadLeaves()}
 }
 const e_msg=x=>x&&x.message||'';
 async function supaFlush(){
@@ -370,7 +468,7 @@ async function supaPull(){
     await loadMyFixed();
     if(r.data&&Number(r.data.saved_at)>(S.savedAt||0)&&!dirty){const prof=S.profile;S=normalize(r.data.data);dedupeFixed(S);S.profile=Object.assign({},S.profile,prof);try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}if(ensureFixed())save();render();setSync('Synced')}
     else if(ensureFixed()){save();render()}
-    syncAssign();loadMyRequests(true);
+    syncAssign();loadMyRequests(true);syncActions();loadLeaves();
   }catch(e){}
 }
 function authHtml(){
@@ -465,15 +563,92 @@ async function loadEmps(force){
   }catch(e){render()}
 })();
 
+/* ---------- charts: donuts, column and bar charts (admin Performance tab + employee page) ---------- */
+const CH={good:'#0aac23',warn:'#fbb315',crit:'#dc3c3d',blue:'#338ced',aqua:'#00a888',grey:'#6b7a90'};
+let PF={period:'month',from:'',to:'',emp:'all'};
+function donut(segs,center,sub){
+  const tot=segs.reduce((a,s)=>a+s.value,0);const r=58,C=2*Math.PI*r;let off=0;
+  const arcs=tot?segs.filter(s=>s.value>0).map(s=>{const L=s.value/tot*C,g=segs.filter(x=>x.value>0).length>1?2:0,len=Math.max(L-g,0.5);
+    const el=`<circle r="${r}" cx="80" cy="80" fill="none" stroke="${s.color}" stroke-width="22" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"><title>${esc(s.label)}: ${esc(s.text??s.value)} (${Math.round(s.value/tot*100)}%)</title></circle>`;off+=L;return el}).join('')
+    :`<circle r="${r}" cx="80" cy="80" fill="none" stroke="var(--panel2)" stroke-width="22"/>`;
+  return `<div class="donut"><svg viewBox="0 0 160 160" role="img" aria-label="${esc(segs.map(s=>`${s.label} ${s.text??s.value}`).join(', '))}">${arcs}<text x="80" y="78" text-anchor="middle" class="dn-c">${esc(center)}</text><text x="80" y="98" text-anchor="middle" class="dn-s">${esc(sub||'')}</text></svg>
+   <div class="lg">${segs.map(s=>`<div class="lgi"><i style="background:${s.color}"></i><span>${esc(s.label)}</span><b class="time">${esc(s.text??s.value)}</b><span class="mut">${tot?Math.round(s.value/tot*100):0}%</span></div>`).join('')}</div></div>`;
+}
+function columns(items,color,fmt,maxV){
+  const mx=maxV||Math.max(1,...items.map(i=>i.value));
+  return `<div class="vcols" role="img" aria-label="${esc(items.map(i=>`${i.label} ${fmt(i.value)}`).join(', '))}">${items.map(i=>`<div class="vcol" title="${esc(i.tip||i.label)}: ${esc(fmt(i.value))}"><span class="vcv">${i.value?esc(fmt(i.value)):''}</span><div class="vcb"><i style="height:${Math.max(i.value?3:0,i.value/mx*100)}%;background:${color}"></i></div><span class="vcl">${esc(i.label)}</span></div>`).join('')}</div>`;
+}
+function hbars(items,color,fmt){
+  const mx=Math.max(1,...items.map(i=>i.value));
+  return items.length?items.map(i=>`<div class="hbar" style="grid-template-columns:minmax(0,130px) minmax(0,1fr) 72px" title="${esc(i.label)}: ${esc(fmt(i.value))}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(i.label)}</span><div class="bar"><i style="width:${i.value/mx*100}%;background:${color}"></i></div><span class="time">${esc(fmt(i.value))}</span></div>`).join(''):'<p class="mut">No data yet.</p>';
+}
+function pfRange(){
+  const t=today();
+  if(PF.period==='today')return [t,t];
+  if(PF.period==='week'){const w=wday(t);return [addDays(t,-((w+6)%7)),t]}
+  if(PF.period==='custom'&&PF.from&&PF.to)return PF.from<=PF.to?[PF.from,PF.to]:[PF.to,PF.from];
+  return [t.slice(0,8)+'01',t];
+}
+function daysIn(a,b){const out=[];let k=a;for(let i=0;i<62&&k<=b;i++){out.push(k);k=addDays(k,1)}return out}
+function taskMix(states,a,b){
+  const T=states.flatMap(st=>st.tasks.filter(t=>t.planned>=a&&t.planned<=b&&t.status!=='Cancelled'));
+  const c={done:0,prog:0,pend:0,miss:0};T.forEach(t=>{if(t.status==='Completed')c.done++;else if(t.status==='Missed')c.miss++;else if(t.status==='In Progress'||t.sessions.length)c.prog++;else c.pend++});
+  return {T,c};
+}
+function timeSplit(states,a,b){const s={FIXED:0,VARIABLE:0};states.forEach(st=>st.tasks.forEach(t=>t.sessions.forEach(x=>{const k=dkey(x.s);if(k>=a&&k<=b)s[t.type]+=((x.e||now())-x.s)})));return s}
+function adminPerformance(){
+  const all=empList();const L=all.filter(e=>PF.emp==='all'||e.key===PF.emp);const S2=L.map(e=>e.st);
+  const [a,b]=pfRange();const days=daysIn(a,b);const single=PF.emp!=='all';
+  const {T,c}=taskMix(S2,a,b);const ts=timeSplit(S2,a,b);
+  let onTime=0,late=0,absentDays=0,present=0,leaveDays=0;
+  L.forEach(e=>{const first=Object.keys(e.st.days).filter(k=>e.st.days[k].login).sort()[0];days.forEach(k=>{const d=e.st.days[k];if(d&&d.login){present++;isLate(d)?late++:onTime++}else if(first&&k>first&&isWorkDay(k)&&k<today()){if(offDay(e.key,k))leaveDays++;else absentDays++}})});
+  const att=a===b&&a===today()?(()=>{const s={w:0,b:0,o:0,n:0};L.forEach(e=>{const d=e.st.days[a];if(!d||!d.login)s.n++;else if(d.logout)s.o++;else if(openBreak(d))s.b++;else s.w++});return donut([{label:'Working',value:s.w,color:CH.good},{label:'On break',value:s.b,color:CH.warn},{label:'Logged out',value:s.o,color:CH.grey},{label:'Not logged in',value:s.n,color:CH.crit}],String(L.length),'employees')})()
+    :donut([{label:'On time',value:onTime,color:CH.good},{label:'Late',value:late,color:CH.warn},{label:'Leave / holiday',value:leaveDays,color:CH.blue},{label:'Absent (working days)',value:absentDays,color:CH.crit}],String(present),'days present');
+  const dl=k=>days.length>8?String(Number(k.slice(8))):fDay(k).split(',')[0];
+  const comp=days.map(k=>{const t=S2.flatMap(st=>dayTasks(k,st));const d=t.filter(x=>x.status==='Completed').length;return {label:dl(k),tip:fDay(k),value:t.length?Math.round(d/t.length*100):0}});
+  const hrsD=days.map(k=>({label:dl(k),tip:fDay(k),value:S2.reduce((x,st)=>x+netMs(st.days[k]),0)}));
+  const per=all.filter(e=>!single||e.key===PF.emp).map(e=>{const st=e.st;const tk=st.tasks.filter(t=>t.planned>=a&&t.planned<=b&&t.status==='Completed').length;
+    const net=days.reduce((x,k)=>x+netMs(st.days[k]),0);const xp=st.xp.filter(x=>{const k=dkey(x.at);return k>=a&&k<=b}).reduce((x,y)=>x+y.pts,0);const tea=days.reduce((x,k)=>x+teaOf(st.days[k]).length,0);
+    return {name:st.profile.name,tk,net,xp,tea}});
+  const by=(f)=>per.slice().sort((x,y)=>y[f]-x[f]).map(p=>({label:p.name,value:p[f]}));
+  const periodLbl=a===b?fDay(a):`${fD(a)} – ${fD(b)}`;
+  return `<div class="filters"><div><label>Period</label><div class="chips">${[['today','Today'],['week','This week'],['month','This month'],['custom','Custom']].map(([k,l])=>`<button class="chip ${PF.period===k?'on':''}" data-pf="${k}">${l}</button>`).join('')}</div></div>
+   ${PF.period==='custom'?`<div><label for="pfF">From</label><input type="date" id="pfF" value="${PF.from||a}"></div><div><label for="pfT">To</label><input type="date" id="pfT" value="${PF.to||b}"></div>`:''}
+   <div><label for="pfE">Employee</label><select id="pfE"><option value="all">Whole team</option>${all.map(e=>`<option value="${esc(e.key)}" ${PF.emp===e.key?'selected':''}>${esc(e.st.profile.name)}</option>`).join('')}</select></div></div>
+  <p class="mut" style="margin-top:-6px">${single?esc(empName(PF.emp)):'Whole team'} · ${periodLbl}. Hover or tap a chart for exact values.</p>
+  <div class="chartgrid">
+   <section class="card"><h3>${a===b&&a===today()?'Attendance right now':'Attendance & punctuality'}</h3>${att}</section>
+   <section class="card"><h3>Task status</h3>${donut([{label:'Completed',value:c.done,color:CH.good},{label:'In progress',value:c.prog,color:CH.blue},{label:'Not started',value:c.pend,color:CH.warn},{label:'Missed',value:c.miss,color:CH.crit}],T.length?Math.round(c.done/T.length*100)+'%':'—','completed')}</section>
+   <section class="card"><h3>Time on tasks</h3>${donut([{label:'Fixed work',value:ts.FIXED,color:CH.aqua,text:fDur(ts.FIXED)},{label:'Variable work',value:ts.VARIABLE,color:CH.blue,text:fDur(ts.VARIABLE)}],fDur(ts.FIXED+ts.VARIABLE),'tracked')}</section>
+  </div>
+  ${days.length>1?`<div class="grid g2" style="margin-top:18px"><section class="card"><h3>Daily task completion %</h3>${columns(comp,CH.blue,v=>v+'%',100)}</section>
+   <section class="card"><h3>Net working hours per day</h3>${columns(hrsD,CH.aqua,v=>(Math.round(v/36e5*10)/10)+'h')}</section></div>`:''}
+  ${single?'':`<div class="grid g2" style="margin-top:18px">
+   <section class="card"><h3>XP leaderboard</h3>${hbars(by('xp'),CH.good,v=>v+' XP')}</section>
+   <section class="card"><h3>Tasks completed</h3>${hbars(by('tk'),CH.blue,v=>String(v))}</section>
+   <section class="card"><h3>Net hours worked</h3>${hbars(by('net'),CH.aqua,v=>fDur(v))}</section>
+   <section class="card"><h3>Tea breaks taken</h3>${hbars(by('tea'),CH.warn,v=>String(v))}</section></div>`}
+  ${single&&EMPS[PF.emp]?`<div style="margin-top:18px">${perfCard(EMPS[PF.emp],'Till date · '+empName(PF.emp),true)}</div>`:''}`;
+}
+function myCharts(){
+  const t=today();const d7=daysIn(addDays(t,-6),t);
+  const {T,c}=taskMix([S],'0000-01-01',t);const ts=timeSplit([S],'0000-01-01',t);
+  return `<div class="chartgrid" style="margin-bottom:18px">
+   <section class="card"><h3>My tasks till date</h3>${donut([{label:'Completed',value:c.done,color:CH.good},{label:'In progress',value:c.prog,color:CH.blue},{label:'Not started',value:c.pend,color:CH.warn},{label:'Missed',value:c.miss,color:CH.crit}],T.length?Math.round(c.done/T.length*100)+'%':'—','completed')}</section>
+   <section class="card"><h3>My time on tasks</h3>${donut([{label:'Fixed work',value:ts.FIXED,color:CH.aqua,text:fDur(ts.FIXED)},{label:'Variable work',value:ts.VARIABLE,color:CH.blue,text:fDur(ts.VARIABLE)}],fDur(ts.FIXED+ts.VARIABLE),'tracked')}</section>
+   <section class="card"><h3>Hours · last 7 days</h3>${columns(d7.map(k=>({label:fDay(k).split(',')[0].split(' ')[0],tip:fDay(k),value:netMs(S.days[k])})),CH.aqua,v=>(Math.round(v/36e5*10)/10)+'h')}</section>
+  </div>`;
+}
+
 /* ---------- admin panel v2: assign work, per-employee fixed work, approvals, attendance ---------- */
 let USER_FIXED=null,ASSIGN=[],ADM_FIXED={},ADM_REQ=[],MY_REQ=[],ADM_ERR='',admLoadAt=0,adTab='overview';
 let AF={emps:[],kind:'DAILY',date:'',start:'',dl:'',dlt:'',note:'',drafts:[],src:''},AL={f:'open',emp:'all'},AT={from:'',to:'',emp:'all',dept:'All'},FX={emp:'',draft:null,for:null,dirty:false};
-function confFrom(o){return {templates:Array.isArray(o.templates)&&o.templates.length?o.templates:defTemplates(),eodTime:o.eod_time||'20:00',workingDays:Array.isArray(o.working_days)&&o.working_days.length?o.working_days:[1,2,3,4,5,6],officeStart:o.office_start||'09:30'}}
+function confFrom(o){return {templates:Array.isArray(o.templates)?o.templates:[],eodTime:o.eod_time||'20:00',workingDays:Array.isArray(o.working_days)&&o.working_days.length?o.working_days:[1,2,3,4,5,6],officeStart:o.office_start||'09:30'}}
 const nowIso=()=>new Date().toISOString();
 const empName=id=>EMPS[id]?.profile?.name||(id===SUID?S.profile?.name:'')||'Employee';
 async function loadMyFixed(){if(!sb||!SUID)return;try{const {data,error}=await sb.from('employee_settings').select('fixed_templates').eq('user_id',SUID).maybeSingle();if(error)return;USER_FIXED=data&&Array.isArray(data.fixed_templates)&&data.fixed_templates.length?data.fixed_templates:null}catch(e){}}
 async function loadMyRequests(rerender){if(!sb||!SUID)return;try{const {data,error}=await sb.from('fixed_requests').select('*').eq('user_id',SUID).order('created_at',{ascending:false});if(error)return;const before=JSON.stringify(MY_REQ);MY_REQ=data||[];if(rerender&&before!==JSON.stringify(MY_REQ))render()}catch(e){}}
-function closeMissed(){let ch=false;const k=today();S.tasks.forEach(t=>{if(t.assignKind==='DAILY'&&t.planned<k&&isOpen(t)){const s=t.sessions.find(x=>!x.e);if(s)s.e=Math.min(now(),istMs(t.planned,'23:59'));t.status='Missed';t.updated=now();ev('Task Missed',{taskId:t.id,text:t.title,cat:'VARIABLE'});ch=true}});return ch}
+function closeMissed(){let ch=false;const k=today();S.tasks.forEach(t=>{if(t.assignKind==='DAILY'&&t.planned<k&&isOpen(t)&&t.status!=='On Hold'){const s=t.sessions.find(x=>!x.e);if(s)s.e=Math.min(now(),istMs(t.planned,'23:59'));t.status='Missed';t.updated=now();ev('Task Missed',{taskId:t.id,text:t.title,cat:'VARIABLE'});ch=true}});return ch}
 async function syncAssign(){
   if(!isSupa()||!SUID)return;
   let rows;try{const r=await sb.from('assignments').select('*').eq('user_id',SUID);if(r.error)return;rows=r.data||[]}catch(e){return}
@@ -499,6 +674,8 @@ async function loadAdminData(force){
   if(a.error){ADM_ERR=/assignments|schema cache|does not exist/i.test(e_msg(a.error))?'Assign work, per-employee fixed work and approvals need the admin update script (WorkQuest_Admin_Update.sql) run once in Supabase.':'Could not load assignments: '+e_msg(a.error)}else{ADM_ERR='';ASSIGN=a.data||[]}
   if(!f.error){ADM_FIXED={};(f.data||[]).forEach(r=>{if(Array.isArray(r.fixed_templates)&&r.fixed_templates.length)ADM_FIXED[r.user_id]=r.fixed_templates})}
   if(!q.error)ADM_REQ=q.data||[];
+  try{const ta=await sb.from('task_actions').select('*');if(!ta.error)ADM_ACTS=ta.data||[]}catch(e){}
+  await loadLeaves();
   if(route()==='admin')render();
 }
 function aTask(a){const st=EMPS[a.user_id];return st&&st.tasks.find(x=>x.assignId===a.id)}
@@ -533,7 +710,7 @@ function perf(st){
   return {first,days:ks.length,net,br,tea,late,avgIn:ks.length?li/ks.length:null,total:T.length,done:done.length,pct:T.length?Math.round(done.length/T.length*100):0,
     onTime,withDl:withDl.length,asg:asg.length,asgDone,fx:fx.length,fxDone,reps,repPct:ks.length?Math.round(reps/ks.length*100):0,xp:xpTotal(st),missed:T.filter(t=>t.status==='Missed').length,tracked:st.tasks.reduce((a,t)=>a+taskMs(t),0)};
 }
-function perfCard(st,title){
+function perfCard(st,title,adminView){
   const p=perf(st);
   return `<section class="card"><div class="secH"><h3>${esc(title||'Performance till date')}</h3><span class="mut">${p.first?'Since '+fD(p.first):'No working days yet'}</span></div>
    <div class="prog" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
@@ -546,7 +723,7 @@ function perfCard(st,title){
     <div class="stat"><div class="lab">Admin work done</div><b>${p.asgDone} / ${p.asg}</b></div>
     <div class="stat"><div class="lab">Missed</div><b class="${p.missed?'c-r':''}">${p.missed}</b></div>
     <div class="stat"><div class="lab">On-time deadlines</div><b>${p.onTime} / ${p.withDl}</b></div>
-    <div class="stat"><div class="lab">Reports sent</div><b>${p.reps} · ${p.repPct}%</b></div>
+    ${adminView?'':`<div class="stat"><div class="lab">Reports sent</div><b>${p.reps} · ${p.repPct}%</b></div>`}
     <div class="stat"><div class="lab">Avg login</div><b style="font-size:20px">${mm(p.avgIn)}</b></div>
     <div class="stat"><div class="lab">Late logins</div><b class="${p.late?'c-a':''}">${p.late}</b></div>
     <div class="stat"><div class="lab">Tea breaks</div><b class="c-a">${p.tea}</b></div>
@@ -633,7 +810,9 @@ function attRows(){
   const L=empList().filter(e=>(AT.emp==='all'||e.key===AT.emp)&&(AT.dept==='All'||e.st.profile.department===AT.dept));const daily=[],sum=[];
   L.forEach(e=>{const st=e.st;const ks=Object.keys(st.days).filter(k=>k>=AT.from&&k<=AT.to&&st.days[k].login).sort();let net=0,br=0,tea=0,late=0,inc=0,li=0,lo=0,lon=0;
     ks.forEach(k=>{const d=st.days[k];net+=netMs(d);br+=breakMs(d);tea+=teaOf(d).length;if(isLate(d))late++;if(!d.logout&&k!==today())inc++;const [h,m]=hhmm(d.login).split(':').map(Number);li+=h*60+m;if(d.logout){const [h2,m2]=hhmm(d.logout).split(':').map(Number);lo+=h2*60+m2;lon++}daily.push({e,k,d})});
-    sum.push({e,days:ks.length,net,br,tea,late,inc,avgIn:ks.length?li/ks.length:null,avgOut:lon?lo/lon:null})});
+    const first=Object.keys(st.days).filter(x=>st.days[x].login).sort()[0];let lv=0,hol=0,ab=0;const offs=[];
+    if(first)daysIn(AT.from,AT.to).forEach(k=>{if(k<first||k>=today()||!isWorkDay(k)||st.days[k]?.login)return;const o=offDay(e.key,k);if(o){o.type==='holiday'?hol++:lv++;offs.push({k,o})}else{ab++;offs.push({k,o:null})}});
+    sum.push({e,days:ks.length,net,br,tea,late,inc,lv,hol,ab,offs,avgIn:ks.length?li/ks.length:null,avgOut:lon?lo/lon:null})});
   daily.sort((a,b)=>b.k.localeCompare(a.k)||a.e.st.profile.name.localeCompare(b.e.st.profile.name));
   return {daily,sum};
 }
@@ -645,9 +824,9 @@ function adminAttendance(){
    <div><label for="atE">Employee</label><select id="atE"><option value="all">All employees</option>${E.map(e=>`<option value="${esc(e.key)}" ${AT.emp===e.key?'selected':''}>${esc(e.st.profile.name)}</option>`).join('')}</select></div>
    <div><label for="atD">Department</label><select id="atD"><option>All</option>${depts.map(d=>`<option ${d===AT.dept?'selected':''}>${esc(d)}</option>`).join('')}</select></div>
    <div><button class="btn g" data-act="attxl">Download attendance Excel</button></div></div>
-  <p class="mut" style="margin-top:-6px">Late = login after the office start time (${companyOrg().officeStart}), set in Settings &amp; export. Payroll rules come in the next stage.</p>
-  <section class="card"><h3>Summary · ${fD(AT.from)} – ${fD(AT.to)}</h3><div class="tbl"><table style="margin-top:8px"><thead><tr><th>Employee</th><th class="num">Days present</th><th class="num">Net hours</th><th class="num">Avg / day</th><th class="num">Breaks</th><th class="num">Tea breaks</th><th>Avg login</th><th>Avg logout</th><th class="num">Late</th><th class="num">No logout</th></tr></thead><tbody>
-   ${sum.map(s=>`<tr class="click" data-atemp="${esc(s.e.key)}"><td><b>${esc(s.e.st.profile.name)}</b><div class="mut" style="font-size:12px">${esc(s.e.st.profile.empId)}</div></td><td class="num">${s.days}</td><td class="num time">${fDur(s.net)}</td><td class="num time">${s.days?fDur(s.net/s.days):'—'}</td><td class="num time">${fDur(s.br)}</td><td class="num">${s.tea}</td><td class="time">${mm(s.avgIn)}</td><td class="time">${mm(s.avgOut)}</td><td class="num ${s.late?'c-a':''}">${s.late}</td><td class="num ${s.inc?'c-r':''}">${s.inc}</td></tr>`).join('')||'<tr><td colspan="10" class="empty">No employees.</td></tr>'}</tbody></table></div></section>
+  <p class="mut" style="margin-top:-6px">Late = login after the office start time (${companyOrg().officeStart}), set in Settings &amp; export. Absent = a working day with no login and no approved leave or holiday (counted from each person's first day). Payroll rules come in the next stage.</p>
+  <section class="card"><h3>Summary · ${fD(AT.from)} – ${fD(AT.to)}</h3><div class="tbl"><table style="margin-top:8px"><thead><tr><th>Employee</th><th class="num">Days present</th><th class="num">Net hours</th><th class="num">Avg / day</th><th class="num">Breaks</th><th class="num">Tea breaks</th><th>Avg login</th><th>Avg logout</th><th class="num">Late</th><th class="num">No logout</th><th class="num">Leave</th><th class="num">Holidays</th><th class="num">Absent</th></tr></thead><tbody>
+   ${sum.map(s=>`<tr class="click" data-atemp="${esc(s.e.key)}"><td><b>${esc(s.e.st.profile.name)}</b><div class="mut" style="font-size:12px">${esc(s.e.st.profile.empId)}</div></td><td class="num">${s.days}</td><td class="num time">${fDur(s.net)}</td><td class="num time">${s.days?fDur(s.net/s.days):'—'}</td><td class="num time">${fDur(s.br)}</td><td class="num">${s.tea}</td><td class="time">${mm(s.avgIn)}</td><td class="time">${mm(s.avgOut)}</td><td class="num ${s.late?'c-a':''}">${s.late}</td><td class="num ${s.inc?'c-r':''}">${s.inc}</td><td class="num">${s.lv}</td><td class="num">${s.hol}</td><td class="num ${s.ab?'c-r':''}">${s.ab}</td></tr>`).join('')||'<tr><td colspan="13" class="empty">No employees.</td></tr>'}</tbody></table></div></section>
   <section class="card" style="margin-top:18px"><h3>Daily log (${daily.length})</h3><div class="tbl"><table style="margin-top:8px"><thead><tr><th>Date</th><th>Employee</th><th>Login</th><th>Logout</th><th class="num">Gross</th><th class="num">Breaks</th><th>Tea breaks</th><th class="num">Net</th><th>Status</th></tr></thead><tbody>
    ${daily.slice(0,400).map(({e,k,d})=>`<tr><td class="time">${fD(k)}</td><td>${esc(e.st.profile.name)}</td><td class="time ${isLate(d)?'c-a':''}">${fT(d.login)}${isLate(d)?' · late':''}</td><td class="time">${d.logout?fT(d.logout):k===today()?'<span class="mut">—</span>':'<span class="c-r">Not recorded</span>'}</td><td class="num time">${fDur(grossMs(d))}</td><td class="num time">${d.breaks.length} · ${fDur(breakMs(d))}</td><td style="font-size:13px">${teaCell(d)}</td><td class="num time"><b>${fDur(netMs(d))}</b></td><td>${esc(d.logout||k===today()?st(d):'Incomplete')}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">No attendance in this period.</td></tr>'}</tbody></table></div></section>`;
 }
@@ -666,10 +845,11 @@ async function saveWorkbook(name,sheetList){
 }
 function attendanceXlsx(){
   const {daily,sum}=attRows();const P=e=>({Employee:e.st.profile.name,'Employee ID':e.st.profile.empId||'',Department:e.st.profile.department||''});
-  const s1=sum.map(s=>({...P(s.e),Period:`${fD(AT.from)} to ${fD(AT.to)}`,'Days present':s.days,'Net hours':hrs(s.net),'Avg net per day (h)':s.days?hrs(s.net/s.days):0,'Break hours':hrs(s.br),'Tea breaks':s.tea,'Avg login':minsT(s.avgIn),'Avg logout':minsT(s.avgOut),'Late logins':s.late,'Days without logout':s.inc}));
+  const s1=sum.map(s=>({...P(s.e),Period:`${fD(AT.from)} to ${fD(AT.to)}`,'Days present':s.days,'Net hours':hrs(s.net),'Avg net per day (h)':s.days?hrs(s.net/s.days):0,'Break hours':hrs(s.br),'Tea breaks':s.tea,'Avg login':minsT(s.avgIn),'Avg logout':minsT(s.avgOut),'Late logins':s.late,'Days without logout':s.inc,'Leave days':s.lv,'Holidays':s.hol,'Absent days':s.ab}));
   const s2=daily.slice().reverse().map(({e,k,d})=>({Date:fD(k),...P(e),Login:fT(d.login),Logout:d.logout?fT(d.logout):'NOT RECORDED','Gross (h)':hrs(grossMs(d)),'Breaks':d.breaks.length,'Break (h)':hrs(breakMs(d)),'Tea breaks':teaOf(d).length,'Tea break times':teaText(d),'Net (h)':hrs(netMs(d)),Late:isLate(d)?'Yes':'No',Status:d.logout?(d.status||'Present'):(k===today()?'Working':'Incomplete')}));
   const s3=[];daily.slice().reverse().forEach(({e,k,d})=>d.breaks.forEach(b=>s3.push({Date:fD(k),Employee:e.st.profile.name,Type:b.type,Start:fT(b.start),End:b.end?fT(b.end):'Open',Minutes:Math.round(((b.end||d.logout||now())-b.start)/6e4),Remarks:b.remarks||''})));
-  saveWorkbook(`WorkQuest_Attendance_${AT.from}_to_${AT.to}.xlsx`,[['Payroll Summary',s1],['Daily Attendance',s2],['Break Log',s3]]);
+  const s4=[];sum.forEach(x=>x.offs.forEach(({k,o})=>s4.push({Date:fD(k),...P(x.e),Status:o?(o.type==='holiday'?'Holiday':'Leave'):'Absent',Detail:o?o.label:'No login on a working day'})));s4.sort((a,b)=>a.Date.split('/').reverse().join('').localeCompare(b.Date.split('/').reverse().join('')));
+  saveWorkbook(`WorkQuest_Attendance_${AT.from}_to_${AT.to}.xlsx`,[['Payroll Summary',s1],['Daily Attendance',s2],['Break Log',s3],['Leave Holidays Absent',s4]]);
 }
 function adminFixed(){
   if(!isSupa())return '<section class="card"><p class="mut">Per-employee fixed work needs the hosted WorkQuest app (sign in with email).</p></section>';
@@ -682,6 +862,7 @@ function adminFixed(){
   <section class="card" style="margin-bottom:18px"><div class="secH"><h3>Change requests from employees</h3><span class="${pend.length?'st-pend':'mut'}">${pend.length} waiting</span></div>
    <div class="list">${pend.map(r=>`<div><div class="row sb" style="align-items:flex-start"><div style="flex:1;min-width:200px"><b>${esc(empName(r.user_id))}</b> · ${lbl[r.action]}: <b>${esc(r.title)}</b>${r.new_title?' → <b>'+esc(r.new_title)+'</b>':''}<div class="mut" style="font-size:13px">${r.reason?'Reason: '+esc(r.reason)+' · ':''}${fD(dkey(new Date(r.created_at).getTime()))} ${fT(new Date(r.created_at).getTime())}</div></div>
     <div class="row"><button class="btn s g" data-rqok="${r.id}">Approve</button><button class="btn s ghost" data-rqno="${r.id}">Reject</button></div></div></div>`).join('')||'<div class="empty">No requests waiting.</div>'}</div></section>
+  <section class="card" style="margin-bottom:18px"><div class="secH"><h3>Upload fixed work from a sheet</h3><div class="row"><button class="btn s ghost" data-act="fxtpl">Download template</button><button class="btn s g" data-act="fxup">Upload Excel / CSV</button></div></div><p class="mut" style="margin:0">Columns: <b>Task</b> and <b>Employee</b> (name, employee ID or email; leave blank or write “All” for everyone). You review it before anything is saved.</p></section>
   <div class="grid g2"><section class="card"><h3>Fixed work per employee</h3>
    <label for="fxEmp">Employee</label><select id="fxEmp">${E.map(e=>`<option value="${esc(e.key)}" ${FX.emp===e.key?'selected':''}>${esc(e.st.profile.name)}${ADM_FIXED[e.key]?' · custom':''}</option>`).join('')}</select>
    <p class="${custom?'c-a':'mut'}" style="font-weight:700;margin:12px 0">${custom?`${esc(nm)} has custom fixed work`:`${esc(nm)} uses the company default`}${FX.dirty?' · unsaved changes':''}</p>
@@ -712,7 +893,547 @@ async function decideReq(id,ok){
 function adminSettings(){
   return `<div class="grid g2"><div style="display:grid;gap:18px;align-content:start">${templateEditor()}</div>
   <div style="display:grid;gap:18px;align-content:start"><section class="card"><h3>Attendance &amp; payroll</h3><label for="oOff">Office start time (for late logins)</label><input type="time" id="oOff" value="${companyOrg().officeStart}"><p class="mut">Payroll rules (pay per day or hour, late deductions, overtime) come in the next stage. The attendance Excel already has everything they will need.</p></section>
-  <section class="card"><h3>Full company export</h3><p class="mut">All 8 sheets (attendance, breaks, fixed and variable tasks, timeline, reports, summary, next-day lists) for any period.</p><a class="btn g" href="#adminexport">Open company export</a></section></div></div>`;
+  <section class="card"><h3>Full company export</h3><p class="mut">All sheets (attendance, breaks, fixed and variable tasks, timeline, summary, next-day lists) for any period.</p><a class="btn g" href="#adminexport">Open company export</a></section></div></div>`;
+}
+/* ---------- v3: hold, admin actions, leave & holidays, reporting stats, weekly summary, task timeline, fixed-work upload ---------- */
+let LEAVES=[],ADM_ACTS=[],LV={emp:'',from:'',to:'',kind:'Casual leave',half:false,note:''},HD={name:'',from:'',to:''},Q={task:'',emp:'',due:'today',date:'',note:''},CAL={ym:'',sel:null};
+const LEAVE_KINDS=['Casual leave','Sick leave','Half day','Other'];
+
+/* hold */
+function holdTask(t){const s=t.sessions.find(x=>!x.e);if(s)s.e=now();t.status='On Hold';t.heldAt=now();t.updated=now();ev('Task On Hold',{taskId:t.id,text:t.title,cat:t.type});save();render();toast('On hold. It carries to your list every day until completed.')}
+function timeSpan(t){if(!t.sessions.length)return '';const st=t.sessions[0].s,run=t.sessions.some(x=>!x.e);const last=t.sessions[t.sessions.length-1];const end=run?null:(t.completed&&t.status==='Completed'?t.completed:last.e);return `${fT(st)} – ${end?fT(end):'now'}`}
+
+/* admin actions applied by the employee's app */
+async function syncActions(){
+  if(!isSupa()||!SUID)return;
+  let rows;try{const r=await sb.from('task_actions').select('*').eq('user_id',SUID);if(r.error)return;rows=r.data||[]}catch(e){return}
+  if(!rows.length)return;let ch=false;
+  for(const a of rows){const t=S.tasks.find(x=>x.id===a.task_id);
+    if(t&&a.action==='complete'&&isOpen(t)){const s=t.sessions.find(x=>!x.e);if(s)s.e=now();t.status='Completed';t.completed=now();t.updated=now();t.completedBy='Admin';if(!t.notes)t.notes=a.note||'Marked completed by admin';ev('Task Completed',{taskId:t.id,text:`${t.title} (marked completed by admin)`,cat:t.type});ch=true}
+    try{await sb.from('task_actions').delete().eq('id',a.id)}catch(e){}}
+  if(ch){save();render();toast('Your admin marked a task completed')}
+}
+function adminComplete(uid,taskId,title){ask('Mark as completed?',`"${title}" will be marked completed on ${empName(uid)}'s list the next time their app refreshes.`,()=>{
+  sb.from('task_actions').insert({user_id:uid,task_id:taskId,action:'complete',note:'Marked completed by admin',created_by:SUID}).then(({error})=>{if(error)toast(/task_actions|schema cache/i.test(e_msg(error))?'Run database update v3 first':'Could not send: '+error.message);else{toast('Sent. It updates when their app refreshes.');loadAdminData(true);if(uid===SUID)syncActions()}})},'Mark completed')}
+
+/* leave & holidays */
+async function loadLeaves(){if(!isSupa())return;try{const r=await sb.from('leaves').select('*').order('date_from',{ascending:true});if(!r.error){const b=JSON.stringify(LEAVES);LEAVES=r.data||[];if(b!==JSON.stringify(LEAVES)&&['leave','admin','today'].includes(route()))render()}}catch(e){}}
+function offDay(uid,k){
+  const h=LEAVES.find(l=>l.user_id==null&&l.status==='approved'&&l.date_from<=k&&l.date_to>=k);if(h)return {type:'holiday',label:'Holiday · '+h.kind,half:false};
+  const l=LEAVES.find(l=>l.user_id===uid&&l.status==='approved'&&l.date_from<=k&&l.date_to>=k);if(l)return {type:'leave',label:l.half_day?'Half day':l.kind,half:!!l.half_day};
+  return null;
+}
+function leaveDialog(forAdmin){
+  const E=empList();const t=today();
+  dialog(`<h3 style="text-transform:none;font-size:20px">${forAdmin?'Add leave for an employee':'Apply for leave'}</h3>
+   ${forAdmin?`<label for="lvE">Employee</label><select id="lvE">${E.map(e=>`<option value="${esc(e.key)}">${esc(e.st.profile.name)}</option>`).join('')}</select>`:''}
+   <div class="two"><div><label for="lvF">From</label><input type="date" id="lvF" value="${t}" required></div><div><label for="lvT">To</label><input type="date" id="lvT" value="${t}" required></div></div>
+   <label for="lvK">Type</label><select id="lvK">${LEAVE_KINDS.map(k=>`<option>${k}</option>`).join('')}</select>
+   <label for="lvN">Reason</label><input id="lvN" ${forAdmin?'':'required'} placeholder="e.g. Family function">
+   <p class="mut">${forAdmin?'Added as approved.':'Your admin approves it. Approved leave days are not counted as absent.'}</p>`,f=>{
+    const g=s=>f.querySelector(s).value;const from=g('#lvF'),to=g('#lvT');if(to<from){toast('“To” is before “From”');return false}
+    const kind=g('#lvK');const row={user_id:forAdmin?g('#lvE'):SUID,date_from:from,date_to:to,kind,half_day:kind==='Half day',note:g('#lvN').trim(),status:forAdmin?'approved':'pending',created_by:SUID,decided_at:forAdmin?nowIso():null};
+    sb.from('leaves').insert(row).then(({error})=>{if(error)toast(/leaves|schema cache/i.test(e_msg(error))?'Run database update v3 first':'Could not save: '+error.message);else{toast(forAdmin?'Leave added':'Leave request sent');loadLeaves().then(render)}});
+  },forAdmin?'Add leave':'Send request');
+}
+function holidayDialog(){const t=today();
+  dialog(`<h3 style="text-transform:none;font-size:20px">Add company holiday</h3><label for="hdN">Holiday name</label><input id="hdN" required placeholder="e.g. Christmas"><div class="two"><div><label for="hdF">From</label><input type="date" id="hdF" value="${t}" required></div><div><label for="hdT">To</label><input type="date" id="hdT" value="${t}" required></div></div>`,f=>{
+    const g=s=>f.querySelector(s).value;if(g('#hdT')<g('#hdF')){toast('“To” is before “From”');return false}
+    sb.from('leaves').insert({user_id:null,date_from:g('#hdF'),date_to:g('#hdT'),kind:g('#hdN').trim(),status:'approved',created_by:SUID,decided_at:nowIso()}).then(({error})=>{if(error)toast('Could not save: '+error.message);else{toast('Holiday added');loadLeaves().then(render)}});
+  },'Add holiday');
+}
+function decideLeave(id,ok){sb.from('leaves').update({status:ok?'approved':'rejected',decided_at:nowIso()}).eq('id',id).then(({error})=>{if(error)toast('Could not save: '+error.message);else{toast(ok?'Leave approved':'Leave rejected');loadLeaves().then(render)}})}
+function removeLeave(id,label){ask('Remove this entry?',label,()=>sb.from('leaves').delete().eq('id',id).then(({error})=>{if(error)toast('Could not remove');else loadLeaves().then(render)}),'Remove','a')}
+const lvRange=l=>l.date_from===l.date_to?fD(l.date_from):`${fD(l.date_from)} – ${fD(l.date_to)}`;
+function workDaysBetween(a,b){let n=0;daysIn(a,b).forEach(k=>{if(isWorkDay(k))n++});return n}
+function viewLeave(){
+  if(!isSupa())return '<h2>Leave</h2><section class="card" style="margin-top:16px"><p class="mut">Leave requests need the hosted WorkQuest app (sign in with email).</p></section>';
+  const mine=LEAVES.filter(l=>l.user_id===SUID).sort((a,b)=>b.date_from.localeCompare(a.date_from));const hol=LEAVES.filter(l=>l.user_id==null&&l.date_to>=today());
+  const st=l=>l.status==='approved'?'<span class="st-ok">Approved</span>':l.status==='rejected'?'<span class="st-no">Not approved</span>':'<span class="st-pend">Waiting for approval</span>';
+  return `<div class="row sb" style="margin-bottom:16px"><h2>Leave &amp; holidays</h2><button class="btn g" data-act="lvapply">Apply for leave</button></div>
+  <div class="grid g2"><section class="card"><h3>My leave</h3><div class="list" style="margin-top:8px">${mine.map(l=>`<div class="row sb"><div><b>${esc(l.kind)}</b> · ${lvRange(l)}<div class="mut" style="font-size:13px">${esc(l.note||'')}</div></div><div class="row">${st(l)}${l.status==='pending'?`<button class="btn s ghost" data-lvdel="${l.id}">Withdraw</button>`:''}</div></div>`).join('')||'<div class="empty">No leave yet.</div>'}</div></section>
+  <section class="card"><h3>Upcoming company holidays</h3><div class="list" style="margin-top:8px">${hol.map(l=>`<div class="row sb"><b>${esc(l.kind)}</b><span class="time">${lvRange(l)}</span></div>`).join('')||'<div class="empty">None announced.</div>'}</div></section></div>`;
+}
+function adminLeave(){
+  const pend=LEAVES.filter(l=>l.status==='pending');const t=today();
+  const up=LEAVES.filter(l=>l.user_id!=null&&l.status==='approved'&&l.date_to>=addDays(t,-31)).sort((a,b)=>b.date_from.localeCompare(a.date_from));
+  const hol=LEAVES.filter(l=>l.user_id==null).sort((a,b)=>a.date_from.localeCompare(b.date_from));
+  return `${ADM_ERR?`<div class="banner">${esc(ADM_ERR)}</div>`:''}<div class="row" style="margin-bottom:14px"><button class="btn g" data-act="lvadd">+ Add leave for employee</button><button class="btn p" data-act="hdadd">+ Add company holiday</button></div>
+  <section class="card" style="margin-bottom:18px"><div class="secH"><h3>Leave requests</h3><span class="${pend.length?'st-pend':'mut'}">${pend.length} waiting</span></div><div class="list">${pend.map(l=>`<div class="row sb"><div><b>${esc(empName(l.user_id))}</b> · ${esc(l.kind)} · ${lvRange(l)} <span class="mut">(${workDaysBetween(l.date_from,l.date_to)} working day${workDaysBetween(l.date_from,l.date_to)===1?'':'s'})</span><div class="mut" style="font-size:13px">${esc(l.note||'')}</div></div><div class="row"><button class="btn s g" data-lvok="${l.id}">Approve</button><button class="btn s ghost" data-lvno="${l.id}">Reject</button></div></div>`).join('')||'<div class="empty">No requests waiting.</div>'}</div></section>
+  <div class="grid g2"><section class="card"><h3>Approved leave (recent &amp; upcoming)</h3><div class="list" style="margin-top:8px">${up.map(l=>`<div class="row sb"><div><b>${esc(empName(l.user_id))}</b> · ${esc(l.kind)}<div class="mut" style="font-size:13px">${lvRange(l)}${l.note?' · '+esc(l.note):''}</div></div><button class="btn s ghost" data-lvrm="${l.id}">Remove</button></div>`).join('')||'<div class="empty">None.</div>'}</div></section>
+  <section class="card"><h3>Company holidays</h3><div class="list" style="margin-top:8px">${hol.map(l=>`<div class="row sb"><div><b>${esc(l.kind)}</b><div class="mut" style="font-size:13px">${lvRange(l)}</div></div><button class="btn s ghost" data-lvrm="${l.id}">Remove</button></div>`).join('')||'<div class="empty">No holidays added.</div>'}</div></section></div>
+  <p class="mut">Approved leave and holidays are not counted as absent in Attendance, Performance or the payroll Excel. No fixed tasks are created on those days.</p>`;
+}
+
+/* missed logouts + reporting stats for the admin overview */
+function missedLogouts(L){const out=[];const from=addDays(today(),-30);L.forEach(e=>Object.keys(e.st.days).forEach(k=>{const d=e.st.days[k];if(k<today()&&k>=from&&d.login&&!d.logout)out.push({e,k,d})}));return out.sort((a,b)=>b.k.localeCompare(a.k))}
+function reportingMonth(L,k){
+  const m=k.slice(0,7);
+  return L.map(e=>{const st=e.st;const days=Object.keys(st.days).filter(x=>x.startsWith(m)&&x<=k&&st.days[x].login);
+    const reps=st.reports.filter(r=>r.date.startsWith(m)&&r.date<=k).length;
+    const lists=Object.values(st.todo||{}).filter(v=>v.status==='SUBMITTED'&&v.submittedAt&&dkey(v.submittedAt).startsWith(m)).length;
+    return {e,days:days.length,reps,lists}});
+}
+function reportingCard(L,k){
+  const rows=reportingMonth(L,k);const tD=rows.reduce((a,r)=>a+r.days,0),tR=rows.reduce((a,r)=>a+r.reps,0),tL=rows.reduce((a,r)=>a+r.lists,0);
+  const pct=(a,b)=>b?Math.min(100,Math.round(a/b*100)):0;
+  const m=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,month:'long',year:'numeric'}).format(istMs(k,'12:00'));
+  return `<section class="card" style="margin-top:18px"><div class="secH"><h3>${m} · reports &amp; to-do lists</h3><span class="mut">Team: reports ${tR}/${tD} · to-do lists ${tL}/${tD}</span></div>
+   <div class="tbl"><table style="margin-top:6px;min-width:620px"><thead><tr><th>Employee</th><th class="num">Days worked</th><th>Daily reports sent</th><th>To-do lists uploaded</th></tr></thead><tbody>
+   ${rows.map(r=>`<tr><td><b>${esc(r.e.st.profile.name)}</b></td><td class="num">${r.days}</td>
+    <td><div class="row" style="flex-wrap:nowrap;gap:8px"><div class="bar" style="flex:1;min-width:80px"><i style="width:${pct(r.reps,r.days)}%;background:${CH.good}"></i></div><span class="time">${r.reps}/${r.days}</span></div></td>
+    <td><div class="row" style="flex-wrap:nowrap;gap:8px"><div class="bar" style="flex:1;min-width:80px"><i style="width:${pct(r.lists,r.days)}%;background:${CH.blue}"></i></div><span class="time">${r.lists}/${r.days}</span></div></td></tr>`).join('')||'<tr><td colspan="4" class="empty">No employees.</td></tr>'}</tbody></table></div></section>`;
+}
+function onHoldCard(L){
+  const held=[];L.forEach(e=>e.st.tasks.forEach(t=>{if(t.status==='On Hold')held.push({e,t})}));
+  return `<section class="card" style="margin-top:18px"><div class="secH"><h3>Tasks on hold</h3><span class="${held.length?'st-pend':'mut'}">${held.length}</span></div><div class="list">${held.map(({e,t})=>{const sent=ADM_ACTS.some(a=>a.user_id===e.key&&a.task_id===t.id);return `<div class="row sb"><div style="flex:1;min-width:200px"><b>${esc(t.title)}</b><div class="mut" style="font-size:13px">${esc(e.st.profile.name)} · ${t.type==='FIXED'?'Fixed':'Variable'} · on hold since ${fD(dkey(t.heldAt||t.updated))} · ${fDur(taskMs(t))} used</div></div>${sent?'<span class="mut" style="font-size:13px">Completion sent · waiting for their app</span>':`<button class="btn s g" data-acomp="${esc(e.key)}|${esc(t.id)}">Mark completed</button>`}</div>`}).join('')||'<div class="empty">Nothing on hold.</div>'}</div></section>`;
+}
+function missedCard(L){
+  const ml=missedLogouts(L);
+  return `<section class="card" style="margin-top:18px"><div class="secH"><h3>Missed logouts · last 30 days</h3><span class="${ml.length?'st-no':'mut'}">${ml.length}</span></div><div class="list">${ml.slice(0,20).map(({e,k,d})=>`<div class="row sb"><span><b>${esc(e.st.profile.name)}</b> · ${fDay(k)} · logged in ${fT(d.login)}</span><span class="st-no" style="font-size:13px">No logout · employee must correct it</span></div>`).join('')||'<div class="empty">Everyone logged out properly.</div>'}</div></section>`;
+}
+
+/* weekly summary */
+function weeklySummary(){
+  const t=today();const w=wday(t);const thisMon=addDays(t,-((w+6)%7));const a=addDays(thisMon,-7),b=addDays(thisMon,-1);const days=daysIn(a,b);
+  const L=empList();let tP=0,tL=0,tA=0,tLate=0,tNet=0,tT=0,tD=0,tMiss=0,tR=0,tLists=0;
+  const lines=L.map(e=>{const st=e.st;let p=0,lv=0,ab=0,late=0,net=0;
+    days.forEach(k=>{const d=st.days[k];const off=offDay(e.key,k);if(d&&d.login){p++;net+=netMs(d);if(isLate(d))late++}else if(off)lv++;else if(isWorkDay(k))ab++});
+    const T=st.tasks.filter(x=>x.planned>=a&&x.planned<=b&&x.status!=='Cancelled');const dn=T.filter(x=>x.status==='Completed').length;const ms=T.filter(x=>x.status==='Missed').length;
+    const r=st.reports.filter(x=>x.date>=a&&x.date<=b).length;const li=Object.values(st.todo||{}).filter(v=>v.status==='SUBMITTED'&&v.submittedAt&&dkey(v.submittedAt)>=a&&dkey(v.submittedAt)<=b).length;
+    tP+=p;tL+=lv;tA+=ab;tLate+=late;tNet+=net;tT+=T.length;tD+=dn;tMiss+=ms;tR+=r;tLists+=li;
+    return `• ${st.profile.name} – ${p} day${p===1?'':'s'}, ${Math.round(net/36e5*10)/10}h, tasks ${dn}/${T.length}, reports ${r}/${p}, lists ${li}/${p}${late?`, late ${late}`:''}${lv?`, leave ${lv}`:''}${ab?`, absent ${ab}`:''}`});
+  return `WorkQuest weekly summary\n${fD(a)} – ${fD(b)}\n\nTeam: ${L.length} employee${L.length===1?'':'s'}\nAttendance: ${tP} days present · ${tL} leave/holiday · ${tA} absent · ${tLate} late logins\nHours: ${Math.round(tNet/36e5)}h net${tP?` (avg ${fDur(tNet/tP)} per day)`:''}\nTasks: ${tD}/${tT} completed${tT?` (${Math.round(tD/tT*100)}%)`:''}${tMiss?` · ${tMiss} missed`:''}\nDaily reports: ${tR}/${tP} · To-do lists: ${tLists}/${tP}\n\nBy employee:\n${lines.join('\n')}`;
+}
+function showWeekly(){
+  const txt=weeklySummary();
+  dialog(`<h3 style="text-transform:none;font-size:20px">Weekly summary</h3><p class="mut">Last week, Monday to Sunday. Edit if needed, then copy or share.</p><textarea id="wkT" class="report" style="min-height:260px">${esc(txt)}</textarea>
+   <div class="row" style="margin-top:12px"><button type="button" class="btn p" id="wkC">Copy</button><a class="btn" id="wkW" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}" style="background:#1c5b3a;border-color:#25a05f">Share on WhatsApp</a></div>`,()=>{},'Done','g',true);
+  const ta=$('#wkT');$('#wkC').onclick=()=>copyText(ta.value,ta);ta.oninput=()=>{$('#wkW').href='https://wa.me/?text='+encodeURIComponent(ta.value)};
+  const x=$('#dlgForm [data-x]');if(x)x.remove();
+}
+
+/* task timeline: one-line allot bar + calendar + allotment timeline */
+function weekEnd(){let k=today();const w=wday(k);k=addDays(k,(6-w+7)%7);let g=0;while(!isWorkDay(k)&&k>today()&&g++<7)k=addDays(k,-1);return k}
+function dueKey(a){return a.kind==='DAILY'?a.start_date:(a.deadline||null)}
+function stColor(s){return /^Done/.test(s)?CH.good:/^(Missed|Overdue)/.test(s)?CH.crit:/^(In progress|Started)/.test(s)?CH.blue:/^(Cancelled|Scheduled|Not seen)/.test(s)?CH.grey:CH.warn}
+function adminTimeline(){
+  if(!isSupa())return '<section class="card"><p class="mut">Allotting work needs the hosted WorkQuest app (sign in with email).</p></section>';
+  const E=empList(),t=today();if(!CAL.ym)CAL.ym=t.slice(0,7);
+  const wk=weekEnd();
+  const bar=`<section class="card"><h3>Allot a task</h3>
+   <div class="allot"><input id="qT" value="${esc(Q.task)}" placeholder="Write the task…" aria-label="Task">
+    <select id="qE" aria-label="Person"><option value="">Select person…</option><option value="__all" ${Q.emp==='__all'?'selected':''}>All employees</option>${E.map(e=>`<option value="${esc(e.key)}" ${Q.emp===e.key?'selected':''}>${esc(e.st.profile.name)}</option>`).join('')}</select>
+    <select id="qD" aria-label="Deadline"><option value="today" ${Q.due==='today'?'selected':''}>Today</option><option value="tomorrow" ${Q.due==='tomorrow'?'selected':''}>Tomorrow</option><option value="week" ${Q.due==='week'?'selected':''}>This week (by ${fDay(wk)})</option><option value="date" ${Q.due==='date'?'selected':''}>Pick a date…</option><option value="none" ${Q.due==='none'?'selected':''}>No deadline yet</option></select>
+    ${Q.due==='date'?`<input type="date" id="qDate" value="${Q.date||t}" min="${t}" aria-label="Deadline date">`:''}
+    <button class="btn g" data-act="qgo">Allot</button><button class="btn p" data-act="qcap">Capture</button></div>
+   <input id="qN" value="${esc(Q.note)}" placeholder="Note for employee (optional)" style="margin-top:10px">
+   <p class="mut" style="margin:8px 0 0">Today/Tomorrow = daily work for that day (marked Missed if not done). This week / a date = must be done by that day. No deadline = set it later from the timeline.</p></section>`;
+  // calendar
+  const [Y,M]=CAL.ym.split('-').map(Number);const first=`${CAL.ym}-01`;const lastD=new Date(Date.UTC(Y,M,0)).getUTCDate();
+  const lead=(wday(first)+6)%7;const cells=[];for(let i=0;i<lead;i++)cells.push(null);for(let d=1;d<=lastD;d++)cells.push(`${CAL.ym}-${String(d).padStart(2,'0')}`);while(cells.length%7)cells.push(null);
+  const act=ASSIGN.filter(a=>a.status==='active');const byDay={};act.forEach(a=>{const k=dueKey(a);if(k)(byDay[k]=byDay[k]||[]).push(a)});
+  const mName=new Intl.DateTimeFormat('en-IN',{timeZone:'UTC',month:'long',year:'numeric'}).format(Date.UTC(Y,M-1,15));
+  const cal=`<section class="card"><div class="secH"><h3>Calendar · ${mName}</h3><div class="row" style="gap:6px"><button class="btn s ghost" data-cal="-1" aria-label="Previous month">◀</button><button class="btn s ghost" data-cal="0">Today</button><button class="btn s ghost" data-cal="1" aria-label="Next month">▶</button></div></div>
+   <div class="calg">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="calh">${d}</div>`).join('')}${cells.map(k=>{if(!k)return '<div class="calc empty"></div>';const it=byDay[k]||[];const off=offDay('',k);
+     return `<button class="calc ${k===t?'today':''} ${CAL.sel===k?'sel':''} ${isWorkDay(k)?'':'off'}" data-cday="${k}" aria-label="${fDay(k)}: ${it.length} task${it.length===1?'':'s'}"><span class="cdn">${Number(k.slice(8))}</span>${off?`<span class="chol">${esc(off.label.replace('Holiday · ',''))}</span>`:''}${it.slice(0,3).map(a=>{const s=aStatus(a)[0];return `<span class="cit"><i style="background:${stColor(s)}"></i>${esc(empName(a.user_id).split(' ')[0])} · ${esc(a.title)}</span>`}).join('')}${it.length>3?`<span class="cmore">+${it.length-3} more</span>`:''}${it.length?`<span class="cdots">${it.slice(0,6).map(a=>`<i style="background:${stColor(aStatus(a)[0])}"></i>`).join('')}</span>`:''}</button>`}).join('')}</div>
+   <div class="row" style="margin-top:10px;font-size:13px;gap:14px">${[['Done',CH.good],['In progress',CH.blue],['Pending',CH.warn],['Missed / overdue',CH.crit]].map(([l,c])=>`<span class="row" style="gap:6px"><i style="width:10px;height:10px;border-radius:3px;background:${c};display:inline-block"></i>${l}</span>`).join('')}</div>
+   ${CAL.sel?`<div class="lab" style="margin:16px 0 8px">${fDay(CAL.sel)} · ${(byDay[CAL.sel]||[]).length} task${(byDay[CAL.sel]||[]).length===1?'':'s'}${CAL.sel>=t?` · <button class="btn s g" data-act="qday">Allot for this day</button>`:''}</div><div class="list">${(byDay[CAL.sel]||[]).map(aRow).join('')||'<div class="mut">Nothing due.</div>'}</div>`:''}</section>`;
+  // timeline
+  const isOpenA=a=>a.status==='active'&&!/^(Done|Missed|Cancelled)/.test(aStatus(a)[0]);
+  const list=ASSIGN.filter(a=>AL.emp==='all'||a.user_id===AL.emp).filter(a=>{const s=aStatus(a)[0];return AL.f==='all'||(AL.f==='open'&&isOpenA(a))||(AL.f==='nodl'&&a.kind==='WEEKLY'&&!a.deadline&&isOpenA(a))||(AL.f==='done'&&/^Done/.test(s))||(AL.f==='missed'&&/^(Missed|Overdue)/.test(s))});
+  const groups={};list.forEach(a=>{const k=dkey(new Date(a.created_at).getTime());(groups[k]=groups[k]||[]).push(a)});
+  const nodl=ASSIGN.filter(a=>a.kind==='WEEKLY'&&!a.deadline&&isOpenA(a)).length;
+  const tl=`<section class="card"><div class="secH"><h3>Allotment timeline</h3>${nodl?`<span class="st-pend">${nodl} without deadline</span>`:''}</div>
+   <div class="row" style="margin-bottom:10px"><div class="chips">${[['open','Open'],['nodl','No deadline'],['missed','Missed / overdue'],['done','Done'],['all','All']].map(([x,l])=>`<button class="chip ${AL.f===x?'on':''}" data-afl="${x}">${l}</button>`).join('')}</div>
+    <select id="alEmp" style="width:auto;min-height:36px;padding:6px 10px;font-size:14px" aria-label="Employee filter"><option value="all">All employees</option>${E.map(e=>`<option value="${esc(e.key)}" ${AL.emp===e.key?'selected':''}>${esc(e.st.profile.name)}</option>`).join('')}</select></div>
+   ${Object.keys(groups).sort().reverse().map(k=>`<div class="lab" style="margin:14px 0 6px">Allotted ${fDay(k)}</div><ul class="tl">${groups[k].map(a=>`<li><span class="tm">${fT(new Date(a.created_at).getTime())}</span><span class="ax"><span class="dot" style="background:${stColor(aStatus(a)[0])}"></span></span><div>${aRow(a,true)}</div></li>`).join('')}</ul>`).join('')||'<div class="empty">No allotments here.</div>'}</section>`;
+  return `${ADM_ERR?`<div class="banner">${esc(ADM_ERR)}</div>`:''}${bar}<div style="margin-top:18px">${cal}</div><div style="margin-top:18px">${tl}</div>`;
+}
+function aRow(a,bare){const [s,c]=aStatus(a);const open=a.status==='active'&&!/^(Done|Missed|Cancelled)/.test(s);
+  return `<div><div class="row sb" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1;min-width:0"><b>${esc(a.title)}</b><div class="mut" style="font-size:13px">${esc(empName(a.user_id))} · ${a.kind==='DAILY'?'For '+fD(a.start_date):(a.deadline?'Due by '+fD(a.deadline)+(a.deadline_time?' '+a.deadline_time:''):'<span class="c-a">deadline not set</span>')}${a.note?' · '+esc(a.note):''}${a.source==='Capture'?' · from photo':''}</div></div><span class="${c}" style="font-weight:800;font-size:13px;white-space:nowrap">${esc(s)}</span></div>
+   ${open?`<div class="row" style="margin-top:6px">${a.kind==='WEEKLY'?`<button class="btn s ${a.deadline?'ghost':'a'}" data-aset="${a.id}">${a.deadline?'Change deadline':'Set deadline'}</button>`:''}<button class="btn s ghost" data-aedit="${a.id}">Edit</button><button class="btn s ghost" data-acx="${a.id}">Cancel</button></div>`:''}</div>`}
+async function quickAllot(titles,src){
+  const E=empList();if(!Q.emp)return toast('Select a person');const users=Q.emp==='__all'?E.map(e=>e.key):[Q.emp];
+  if(!titles.length)return toast('Write the task first');
+  const t=today();let kind,start,dl=null;
+  if(Q.due==='today'){kind='DAILY';start=t}else if(Q.due==='tomorrow'){kind='DAILY';start=addDays(t,1)}
+  else if(Q.due==='week'){kind='WEEKLY';start=t;dl=weekEnd()}else if(Q.due==='date'){const d=Q.date||t;if(d<t)return toast('Pick today or a later date');if(d===t){kind='DAILY';start=t}else{kind='WEEKLY';start=t;dl=d}}
+  else{kind='WEEKLY';start=t}
+  const rows=[];users.forEach(u=>titles.forEach(x=>rows.push({user_id:u,title:x,kind,start_date:start,deadline:dl,deadline_time:null,note:Q.note.trim(),source:src||'Typed',created_by:SUID})));
+  const {error}=await sb.from('assignments').insert(rows);if(error)return toast('Could not allot: '+error.message);
+  toast(`${rows.length} task${rows.length>1?'s':''} allotted`);Q.task='';Q.note='';await loadAdminData(true);if(users.includes(SUID))syncAssign();render();
+}
+
+/* fixed work from a sheet */
+function fixedTemplateXlsx(){saveWorkbook('WorkQuest_Fixed_Work_Template.xlsx',[['Fixed work',[{Task:'Check company WhatsApp groups',Employee:'All'},{Task:'Update the sales tracker',Employee:'TAT-002'},{Task:'Post on Instagram',Employee:'Ravi Patel'}]]])}
+function matchEmp(v){const s=String(v||'').trim().toLowerCase();if(!s||s==='all'||s==='everyone')return '__all';const e=empList().find(e=>[e.st.profile.name,e.st.profile.empId,e.st.profile.email].filter(Boolean).some(x=>String(x).trim().toLowerCase()===s));return e?e.key:null}
+async function fixedSheet(file){
+  if(!file)return;if(!window.XLSX)return toast('The Excel tool is still loading. Try again in a moment.');
+  let rows;try{const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(ws,{defval:''})}catch(e){return toast('Could not read that file. Use .xlsx or .csv')}
+  const key=(r,names)=>{const k=Object.keys(r).find(k=>names.includes(k.trim().toLowerCase()));return k?String(r[k]).trim():''};
+  const plan={};const bad=[];
+  rows.forEach((r,i)=>{const task=key(r,['task','fixed task','task name','work']);if(!task)return;const who=key(r,['employee','person','name','employee id','email','assigned to']);const u=matchEmp(who);if(!u){bad.push(`Row ${i+2}: "${who}"`);return}(plan[u]=plan[u]||[]).push(task)});
+  const keys=Object.keys(plan);if(!keys.length)return toast(bad.length?'No employees in the sheet matched. Use name, employee ID or email.':'No tasks found. The sheet needs a “Task” column.');
+  dialog(`<h3 style="text-transform:none;font-size:20px">Review fixed work from sheet</h3>
+   ${keys.map(u=>`<div style="margin-top:12px"><b>${u==='__all'?'Company default (everyone)':esc(empName(u))}</b><div class="mut" style="font-size:14px">${plan[u].map(esc).join(' · ')}</div></div>`).join('')}
+   ${bad.length?`<p class="c-a" style="font-size:14px;margin-top:12px">Skipped (person not found): ${bad.slice(0,8).map(esc).join(', ')}${bad.length>8?'…':''}</p>`:''}
+   <label for="fsM">How to apply</label><select id="fsM"><option value="replace">Replace their current fixed work</option><option value="add">Add to their current fixed work</option></select>`,f=>{
+    const mode=f.querySelector('#fsM').value;
+    (async()=>{for(const u of keys){
+      const cur=mode==='add'?JSON.parse(JSON.stringify(u==='__all'?companyOrg().templates:(ADM_FIXED[u]||companyOrg().templates))):[];
+      let ord=cur.length?Math.max(...cur.map(t=>t.order))+1:0;plan[u].forEach(title=>{if(!cur.some(t=>t.title.toLowerCase()===title.toLowerCase()))cur.push({id:'fx'+uid(),title,active:true,order:ord++})});
+      if(u==='__all'){const c=cloneOrg();c.templates=cur;await saveOrg(c)}
+      else{const {error}=await sb.from('employee_settings').upsert({user_id:u,fixed_templates:cur,updated_at:nowIso()});if(error){toast('Could not save for '+empName(u)+': '+error.message);continue}ADM_FIXED[u]=cur;if(u===SUID){USER_FIXED=cur;if(ensureFixed())save()}}}
+      FX.draft=null;toast('Fixed work saved from sheet');render()})();
+  },'Save fixed work','g',true);
+}
+
+/* ---------- buddy (personal pet) ---------- */
+const PET_TYPES=[['cat','Cat','🐱'],['dog','Puppy','🐶'],['bunny','Bunny','🐰'],['hamster','Hamster','🐹'],['bear','Bear','🐻'],['panda','Panda','🐼'],['fox','Fox','🦊'],['axolotl','Axolotl','🦎'],['penguin','Penguin','🐧'],['owl','Owl','🦉']];
+const PET_COLORS=['#f5a33b','#ffd27a','#c98a4b','#8a5a3c','#f7f3ee','#b8bcc6','#4a4a55','#f9b4cf','#ff8f80','#a8e6cf','#9fd3ff','#c7b3ff'];
+const PET_DEF_COLOR={cat:'#f5a33b',dog:'#c98a4b',bunny:'#f7f3ee',hamster:'#f2b46b',bear:'#a8714a',panda:'#f7f3ee',fox:'#f08a3c',axolotl:'#f9b4cf',penguin:'#3b3f5c',owl:'#a07850',photo:'#00a888'};
+const SHOP=[
+ {id:'party',slot:'hat',name:'Party hat',cost:60},{id:'flower',slot:'hat',name:'Flower',cost:50},{id:'bow',slot:'hat',name:'Hair bow',cost:60},{id:'cap',slot:'hat',name:'Cap',cost:80},
+ {id:'beanie',slot:'hat',name:'Beanie',cost:90},{id:'santa',slot:'hat',name:'Santa hat',cost:150},{id:'wizard',slot:'hat',name:'Wizard hat',cost:200},{id:'crown',slot:'hat',name:'Crown',cost:250},
+ {id:'round',slot:'eyes',name:'Round glasses',cost:90},{id:'shades',slot:'eyes',name:'Cool shades',cost:120},{id:'hearts',slot:'eyes',name:'Heart glasses',cost:140},
+ {id:'bowtie',slot:'neck',name:'Bow tie',cost:50},{id:'bell',slot:'neck',name:'Bell collar',cost:60},{id:'bandana',slot:'neck',name:'Bandana',cost:70},{id:'scarf',slot:'neck',name:'Scarf',cost:90},{id:'medal',slot:'neck',name:'Star medal',cost:300}
+];
+const FOOD=[{id:'apple',name:'Apple',e:'🍎',cost:8,fill:15},{id:'cookie',name:'Cookie',e:'🍪',cost:10,fill:20},{id:'bone',name:'Treat',e:'🦴',cost:15,fill:30},{id:'fish',name:'Fish',e:'🐟',cost:15,fill:30},{id:'boba',name:'Bubble tea',e:'🧋',cost:20,fill:35},{id:'pizza',name:'Pizza',e:'🍕',cost:25,fill:45},{id:'cake',name:'Cake',e:'🎂',cost:40,fill:80}];
+const MOOD_LABEL={happy:'Happy',excited:'Excited',love:'In love',hungry:'Hungry',sleepy:'Sleepy',sad:'Worried',angry:'Angry'};
+const MOOD_EMOJI={happy:'😊',excited:'🤩',love:'😍',hungry:'🤤',sleepy:'😴',sad:'🥺',angry:'😤'};
+const PO='#2a2438';
+function pet(){return S.pet||null}
+function petNew(){return{type:'cat',name:'Kiku',color:PET_DEF_COLOR.cat,img:null,worn:{},owned:[],spent:0,log:[],full:70,fullAt:now(),createdAt:now(),cheerAt:0,feedAt:0,angryUntil:0,show:true,style:'cute',mute:false}}
+const petEmoji=p=>p?.type==='photo'?'⭐':(PET_TYPES.find(x=>x[0]===p?.type)||[0,0,'🐾'])[2];
+const xpBalance=()=>Math.max(0,xpTotal()-(S.pet?.spent||0));
+function petFull(p=pet()){if(!p)return 100;return Math.max(0,Math.min(100,(p.full??70)-(now()-(p.fullAt||now()))/36e5*4))}
+function pendingCount(){try{return pendingForRemind().length}catch(e){return 0}}
+let REACT={mood:null,until:0};
+function setReact(m,ms){REACT={mood:m,until:now()+ms};drawPets();clearTimeout(setReact.t);setReact.t=setTimeout(drawPets,ms+60)}
+function petMood(p=pet()){
+  if(!p)return'happy';const t=now();
+  if(REACT.until>t)return REACT.mood;
+  if(t-(p.feedAt||0)<9e4)return'love';
+  if(t-(p.cheerAt||0)<6e4)return'excited';
+  if((p.angryUntil||0)>t)return'angry';
+  const d=S.days[today()];
+  if(!d||!d.login||d.logout)return'sleepy';
+  if(openBreak(d))return'happy';
+  if(petFull(p)<30)return'hungry';
+  const all=[...fixedOn(today()),...varOn(today())];const done=all.filter(x=>x.status==='Completed').length;
+  const h=+new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',hourCycle:'h23'}).format(new Date());
+  if(all.some(x=>x.status==='Missed')||(h>=17&&all.length&&done/all.length<.5))return'sad';
+  return'happy';
+}
+function petLine(m=petMood(),p=pet()){
+  const n=p?.name||'Buddy',f=first(),k=pendingCount();
+  const L={
+    happy:k?[`${k} task${k>1?'s':''} left, ${f}. You've got this!`,`${n} is cheering for you, ${f}! Next task?`,`Let's make that progress bar move 💪`]:[`${n} is proud of you, ${f}! All clear 🎉`,`${n} is chilling. Great work today!`],
+    excited:[`Woohoo! Task done! 🎉`,`${n} loves it when you finish tasks, ${f}!`,`Hehehe! That tickles!`],
+    love:[`Mmm, thank you ${f}! ❤️`,`${n} feels so loved 🥰`,`Purrr… that's nice`],
+    hungry:[`${n} is hungry… 🤤 Buy me a snack?`,`My tummy is rumbling, ${f}!`],
+    sleepy:[`Zzz… log in to wake ${n} up`,`${n} is napping 😴`],
+    sad:[`${n} is worried. ${k} task${k===1?'':'s'} still open 🥺`,`One more task, ${f}? Please?`],
+    angry:[`Hey! Stop poking me 😤`,`${n} is angry! ${k||'Your'} task${k===1?' is':'s are'} waiting 😾`,`Back to work, ${f}! 😤`]
+  }[m];return L[Math.floor(Math.random()*L.length)];
+}
+function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(amt>0?v+(255-v)*amt:v*(1+amt))));return'#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
+const lum=hex=>{const n=parseInt(hex.slice(1),16);return((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
+
+/* ---- drawing (kawaii sticker style: thick dark outline, big head, small body) ---- */
+let PSEQ=0;
+function petSVG(p,mood,size){
+  p=p||petNew();mood=mood||'happy';const id='pg'+(++PSEQ);
+  const T=p.type,c=p.color||PET_DEF_COLOR[T]||'#f5a33b',dk=shade(c,-.25),lt=shade(c,.6),cream='#fff6ea',pink='#ff9fb8',O=PO;
+  const st=(w=3.2)=>`stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const dark=lum(c)<.38;
+  const EX=T==='axolotl'?16:14,EY=58,EL=[60-EX,EY],ER=[60+EX,EY];
+  let tail='',ears='',earsFront='',body='',head='',marks='',extra='';
+  // tails (behind)
+  if(T==='cat')tail=`<path class="ptail" d="M80 106 Q104 106 101 84 Q99 74 105 68" fill="none" stroke="${O}" stroke-width="11" stroke-linecap="round"/><path class="ptail" d="M80 106 Q104 106 101 84 Q99 74 105 68" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+  if(T==='dog')tail=`<g class="ptail"><path d="M80 102 Q98 100 97 82" fill="none" stroke="${O}" stroke-width="10" stroke-linecap="round"/><path d="M80 102 Q98 100 97 82" fill="none" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/></g>`;
+  if(T==='fox')tail=`<g class="ptail"><path d="M76 108 Q114 112 107 74 Q100 92 82 94Z" fill="${c}" ${st()}/><path d="M107 74 Q102 86 96 90 Q106 90 108 80Z" fill="${cream}"/></g>`;
+  if(T==='bunny')tail=`<circle cx="85" cy="108" r="7" fill="${cream}" ${st(2.6)}/>`;
+  if(T==='axolotl')tail=`<path class="ptail" d="M78 106 Q110 114 112 92 Q100 100 80 98Z" fill="${shade(c,-.1)}" ${st()}/>`;
+  // ears / behind-head parts
+  if(T==='cat')ears=`<path d="M31 44 Q26 14 36 13 Q45 16 55 32Z" fill="${c}" ${st()}/><path d="M89 44 Q94 14 84 13 Q75 16 65 32Z" fill="${c}" ${st()}/><path d="M35 37 Q33 22 38 21 Q43 23 48 31Z" fill="${pink}"/><path d="M85 37 Q87 22 82 21 Q77 23 72 31Z" fill="${pink}"/>`;
+  if(T==='fox')ears=`<path d="M28 46 Q22 8 34 8 Q46 14 56 30Z" fill="${c}" ${st()}/><path d="M92 46 Q98 8 86 8 Q74 14 64 30Z" fill="${c}" ${st()}/><path d="M33 38 Q30 18 36 17 Q42 21 48 30Z" fill="${O}" opacity=".8"/><path d="M87 38 Q90 18 84 17 Q78 21 72 30Z" fill="${O}" opacity=".8"/>`;
+  if(T==='bunny')ears=`<g class="pear"><ellipse cx="44" cy="20" rx="9.5" ry="22" transform="rotate(-12 44 20)" fill="${c}" ${st()}/><ellipse cx="44" cy="22" rx="4.5" ry="15" transform="rotate(-12 44 22)" fill="${pink}"/></g><g class="pear r"><ellipse cx="76" cy="20" rx="9.5" ry="22" transform="rotate(12 76 20)" fill="${c}" ${st()}/><ellipse cx="76" cy="22" rx="4.5" ry="15" transform="rotate(12 76 22)" fill="${pink}"/></g>`;
+  if(T==='bear')ears=`<circle cx="33" cy="33" r="11" fill="${c}" ${st()}/><circle cx="87" cy="33" r="11" fill="${c}" ${st()}/><circle cx="33" cy="33" r="5.5" fill="${dk}"/><circle cx="87" cy="33" r="5.5" fill="${dk}"/>`;
+  if(T==='panda')ears=`<circle cx="33" cy="33" r="11" fill="#34323e" ${st()}/><circle cx="87" cy="33" r="11" fill="#34323e" ${st()}/>`;
+  if(T==='hamster')ears=`<circle cx="36" cy="34" r="8.5" fill="${c}" ${st()}/><circle cx="84" cy="34" r="8.5" fill="${c}" ${st()}/><circle cx="36" cy="34" r="4" fill="${pink}"/><circle cx="84" cy="34" r="4" fill="${pink}"/>`;
+  if(T==='owl')ears=`<path d="M31 36 L27 14 L47 28Z" fill="${dk}" ${st()}/><path d="M89 36 L93 14 L73 28Z" fill="${dk}" ${st()}/>`;
+  if(T==='axolotl'){const g=shade(c,-.18);const fr=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1} Q${(x1+x2)/2} ${y2-6} ${x2} ${y2}" fill="none" stroke="${O}" stroke-width="9" stroke-linecap="round"/><path d="M${x1} ${y1} Q${(x1+x2)/2} ${y2-6} ${x2} ${y2}" fill="none" stroke="${g}" stroke-width="4" stroke-linecap="round"/>`;
+    ears=fr(30,48,10,34)+fr(28,56,6,54)+fr(30,64,10,74)+fr(90,48,110,34)+fr(92,56,114,54)+fr(90,64,110,74)}
+  // body
+  const bodyC=T==='penguin'?c:c;
+  body=`<path d="M37 113 Q33 80 60 78 Q87 80 83 113Z" fill="${bodyC}" ${st()}/>`;
+  if(T==='penguin')body+=`<path d="M45 112 Q42 88 60 86 Q78 88 75 112Z" fill="#fff"/><ellipse cx="36" cy="98" rx="5" ry="11" transform="rotate(18 36 98)" fill="${c}" ${st(2.6)}/><ellipse cx="84" cy="98" rx="5" ry="11" transform="rotate(-18 84 98)" fill="${c}" ${st(2.6)}/>`;
+  else if(T==='owl')body+=`<ellipse cx="60" cy="100" rx="13" ry="11" fill="${lt}"/><path d="M54 96 q3 3 6 0 q3 3 6 0 M54 103 q3 3 6 0 q3 3 6 0" fill="none" stroke="${dk}" stroke-width="1.6"/><ellipse cx="38" cy="98" rx="6" ry="12" transform="rotate(14 38 98)" fill="${dk}" ${st(2.6)}/><ellipse cx="82" cy="98" rx="6" ry="12" transform="rotate(-14 82 98)" fill="${dk}" ${st(2.6)}/>`;
+  else body+=`<ellipse cx="60" cy="101" rx="13" ry="10" fill="${['dog','cat','fox','hamster'].includes(T)?cream:lt}"/><path d="M44 92 Q42 100 47 105 M76 92 Q78 100 73 105" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
+  const feetC=T==='penguin'||T==='owl'?'#f6a531':T==='panda'?'#34323e':c;
+  body+=`<g class="pfeet"><ellipse class="pfl" cx="49" cy="113" rx="8.5" ry="5.5" fill="${feetC}" ${st(2.8)}/><ellipse class="pfr" cx="71" cy="113" rx="8.5" ry="5.5" fill="${feetC}" ${st(2.8)}/></g>`;
+  // head
+  head=`<ellipse cx="60" cy="56" rx="${T==='axolotl'?36:35}" ry="29" fill="${c}" ${st()}/>`;
+  if(T==='cat')marks=`<path d="M54 30 L54 36 M60 28.5 L60 35 M66 30 L66 36" stroke="${dk}" stroke-width="3" stroke-linecap="round"/><ellipse cx="60" cy="69" rx="12" ry="8" fill="${cream}"/>`;
+  if(T==='dog')marks=`<path d="M60 31 Q53 48 45 64 Q60 82 75 64 Q67 48 60 31Z" fill="${cream}"/>`;
+  if(T==='fox')marks=`<path d="M27 60 Q44 56 60 76 Q76 56 93 60 Q88 84 60 86 Q32 84 27 60Z" fill="${cream}"/>`;
+  if(T==='hamster')marks=`<path d="M60 40 Q46 46 42 62 Q46 80 60 80 Q74 80 78 62 Q74 46 60 40Z" fill="${cream}"/>`;
+  if(T==='bear')marks=`<ellipse cx="60" cy="68" rx="12" ry="9" fill="${lt}"/>`;
+  if(T==='panda')marks=`<ellipse cx="${EL[0]}" cy="${EY}" rx="9" ry="11" transform="rotate(25 ${EL[0]} ${EY})" fill="#34323e"/><ellipse cx="${ER[0]}" cy="${EY}" rx="9" ry="11" transform="rotate(-25 ${ER[0]} ${EY})" fill="#34323e"/>`;
+  if(T==='owl')marks=`<circle cx="${EL[0]}" cy="${EY}" r="12" fill="${lt}"/><circle cx="${ER[0]}" cy="${EY}" r="12" fill="${lt}"/>`;
+  if(T==='penguin')marks=`<path d="M60 44 Q50 32 40 40 Q30 52 36 68 Q46 82 60 80 Q74 82 84 68 Q90 52 80 40 Q70 32 60 44Z" fill="#fff"/>`;
+  if(T==='dog')earsFront=`<path d="M31 34 Q15 38 17 62 Q21 73 32 65 Q34 50 41 35Z" fill="${dk}" ${st()}/><path d="M89 34 Q105 38 103 62 Q99 73 88 65 Q86 50 79 35Z" fill="${dk}" ${st()}/>`;
+  // eyes
+  const sclera=(dark&&!['penguin','owl'].includes(T))||T==='panda';
+  const eyeO=([x,y],s=1)=>`${sclera?`<circle cx="${x}" cy="${y}" r="${7*s}" fill="#fff"/>`:''}<ellipse cx="${x}" cy="${y}" rx="${4.6*s}" ry="${5.6*s}" fill="${O}"/><circle cx="${x+1.7*s}" cy="${y-2.1*s}" r="${2*s}" fill="#fff"/><circle cx="${x-1.5*s}" cy="${y+2*s}" r="${.95*s}" fill="#fff"/>`;
+  const lc=sclera&&T==='panda'?'#fff':O;
+  const arcUp=([x,y])=>`<path d="M${x-6} ${y+2} Q${x} ${y-6} ${x+6} ${y+2}" stroke="${lc}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+  const arcDn=([x,y])=>`<path d="M${x-6} ${y} Q${x} ${y+5} ${x+6} ${y}" stroke="${lc}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+  const heart=([x,y])=>`<path d="M${x} ${y+6} C${x-10} ${y-2} ${x-5} ${y-9} ${x} ${y-3} C${x+5} ${y-9} ${x+10} ${y-2} ${x} ${y+6}Z" fill="#ff4d7d" stroke="${O}" stroke-width="1.6"/>`;
+  const sparkle=([x,y])=>eyeO([x,y],1.18)+`<circle cx="${x-2}" cy="${y-3}" r="1.2" fill="#fff"/>`;
+  const E={happy:eyeO(EL)+eyeO(ER),excited:arcUp(EL)+arcUp(ER),love:heart(EL)+heart(ER),hungry:sparkle(EL)+sparkle(ER),sleepy:arcDn(EL)+arcDn(ER),sad:eyeO(EL)+eyeO(ER),angry:eyeO(EL,.85)+eyeO(ER,.85)}[mood];
+  const brow={sad:`<path d="M${EL[0]-8} ${EY-9} Q${EL[0]} ${EY-14} ${EL[0]+6} ${EY-11}" stroke="${O}" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M${ER[0]+8} ${EY-9} Q${ER[0]} ${EY-14} ${ER[0]-6} ${EY-11}" stroke="${O}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`,
+    angry:`<path d="M${EL[0]-8} ${EY-13} L${EL[0]+7} ${EY-7}" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/><path d="M${ER[0]+8} ${EY-13} L${ER[0]-7} ${EY-7}" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/>`}[mood]||'';
+  // nose & mouth
+  let nose='';
+  if(['cat','bunny','hamster'].includes(T))nose=`<path d="M57 64 Q60 62 63 64 Q60 68 57 64Z" fill="#ff8aa5" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  else if(['dog','bear','panda','fox'].includes(T))nose=`<ellipse cx="60" cy="64.5" rx="4.4" ry="3.1" fill="${O}"/><ellipse cx="58.8" cy="63.6" rx="1.3" ry=".8" fill="#fff" opacity=".7"/>`;
+  else if(T==='owl')nose=`<path d="M56 63 L64 63 L60 71Z" fill="#f6a531" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  else if(T==='penguin')nose=`<path d="M55 64 Q60 60 65 64 Q60 70 55 64Z" fill="#f6a531" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  const mY=T==='owl'||T==='penguin'?74:69;
+  const wM=['cat','bunny','hamster'].includes(T);
+  const M={happy:T==='axolotl'?`<path d="M50 68 Q60 77 70 68" stroke="${O}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`:wM?`<path d="M53 ${mY} Q56.5 ${mY+4} 60 ${mY} Q63.5 ${mY+4} 67 ${mY}" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`:`<path d="M54 ${mY-1} Q60 ${mY+3} 60 ${mY-1} Q60 ${mY+3} 66 ${mY-1}" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M57 ${mY+1} Q60 ${mY+8} 63 ${mY+1}Z" fill="#ff7a93" stroke="${O}" stroke-width="1.6"/>`,
+    excited:`<path d="M51 ${mY-2} Q60 ${mY+14} 69 ${mY-2}Z" fill="#8a2a3f" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M55 ${mY+5} Q60 ${mY+10} 65 ${mY+5}" fill="#ff7a93"/>`,
+    love:`<path d="M54 ${mY} Q60 ${mY+6} 66 ${mY}" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    hungry:`<ellipse cx="60" cy="${mY+2}" rx="5" ry="5.5" fill="#8a2a3f" stroke="${O}" stroke-width="2"/><path d="M57 ${mY+4} Q60 ${mY+12} 63 ${mY+4}Z" fill="#ff7a93"/><path d="M67 ${mY+3} Q69 ${mY+10} 67 ${mY+12} Q64 ${mY+10} 67 ${mY+3}Z" fill="#8fd3ff" stroke="${O}" stroke-width="1.2"/>`,
+    sleepy:`<ellipse cx="60" cy="${mY+1}" rx="2.6" ry="2" fill="${O}"/><circle class="pbub" cx="68" cy="${mY-6}" r="5" fill="#cfeaff" opacity=".85" stroke="${O}" stroke-width="1.3"/>`,
+    sad:`<path d="M53 ${mY+4} Q60 ${mY-2} 67 ${mY+4}" stroke="${O}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+    angry:`<path d="M52 ${mY+4} Q60 ${mY-3} 68 ${mY+4}Z" fill="#8a2a3f" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M56 ${mY+1} L57.5 ${mY+4} L59 ${mY+1}Z" fill="#fff"/>`}[mood];
+  const chk=mood==='angry'?'#ff4b4b':'#ff8fab';
+  const cheeks=T==='photo'?'':`<ellipse cx="${EL[0]-9}" cy="67" rx="5.5" ry="3.2" fill="${chk}" opacity="${mood==='sad'?.35:.6}"/><ellipse cx="${ER[0]+9}" cy="67" rx="5.5" ry="3.2" fill="${chk}" opacity="${mood==='sad'?.35:.6}"/>`;
+  // photo buddy
+  let photo='';
+  if(T==='photo'){photo=`<defs><clipPath id="${id}c"><circle cx="60" cy="56" r="31"/></clipPath></defs><circle cx="60" cy="56" r="35" fill="${c}" ${st()}/>${p.img?`<image href="${p.img}" x="29" y="25" width="62" height="62" clip-path="url(#${id}c)" preserveAspectRatio="xMidYMid slice"/>`:`<circle cx="60" cy="56" r="31" fill="#2a3a55"/><text x="60" y="64" font-size="22" text-anchor="middle">📷</text>`}`;head='';ears='';marks='';}
+  const face=T==='photo'?'':marks+cheeks+E+brow+nose+M;
+  const fx={angry:`<g class="pfx"><path d="M99 22 l4 -6 M105 26 l6 -2 M101 30 l6 4" stroke="#ff3b3b" stroke-width="3.4" stroke-linecap="round"/><circle cx="15" cy="40" r="5" fill="#fff" opacity=".75"/><circle cx="9" cy="31" r="3.5" fill="#fff" opacity=".6"/></g>`,
+    sleepy:`<g class="pfx" font-weight="900" fill="#8ab6f9" stroke="${O}" stroke-width=".8"><text x="92" y="28" font-size="14">z</text><text x="101" y="17" font-size="11">z</text><text x="108" y="8" font-size="8">z</text></g>`,
+    love:`<g class="pfx" stroke="${O}" stroke-width="1.2"><path d="M101 26 c-6 -5 -3 -10 0 -6 c3 -4 6 1 0 6Z" fill="#ff4d7d"/><path d="M17 30 c-5 -4 -2.5 -8 0 -5 c2.5 -3 5 1 0 5Z" fill="#ff4d7d"/></g>`,
+    excited:`<g class="pfx" fill="#ffd23f" stroke="${O}" stroke-width="1.2"><path d="M13 30 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z"/><path d="M105 18 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z"/></g>`,
+    sad:`<path class="pfx" d="M${EL[0]+3} ${EY+6} q-3.5 7 0 9.5 q3.5 -2.5 0 -9.5Z" fill="#8fd3ff" stroke="${O}" stroke-width="1.2"/>`,
+    hungry:`<g class="pfx"><rect x="86" y="6" width="28" height="22" rx="10" fill="#fff" stroke="${O}" stroke-width="2"/><text x="100" y="22" font-size="13" text-anchor="middle" stroke="none">🍪</text></g>`}[mood]||'';
+  const badge=T==='photo'?`<circle cx="91" cy="84" r="11" fill="#fff" ${st(2.2)}/><text x="91" y="89" font-size="13" text-anchor="middle">${MOOD_EMOJI[mood]}</text>`:'';
+  return`<svg class="petsvg m-${mood} t-${T}" viewBox="0 0 120 124" width="${size}" height="${Math.round(size*124/120)}" role="img" aria-label="${esc(p.name||'Buddy')} the ${T==='photo'?'buddy':T}, ${MOOD_LABEL[mood].toLowerCase()}"><ellipse cx="60" cy="119" rx="28" ry="4" fill="#000" opacity=".22"/><g class="pbody">${tail}${ears}${body}${outfitSVG(p,'neck')}${head}${photo}${face}${earsFront}${T==='photo'?'':outfitSVG(p,'eyes')}${outfitSVG(p,'hat')}${fx}${badge}</g></svg>`;
+}
+function outfitSVG(p,slot){
+  const id=p.worn?.[slot];if(!id)return'';const top=p.type==='photo'?22:28;const O=PO;
+  const S2={
+    party:`<path d="M60 ${top-25} L47 ${top+2} L73 ${top+2}Z" fill="#8ab6f9"/><path d="M54 ${top-12} L66 ${top-12}M51 ${top-5} L69 ${top-5}" stroke="#ffd23f" stroke-width="3"/><circle cx="60" cy="${top-26}" r="4.5" fill="#ff7a93"/>`,
+    flower:`<g transform="translate(83 ${top+3})"><circle r="5.5" cx="0" cy="-6" fill="#ff7a93"/><circle r="5.5" cx="6" cy="0" fill="#ff7a93"/><circle r="5.5" cx="0" cy="6" fill="#ff7a93"/><circle r="5.5" cx="-6" cy="0" fill="#ff7a93"/><circle r="4" fill="#ffd23f"/></g>`,
+    bow:`<g transform="translate(60 ${top-1})"><path d="M0 0 L-14 -8 L-14 8Z M0 0 L14 -8 L14 8Z" fill="#ff5c8a"/><circle r="4.5" fill="#e03a6a"/></g>`,
+    cap:`<path d="M33 ${top+9} Q60 ${top-22} 87 ${top+9}Z" fill="#dc3c3d"/><path d="M80 ${top+7} Q99 ${top+5} 105 ${top+11} L82 ${top+11}Z" fill="#a12627"/><circle cx="60" cy="${top-6}" r="3" fill="#fff"/>`,
+    beanie:`<path d="M31 ${top+11} Q60 ${top-26} 89 ${top+11}Z" fill="#7fd8be"/><rect x="29" y="${top+5}" width="62" height="9" rx="4.5" fill="#00a888"/><circle cx="60" cy="${top-15}" r="6" fill="#fff"/>`,
+    santa:`<path d="M33 ${top+9} Q56 ${top-30} 93 ${top-14} Q80 ${top-6} 87 ${top+9}Z" fill="#dc3c3d"/><circle cx="94" cy="${top-14}" r="6" fill="#fff"/><rect x="30" y="${top+4}" width="60" height="10" rx="5" fill="#fff"/>`,
+    wizard:`<path d="M60 ${top-34} L40 ${top+7} L80 ${top+7}Z" fill="#6b4fd8"/><rect x="29" y="${top+4}" width="62" height="7" rx="3.5" fill="#4a33a8"/><text x="56" y="${top-6}" font-size="10" fill="#ffd23f" stroke="none">★</text>`,
+    crown:`<path d="M40 ${top+7} L40 ${top-12} L50 ${top-2} L60 ${top-17} L70 ${top-2} L80 ${top-12} L80 ${top+7}Z" fill="#ffd23f"/><circle cx="60" cy="${top-1}" r="3" fill="#dc3c3d"/>`,
+    round:`<g fill="none" stroke="${O}" stroke-width="2.8"><circle cx="46" cy="58" r="9"/><circle cx="74" cy="58" r="9"/><path d="M55 58 L65 58"/></g>`,
+    shades:`<path d="M34 52 L58 52 Q58 66 46 66 Q34 66 34 52Z M62 52 L86 52 Q86 66 74 66 Q62 66 62 52Z" fill="#14141c"/><path d="M58 54 L62 54" stroke="${O}" stroke-width="3"/><path d="M38 55 L44 55" stroke="#fff" stroke-width="2" opacity=".55"/>`,
+    hearts:`<path d="M46 68 C32 58 38 46 46 54 C54 46 60 58 46 68Z M74 68 C60 58 66 46 74 54 C82 46 88 58 74 68Z" fill="#ff4d7d" opacity=".92"/><path d="M58 56 L62 56" stroke="${O}" stroke-width="3"/>`,
+    bowtie:`<path d="M60 86 L45 79 L45 93Z M60 86 L75 79 L75 93Z" fill="#dc3c3d"/><circle cx="60" cy="86" r="4" fill="#a12627"/>`,
+    bell:`<path d="M38 82 Q60 92 82 82" fill="none" stroke="#dc3c3d" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="91" r="5.5" fill="#ffd23f"/>`,
+    bandana:`<path d="M36 82 Q60 92 84 82 L60 102Z" fill="#4fbf8b"/><circle cx="54" cy="89" r="1.6" fill="#fff" stroke="none"/><circle cx="66" cy="89" r="1.6" fill="#fff" stroke="none"/><circle cx="60" cy="95" r="1.6" fill="#fff" stroke="none"/>`,
+    scarf:`<path d="M34 82 Q60 94 86 82 L86 90 Q60 102 34 90Z" fill="#fbb315"/><rect x="66" y="88" width="9" height="20" rx="3" fill="#e09a0a"/>`,
+    medal:`<path d="M52 82 L58 96 M68 82 L62 96" stroke="#338ced" stroke-width="4"/><circle cx="60" cy="100" r="8" fill="#ffd23f"/><text x="60" y="104" font-size="9" text-anchor="middle" fill="#8a5a00" stroke="none">★</text>`
+  };return S2[id]?`<g class="pwear" stroke="${O}" stroke-width="2.2" stroke-linejoin="round">${S2[id]}</g>`:'';
+}
+/* pixel style: draw the cute buddy small, then scale up with hard pixels */
+const PXQ=new Map();let PXN=0;
+function petHtml(p,mood,size){const svg=petSVG(p,mood,size);if(p?.style!=='pixel')return svg;const id='px'+(++PXN);PXQ.set(id,svg);return`<span class="pxq m-${mood}" id="${id}" style="width:${size}px;height:${Math.round(size*124/120)}px"></span>`}
+function pixelize(){for(const [id,svg] of PXQ){PXQ.delete(id);const el=document.getElementById(id);if(!el)continue;
+  const img=new Image();img.onload=()=>{const W=44,H=Math.round(W*124/120),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.drawImage(img,0,0,W,H);
+    const d=x.getImageData(0,0,W,H);for(let i=3;i<d.data.length;i+=4)d.data[i]=d.data[i]>100?255:0;x.putImageData(d,0,0);cv.className='pxc';el.replaceChildren(cv)};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))}}
+/* sounds */
+let AC=null;
+function sfx(kind){if(!S.pet||S.pet.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const a=AC;if(a.state==='suspended')a.resume();const t=a.currentTime;
+  const tone=(f1,f2,d,type='sine',v=.16,at=0)=>{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t+at);o.frequency.exponentialRampToValueAtTime(f2,t+at+d);g.gain.setValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(g);g.connect(a.destination);o.start(t+at);o.stop(t+at+d+.03)};
+  ({boop:()=>tone(520,940,.12),giggle:()=>{for(let i=0;i<5;i++)tone(900+i*70,1400+i*70,.07,'triangle',.1,i*.09)},purr:()=>{for(let i=0;i<6;i++)tone(95,70,.12,'sawtooth',.05,i*.13)},chomp:()=>{for(let i=0;i<3;i++)tone(240,120,.08,'square',.07,i*.17)},angry:()=>{tone(200,120,.3,'sawtooth',.1);tone(150,100,.3,'sawtooth',.08,.12)},buy:()=>{tone(660,990,.1,'triangle',.12);tone(990,1320,.14,'triangle',.12,.1)},hop:()=>tone(300,700,.15,'sine',.1)})[kind]?.()}catch(e){}}
+/* reactions (tap the head = pat, tap the tummy = tickle, poke a lot = angry) */
+let POKES=[];
+function petTouch(el,ev){
+  const r=el.getBoundingClientRect();const y=(ev.clientY-r.top)/r.height;
+  POKES=POKES.filter(t=>now()-t<2200);POKES.push(now());
+  if(POKES.length>=5){POKES=[];setReact('angry',4500);sfx('angry');return'Hey! Stop poking me 😤'}
+  if(y<.55){setReact('love',2600);sfx('purr');return['Purrr… that\'s nice 🥰','Aww, head pats! ❤️','More pats please!'][Math.floor(Math.random()*3)]}
+  setReact('excited',2200);sfx('giggle');return['Hehehe! That tickles! 😆','Stop it, hahaha!','Tummy tickles! 🤭'][Math.floor(Math.random()*3)];
+}
+function drawPets(){
+  const st=$('#stagePet');if(st)st.innerHTML=petHtml(S.pet,petMood(),200);
+  const rp=$('#roamPet');if(rp&&S.pet){const m=petMood();rp.innerHTML=petHtml(S.pet,m,ROAM.size);ROAM.key=JSON.stringify([m,S.pet.type,S.pet.color,S.pet.worn,!!S.pet.img,S.pet.style])}
+  pixelize();
+}
+/* ---- roaming buddy: lives on every page, walks, sits, plays and follows you ---- */
+const ROAM={x:-1,dir:1,state:'idle',t:0,size:64,key:'',route:'',hidden:true,busyUntil:0};
+const RM_REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function roamBounds(){
+  const side=$('#side');const sr=side&&getComputedStyle(side).display!=='none'?side.getBoundingClientRect().right:0;
+  const bn=$('#bnav');const bh=bn&&getComputedStyle(bn).display!=='none'?bn.offsetHeight:0;
+  return{min:sr+8,max:innerWidth-ROAM.size-8,bottom:bh?bh+2:8};
+}
+function updateBuddy(force){
+  const el=$('#roam');if(!el)return;const p=pet();const r=route();
+  const off=!S.profile||!p||p.show===false||r==='buddy'||ROAM.typing;
+  if(off){el.classList.add('hide');ROAM.hidden=true;return}
+  const b=roamBounds();el.style.bottom=b.bottom+'px';
+  if(ROAM.hidden){ROAM.hidden=false;el.classList.remove('hide');if(ROAM.x<0)ROAM.x=b.max;roamPlace(true)}
+  const m=petMood();const k=JSON.stringify([m,p.type,p.color,p.worn,!!p.img,p.style]);
+  if(k!==ROAM.key||force){$('#roamPet').innerHTML=petHtml(p,m,ROAM.size);ROAM.key=k;pixelize()}
+  if(r!==ROAM.route){const first=!ROAM.route;ROAM.route=r;if(!first)roamFollow()}
+  if(m!==ROAM.lastMood){const prev=ROAM.lastMood;ROAM.lastMood=m;if(prev&&['angry','excited','love','hungry','sad'].includes(m)&&REACT.until<now())budSay(petLine(m))}
+  if(!roamTick.on){roamTick.on=true;setTimeout(roamTick,1500)}
+}
+function roamPlace(instant,secs){
+  const el=$('#roam');const b=roamBounds();ROAM.x=Math.max(b.min,Math.min(b.max,ROAM.x));
+  el.style.transition=instant?'none':`transform ${secs||0}s linear`;el.style.transform=`translateX(${ROAM.x}px)`;
+  $('#roamFlip').style.transform=`scaleX(${ROAM.dir<0?-1:1})`;
+  const bub=$('#budBub');bub.classList.toggle('lft',ROAM.x>innerWidth/2);
+}
+function roamSet(state){const el=$('#roam');el.classList.remove('walk','run','sit','play','nap','hopping');if(state)el.classList.add(state);ROAM.state=state}
+function roamWalkTo(x,speed,then){
+  const b=roamBounds();x=Math.max(b.min,Math.min(b.max,x));const d=Math.abs(x-ROAM.x);if(d<6){then&&then();return}
+  ROAM.dir=x<ROAM.x?-1:1;const secs=d/speed;roamSet(speed>120?'run':'walk');ROAM.x=x;roamPlace(false,secs);
+  clearTimeout(ROAM.t);ROAM.t=setTimeout(()=>{roamSet('sit');then&&then()},secs*1000);
+}
+function roamFollow(){ // user changed tab: buddy runs after you and hops
+  if(ROAM.hidden||RM_REDUCED)return;const b=roamBounds();clearTimeout(ROAM.t);roamToy(null);
+  const target=b.min+Math.random()*(b.max-b.min);ROAM.busyUntil=now()+4000;
+  roamWalkTo(target,260,()=>{roamSet('hopping');sfx('hop');ROAM.t=setTimeout(()=>{roamSet('sit');ROAM.busyUntil=0},700)});
+}
+function roamToy(kind){const t=$('#roamToy');t.className='rtoy'+(kind?' '+kind:'');t.textContent=kind==='ball'?'⚽':kind==='fly'?'🦋':''}
+function roamTick(){
+  setTimeout(roamTick,2200+Math.random()*2600);
+  if(ROAM.hidden||document.hidden||now()<ROAM.busyUntil||['walk','run'].includes(ROAM.state))return;
+  const m=petMood();
+  if(RM_REDUCED){roamSet(m==='sleepy'?'nap':'sit');return}
+  if(m==='sleepy'){roamToy(null);roamSet('nap');return}
+  if(m==='angry'){roamToy(null);roamSet('sit');return}
+  const b=roamBounds();const r=Math.random();
+  if(r<.45){roamToy(null);roamWalkTo(b.min+Math.random()*(b.max-b.min),55+Math.random()*25)}
+  else if(r<.62&&m!=='hungry'){ROAM.busyUntil=now()+3600;roamSet('play');roamToy('ball');ROAM.t=setTimeout(()=>{roamToy(null);roamSet('sit');ROAM.busyUntil=0},3400)}
+  else if(r<.74&&m!=='hungry'){ROAM.busyUntil=now()+4200;roamToy('fly');const x0=ROAM.x;roamWalkTo(x0+(Math.random()<.5?-1:1)*(80+Math.random()*60),140,()=>{roamSet('hopping');sfx('hop');ROAM.t=setTimeout(()=>{roamToy(null);roamSet('sit');ROAM.busyUntil=0},700)})}
+  else roamSet('sit');
+}
+function budSay(t){
+  const b=$('#budBub');if(!b||ROAM.hidden)return;const p=pet();
+  b.innerHTML=`<b>${esc(p?.name||'Buddy')}</b><span>${esc(t)}</span><div class="row" style="gap:6px;margin-top:8px">${pendingCount()?'<a class="btn s g" href="#tasks" data-budx>Open tasks</a>':''}<a class="btn s" href="#buddy" data-budx>Visit ${esc(p?.name||'buddy')}</a></div>`;
+  b.classList.add('on');clearTimeout(budSay.t);budSay.t=setTimeout(()=>b.classList.remove('on'),6500);
+}
+/* away from work */
+function awayWatch(hidden){
+  if(!S.profile||!pet())return;
+  if(hidden){try{localStorage.setItem('wq_away',String(now()))}catch(e){}budPing(true);return}
+  let at=0;try{at=+localStorage.getItem('wq_away')||0;localStorage.removeItem('wq_away')}catch(e){}
+  budPing(false);
+  if(!at)return;const mins=Math.round((now()-at)/6e4);const d=S.days[today()];
+  if(mins<30||!d||!d.login||d.logout||openBreak(d))return;
+  const k=pendingCount();if(!k)return;
+  const p=pet();p.angryUntil=now()+10*6e4;
+  const body=`You were away for ${fDur(mins*6e4)} and ${k} task${k>1?'s are':' is'} waiting. ${p.name} wants you back on track!`;
+  S.notifs.push({id:uid(),at:now(),kind:'buddy',title:`${p.name} is angry 😤`,body,taskIds:[],read:false});save();
+  showBuddyPop(`Hey ${first()}, ${p.name} is angry 😤`,body);sfx('angry');render();
+}
+function showBuddyPop(h,body){
+  const el=$('#remind');const p=pet();
+  el.innerHTML=`<div class="budpop"><div class="budpopf">${petHtml(p,petMood(),84)}</div><div><div class="k" style="color:var(--amber)">${petEmoji(p)} ${esc(p.name)} · WorkQuest buddy</div><h3>${esc(h)}</h3><p class="mut" style="margin:0 0 12px">${esc(body)}</p>
+   <div class="row"><a class="btn g s" href="#tasks" data-rx>Open my tasks</a><button class="btn s ghost" data-rx>I'm back!</button></div></div></div>`;
+  el.classList.remove('hide');pixelize();
+}
+/* buddy page */
+let BTAB='food';
+function viewBuddy(){
+  if(!S.pet)return`<h2>Meet your buddy</h2><p class="mut" style="margin:6px 0 18px">Pick a little companion. It walks around your pages, cheers you on, gets hungry, and gets angry when work is waiting. Only you see your buddy.</p>
+   <div class="pickg">${PET_TYPES.map(([t,l],i)=>`<button class="picki" data-pick="${t}" style="--tb:${['#ff8f80','#a8e6cf','#9fd3ff','#ffd27a','#c7b3ff','#ffb8d1','#ffc48a','#b8f0e6','#cfe3ff','#e6d3b3'][i]}">${petSVG({...petNew(),type:t,color:PET_DEF_COLOR[t],name:l},['happy','excited','love','happy','excited','happy','love','happy','excited','happy'][i],104)}<b>${l}</b></button>`).join('')}</div>`;
+  const p=S.pet,m=petMood(),full=Math.round(petFull()),earned=xpTotal(),bal=xpBalance();
+  const acts=[['food','🍪','Feed'],['shop','👕','Wardrobe'],['look','🎨','Customize'],['nudge','🔔','Reminders']];
+  return`<div class="row sb" style="align-items:flex-end;flex-wrap:wrap;gap:8px"><div><h2>${esc(p.name)}</h2><p class="mut" style="margin-top:2px">${MOOD_EMOJI[m]} ${MOOD_LABEL[m]} · Tap the head to pat, the tummy to tickle</p></div><span class="xpchip">⭐ ${bal} XP to spend</span></div>
+  <section class="stage" id="stage"><div class="sdeco" aria-hidden="true">✦ ♥ ✦</div><div class="ssay" id="stageSay">${esc(petLine(m))}</div><div id="stagePet" class="stagepet">${petHtml(p,m,200)}</div>
+   <div class="tummy"><span>Tummy</span><div class="bar"><i style="width:${full}%;background:${full<30?'#dc3c3d':full<60?'#fbb315':'#0aac23'}"></i></div><span>${full}%</span></div></section>
+  <div class="actbar">${acts.map(([k,e,l])=>`<button class="actb ${BTAB===k?'on':''}" data-btab="${k}"><span>${e}</span><b>${l}</b></button>`).join('')}</div>
+  ${({shop:budShop,food:budFood,look:budLook,nudge:budNudge})[BTAB]()}
+  <section class="card" style="margin-top:14px"><h3>XP wallet</h3>
+    <div class="bstats" style="margin-top:10px"><div class="bst"><div class="k">Earned</div><div class="v c-g">${earned}</div></div><div class="bst"><div class="k">Spent on ${esc(p.name)}</div><div class="v c-a">${p.spent||0}</div></div><div class="bst"><div class="k">Available</div><div class="v c-b">${bal}</div></div></div>
+    <p class="mut" style="margin-top:10px">Earned XP is what your admin sees. What you spend stays between you and ${esc(p.name)}.</p>
+    <div class="list" style="margin-top:8px">${(p.log||[]).slice(-5).reverse().map(l=>`<div class="row sb"><span>${esc(l.item)}</span><span class="time c-a">−${l.cost}</span></div>`).join('')}</div></section>`;
+}
+function budShop(){const p=S.pet;const bal=xpBalance();
+  return['hat','eyes','neck'].map(slot=>`<section class="card" style="margin-bottom:14px"><h3>${{hat:'Hats',eyes:'Glasses',neck:'Neckwear'}[slot]}</h3>${slot==='eyes'&&p.type==='photo'?'<p class="mut">Glasses fit drawn buddies only.</p>':''}<div class="shopg">${SHOP.filter(i=>i.slot===slot).map(i=>{const own=p.owned.includes(i.id),on=p.worn[slot]===i.id;
+   return`<button class="shopi ${on?'on':''}" data-shop="${i.id}" ${slot==='eyes'&&p.type==='photo'?'disabled':''}>${petHtml({...p,worn:{[slot]:i.id}},'happy',76)}<b>${i.name}</b><span class="${own?'c-g':bal<i.cost?'c-r':'c-a'}">${on?'Wearing ✓':own?'Owned · wear':i.cost+' XP'}</span></button>`}).join('')}</div></section>`).join('');}
+function budFood(){const bal=xpBalance();
+  return`<section class="card"><h3>Snacks</h3><p class="mut">Tap a snack to feed ${esc(S.pet.name)}. The tummy empties slowly through the day.</p><div class="shopg">${FOOD.map(f=>`<button class="shopi" data-food="${f.id}"><span class="fe">${f.e}</span><b>${f.name}</b><span class="${bal<f.cost?'c-r':'c-a'}">${f.cost} XP · +${f.fill}%</span></button>`).join('')}</div></section>`}
+function budLook(){const p=S.pet;
+  return`<section class="card"><h3>Name</h3><div class="row" style="margin-top:8px"><input id="budName" value="${esc(p.name)}" maxlength="16" style="flex:1"><button class="btn g s" data-act="budname">Save</button></div>
+   <h3 style="margin-top:18px">Look</h3><div class="row" style="gap:8px;margin-top:8px"><button class="chip ${p.style!=='pixel'?'on':''}" data-pstyle="cute">Cute</button><button class="chip ${p.style==='pixel'?'on':''}" data-pstyle="pixel">Pixel</button></div>
+   <h3 style="margin-top:18px">Animal</h3><div class="shopg">${PET_TYPES.map(([t,l])=>`<button class="shopi ${p.type===t?'on':''}" data-ptype="${t}">${petHtml({...p,type:t,color:p.type===t?p.color:PET_DEF_COLOR[t],worn:{}},'happy',72)}<b>${l}</b></button>`).join('')}
+    <button class="shopi ${p.type==='photo'?'on':''}" data-act="budphoto">${petHtml({...p,type:'photo',worn:{}},'happy',72)}<b>From a photo</b><span class="mut">Upload an image</span></button></div>
+   <h3 style="margin-top:18px">Colour</h3><div class="row" style="flex-wrap:wrap;gap:10px;margin-top:8px">${PET_COLORS.map(c=>`<button class="swatch ${p.color===c?'on':''}" data-pcol="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}<button class="chip" data-pcol="def">Original</button></div>
+   <label class="row" style="margin-top:18px;gap:10px"><input type="checkbox" id="budShow" ${p.show!==false?'checked':''}> Let ${esc(p.name)} walk around my pages</label>
+   <label class="row" style="margin-top:10px;gap:10px"><input type="checkbox" id="budSnd" ${!p.mute?'checked':''}> Sounds</label>
+   <input type="file" id="budIn" accept="image/*" hidden></section>`}
+function budNudge(){const p=S.pet;const sub=localStorage.getItem('wq_push')==='1';const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  return`<section class="card" style="margin-bottom:14px"><h3>Away-from-work reminder</h3><p class="mut" style="margin-top:6px">When you're logged in with tasks pending and you leave WorkQuest for 30 minutes or more, ${esc(p.name)} gets angry and sends a nudge.</p>
+   <div class="row sb" style="margin-top:12px"><span>${sub?'✅ Phone nudges are on for this phone':'Phone nudges are off on this phone'}</span>${sub?'<button class="btn s ghost" data-act="pushoff">Turn off</button>':'<button class="btn g s" data-act="pushon">Turn on phone nudges</button>'}</div>
+   ${ios?'<p class="mut" style="margin-top:8px">iPhone: works only when WorkQuest is added to the Home Screen, on iOS 16.4 or later.</p>':''}</section>
+   <section class="card"><h3>Instagram guard (optional)</h3><p class="mut" style="margin-top:6px">Phones don't let apps see time spent in other apps, so set this up once on your phone:</p>
+   <p style="margin-top:10px"><b>iPhone</b></p><ol class="mut steps"><li>Settings → Screen Time → App Limits → Add Limit → Social → Instagram → 30 min.</li><li>Shortcuts app → Automation → New → App → Instagram → "Is Opened" → Run Immediately.</li><li>Add action "Show Notification": <i>${esc(p.name)} is watching 👀 Back to work after this!</i></li></ol>
+   <p style="margin-top:10px"><b>Android</b></p><ol class="mut steps"><li>Settings → Digital Wellbeing → Dashboard → Instagram → App timer → 30 min.</li><li>When the timer ends, Instagram pauses for the day. Open WorkQuest and ${esc(p.name)} will be waiting.</li></ol></section>`}
+function budSpend(cost,item,after){
+  if(xpBalance()<cost){toast(`Not enough XP. You need ${cost-xpBalance()} more.`);return false}
+  const p=S.pet;p.spent=(p.spent||0)+cost;p.log=(p.log||[]).concat({item,cost,at:now()}).slice(-60);after(p);save();return true;
+}
+function budBuy(id){const p=S.pet;const i=SHOP.find(x=>x.id===id);if(!i)return;
+  if(p.owned.includes(id)){if(p.worn[i.slot]===id)delete p.worn[i.slot];else p.worn[i.slot]=id;save();render();sfx('boop');return}
+  if(xpBalance()<i.cost)return toast(`${i.name} costs ${i.cost} XP. You need ${i.cost-xpBalance()} more. Keep finishing tasks!`);
+  dialog(`<div style="text-align:center">${petHtml({...p,worn:{...p.worn,[i.slot]:id}},'excited',120)}</div><h3 style="text-transform:none;font-size:20px">Buy ${esc(i.name)}?</h3><p class="mut">Costs ${i.cost} XP from your available ${xpBalance()} XP. Your earned XP and level stay the same.</p>`,
+    ()=>{if(budSpend(i.cost,i.name,p=>{p.owned.push(id);p.worn[i.slot]=id;p.cheerAt=now()})){sfx('buy');render();toast(`${p.name} loves the ${i.name.toLowerCase()}!`)}},`Buy · ${i.cost} XP`);pixelize()}
+function budFeed(id,btn){const f=FOOD.find(x=>x.id===id);if(!f)return;
+  if(xpBalance()<f.cost)return toast(`${f.name} costs ${f.cost} XP. You need ${f.cost-xpBalance()} more.`);
+  const sp=$('#stagePet');if(btn&&sp){const a=btn.getBoundingClientRect(),b=sp.getBoundingClientRect();const e=document.createElement('div');e.className='flyfood';e.textContent=f.e;
+    e.style.left=a.left+a.width/2-20+'px';e.style.top=a.top+10+'px';e.style.setProperty('--dx',(b.left+b.width/2-(a.left+a.width/2))+'px');e.style.setProperty('--dy',(b.top+b.height*.55-a.top-10)+'px');document.body.append(e);setTimeout(()=>e.remove(),750)}
+  budSpend(f.cost,f.e+' '+f.name,p=>{p.full=Math.min(100,petFull(p)+f.fill);p.fullAt=now();p.feedAt=now();p.angryUntil=0});
+  setTimeout(()=>{sfx('chomp');render();const s=$('#stageSay');if(s)s.textContent=`${f.e} Yum yum! Thank you ${first()}!`},620);
+}
+function budPhoto(file){
+  if(!file)return;const img=new Image();const u=URL.createObjectURL(file);
+  img.onload=()=>{const s=Math.min(img.width,img.height),cv=document.createElement('canvas');cv.width=cv.height=160;const x=cv.getContext('2d');
+    x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);URL.revokeObjectURL(u);
+    S.pet.img=cv.toDataURL('image/jpeg',.82);S.pet.type='photo';delete S.pet.worn.eyes;save();render();toast('Your photo buddy is ready!')};
+  img.onerror=()=>toast('Could not read that image');img.src=u;
+}
+/* phone nudges (web push) */
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4);const r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function pushOn(){
+  try{
+    if(!isSupa())return toast('Sign in with your account first');
+    if(!('serviceWorker' in navigator)||!('PushManager' in window))return toast(/iPhone|iPad/.test(navigator.userAgent)?'Add WorkQuest to your Home Screen first (iOS 16.4+)':'This browser does not support phone nudges');
+    const perm=await Notification.requestPermission();if(perm!=='granted')return toast('Notifications are blocked for WorkQuest');
+    const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
+    if(!s){const {data:vk,error:ve}=await sb.rpc('vapid_public');if(ve||!vk)return toast(ve&&/vapid_public|schema cache|function/i.test(ve.message)?'Run database update v4 first':'Phone nudges are not ready on the server yet');s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(vk)})}
+    const j=s.toJSON();
+    const {error}=await sb.from('push_subs').upsert({endpoint:j.endpoint,user_id:SUID,p256dh:j.keys.p256dh,auth:j.keys.auth,pet_name:S.pet?.name||'Buddy',pet_emoji:petEmoji(S.pet),first_name:first(),last_seen:nowIso()},{onConflict:'endpoint'});
+    if(error)return toast(/push_subs|schema cache/i.test(error.message)?'Run database update v4 first':'Could not turn on: '+error.message);
+    localStorage.setItem('wq_push','1');render();toast(`${S.pet?.name||'Buddy'} will nudge you on this phone`);
+  }catch(e){toast('Could not turn on nudges: '+(e.message||e))}
+}
+async function pushOff(){
+  try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();if(s){await sb.from('push_subs').delete().eq('endpoint',s.endpoint);await s.unsubscribe()}}catch(e){}
+  localStorage.removeItem('wq_push');render();toast('Phone nudges turned off');
+}
+let PING_AT=0;
+function budPing(leaving){
+  if(!isSupa()||localStorage.getItem('wq_push')!=='1')return;
+  if(!leaving&&now()-PING_AT<12e4)return;PING_AT=now();
+  navigator.serviceWorker?.ready.then(r=>r.pushManager.getSubscription()).then(s=>{if(s)sb.from('push_subs').update({last_seen:nowIso(),pet_name:S.pet?.name||'Buddy',pet_emoji:petEmoji(S.pet),first_name:first()}).eq('endpoint',s.endpoint).then(()=>{})}).catch(()=>{});
 }
 
 /* ---------- derived ---------- */
@@ -728,9 +1449,9 @@ const doneOn=(k,st=S)=>st.tasks.filter(t=>t.status==='Completed'&&dkey(t.complet
 const isOpen=t=>t.status!=='Completed'&&t.status!=='Cancelled'&&t.status!=='Missed';
 const overdue=t=>isOpen(t)&&!!t.deadline&&(t.deadlineTime?istMs(t.deadline,t.deadlineTime)<now():t.deadline<today());
 const byOrder=(a,b)=>(a.order||0)-(b.order||0);
-const fixedOn=(k,st=S)=>st.tasks.filter(t=>t.type==='FIXED'&&t.planned===k).sort(byOrder);
-const varOn=(k,st=S)=>st.tasks.filter(t=>t.type==='VARIABLE'&&(t.planned===k||(k===today()&&t.assignKind==='WEEKLY'&&t.planned<k&&isOpen(t)))).sort(byOrder);
-const carried=(st=S)=>st.tasks.filter(t=>t.type==='VARIABLE'&&!t.assignKind&&t.planned<today()&&isOpen(t)).sort((a,b)=>a.planned.localeCompare(b.planned)||byOrder(a,b));
+const fixedOn=(k,st=S)=>st.tasks.filter(t=>t.type==='FIXED'&&(t.planned===k||(k===today()&&t.status==='On Hold'&&t.planned<k))).sort(byOrder);
+const varOn=(k,st=S)=>st.tasks.filter(t=>t.type==='VARIABLE'&&(t.planned===k||(k===today()&&t.planned<k&&(t.status==='On Hold'||(t.assignKind==='WEEKLY'&&isOpen(t)))))).sort(byOrder);
+const carried=(st=S)=>st.tasks.filter(t=>t.type==='VARIABLE'&&!t.assignKind&&t.status!=='On Hold'&&t.planned<today()&&isOpen(t)).sort((a,b)=>a.planned.localeCompare(b.planned)||byOrder(a,b));
 const dayTasks=(k,st=S)=>[...fixedOn(k,st),...varOn(k,st)].filter(t=>t.status!=='Cancelled');
 const isWorkDay=k=>org().workingDays.includes(wday(k));
 const nextWorkDay=k=>{let d=addDays(k,1);for(let i=0;i<8&&!isWorkDay(d);i++)d=addDays(d,1);return d};
@@ -755,7 +1476,7 @@ function ensureFixed(k=today()){
   inst.forEach(t=>{const p=tpl.find(x=>x.id===t.templateId);const untouched=t.status==='Pending'&&!t.sessions.length;
     if((!p||!p.active)&&untouched){S.tasks=S.tasks.filter(x=>x!==t);changed=true}
     else if(p&&untouched&&(t.title!==p.title||t.order!==p.order)){t.title=p.title;t.order=p.order;changed=true}});
-  if(!isWorkDay(k))return changed;
+  if(!isWorkDay(k)||(isSupa()&&offDay(SUID,k)&&!offDay(SUID,k).half))return changed;
   tpl.filter(p=>p.active).forEach(p=>{
     if(!S.tasks.some(t=>t.type==='FIXED'&&t.planned===k&&t.templateId===p.id)){
       S.tasks.push({id:uid(),type:'FIXED',templateId:p.id,title:p.title,planned:k,order:p.order,status:'Pending',created:now(),updated:now(),completed:null,notes:'',sessions:[],history:[],remind:true,deadline:'',deadlineTime:''});changed=true}});
@@ -777,6 +1498,8 @@ const ask=(title,body,ok,label,cls)=>dialog(`<h3 style="text-transform:none;font
 
 /* ---------- attendance ---------- */
 function clockIn(){
+  const fl=Object.keys(S.days).filter(x=>x<today()&&S.days[x].login&&!S.days[x].logout).sort();
+  if(fl.length){toast('Please add your missed logout first');return fixLogout(fl[fl.length-1])}
   const k=today();const d=S.days[k];
   if(d&&d.login&&!d.logout)return toast('You are already logged in');
   if(d&&d.logout){ask('Resume your workday?',`You logged out at ${fT(d.logout)}. Resuming reopens today's record and counts the gap as a break.`,()=>{
@@ -820,7 +1543,7 @@ function start(id){
   if(t.planned>today())return toast(`This task is planned for ${fD(t.planned)}`);
   const go=()=>{const b=openBreak(d);if(b){b.end=now();ev('Break End',{text:b.type})}
     const r=running();if(r&&r.id!==id)pause(r,true);
-    t.sessions.push({s:now(),e:null});const resumed=t.status==='Paused';t.status='In Progress';t.updated=now();
+    t.sessions.push({s:now(),e:null});const resumed=t.status==='Paused'||t.status==='On Hold';t.status='In Progress';t.updated=now();
     ev(resumed?'Task Resumed':'Task Started',{taskId:t.id,text:t.title,cat:t.type});save();render()};
   const r=running();
   if(openBreak(d))return ask('End your break?',`Starting "${t.title}" will end your current break.`,go,'End break & start');
@@ -841,6 +1564,7 @@ function complete(id){
     if(t.type==='FIXED'){addXP(3,'Daily fixed task done');pts+=3}
     if(t.deadline&&!(t.deadlineTime?istMs(t.deadline,t.deadlineTime)<now():t.deadline<today())){addXP(2,'Finished before deadline');pts+=2}
     const fx=fixedOn(today());if(t.type==='FIXED'&&fx.length&&fx.every(x=>x.status==='Completed')){addXP(10,'All fixed tasks done');pts+=10}
+    if(S.pet)S.pet.cheerAt=now();
     save();render();toast(`+${pts} XP · task complete`);
   },'Complete');
 }
@@ -1025,6 +1749,7 @@ function eodTick(){
   render();
 }
 function deviceNotify(title,body){
+  if(S.pet)title=`${petEmoji(S.pet)} ${S.pet.name} · ${title.replace(/^WorkQuest\s*[–-]\s*/,'')}`;
   try{if(inClaude||!('Notification' in window)||Notification.permission!=='granted')return;
     if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag:'wq-'+title}));
     else new Notification(title,{body,icon:'icon-192.png'})}catch(e){}
@@ -1039,11 +1764,11 @@ function showRemind(n){
     const one=n.taskIds.length===1?S.tasks.find(t=>t.id===n.taskIds[0]):null;
     el.innerHTML=`<div class="k"><svg width="16" height="16"><use href="#i-bell"/></svg>WorkQuest notification</div>
      <div class="c-a" style="font-weight:700;font-size:13px;margin-top:8px">${esc(n.title)}</div>
-     <h3>Hey ${esc(first())}! Don't forget your pending ${n.taskIds.length===1?'task':'tasks'}.</h3><p class="mut" style="margin:0 0 14px">${esc(n.body)}</p>
+     ${S.pet?`<div class="budpop" style="margin-top:6px"><div class="budpopf">${petHtml(S.pet,n.taskIds.length>2?'sad':'happy',64)}</div><h3>Hey ${esc(first())}, ${esc(S.pet.name)} is calling for your incomplete ${n.taskIds.length===1?'task':'tasks'}!</h3></div>`:`<h3>Hey ${esc(first())}! Don't forget your pending ${n.taskIds.length===1?'task':'tasks'}.</h3>`}<p class="mut" style="margin:0 0 14px">${esc(n.body)}</p>
      <div class="row">${one&&isOpen(one)?`<button class="btn g s" data-rc="${one.id}">Complete task</button>`:'<a class="btn g s" href="#tasks" data-rx>Open tasks</a>'}
      <button class="btn s" data-sz="15">Snooze 15</button><button class="btn s" data-sz="30">30 min</button><button class="btn s" data-sz="60">60 min</button><button class="btn s ghost" data-rx>Dismiss</button></div>`;
   }
-  el.classList.remove('hide');
+  el.classList.remove('hide');pixelize();
 }
 function hideRemind(){$('#remind').classList.add('hide')}
 function snooze(m){S.settings.snoozeUntil=now()+m*6e4;S.settings.nextAt=S.settings.snoozeUntil;S.notifs.forEach(n=>n.read=true);save();hideRemind();render();toast(`Snoozed for ${m} minutes`)}
@@ -1149,15 +1874,16 @@ function finishLogout(){
 }
 
 /* ---------- views ---------- */
-const NAV=[['today','Dashboard','i-home'],['tasks','Daily work','i-task'],['timeline','Timeline','i-tl'],['report','Daily report','i-rep'],['progress','Performance','i-xp'],['export','Excel export','i-xl'],['alerts','Notifications','i-bell'],['settings','Settings','i-set'],['admin','Admin','i-adm']];
+const NAV=[['today','Dashboard','i-home'],['tasks','Daily work','i-task'],['timeline','Timeline','i-tl'],['report','Daily report','i-rep'],['progress','Performance','i-xp'],['leave','Leave','i-cal'],['buddy','My buddy','i-paw'],['export','Excel export','i-xl'],['alerts','Notifications','i-bell'],['settings','Settings','i-set'],['admin','Admin','i-adm']];
 const BNAV=[['today','Home','i-home'],['tasks','Daily work','i-task'],['report','Report','i-rep'],['timeline','Timeline','i-tl'],['more','More','i-more']];
 const V={};
+V.leave=viewLeave;V.buddy=viewBuddy;
 function taskItem(t,opts={}){
   const st=t.status,col=TYPE_COL[t.type];const future=t.planned>today();const canTime=!future&&isOpen(t);
   return `<div class="ti ${st==='In Progress'?'run':''} ${st==='Completed'?'done':''}">
    <span class="ring ${st==='Completed'?'done':''}" style="color:${col}"></span>
    <div><div class="t" style="${st==='Cancelled'?'text-decoration:line-through;opacity:.6':''}">${esc(t.title)}</div>
-    <div class="m"><span>${esc(st)}</span>${t.sessions.length||st==='Completed'?`<span>· <b class="time ${st==='In Progress'?'c-g':''}" ${st==='In Progress'?'data-live="'+t.id+'"':''}>${st==='In Progress'?fClock(taskMs(t)):fDur(taskMs(t))}</b></span>`:''}
+    <div class="m"><span>${esc(st)}</span>${t.sessions.length||st==='Completed'?`<span>· <b class="time ${st==='In Progress'?'c-g':''}" ${st==='In Progress'?'data-live="'+t.id+'"':''}>${st==='In Progress'?fClock(taskMs(t)):fDur(taskMs(t))}</b> used</span><span>· ${timeSpan(t)}</span>`:''}${st==='On Hold'?`<span class="tag" style="color:var(--amber);background:rgba(251,191,36,.12)">On hold since ${fD(dkey(t.heldAt||t.updated))}</span>`:''}
      ${opts.showDate?`<span class="tag">Planned ${fD(t.planned)}</span>`:''}
      ${t.deadline?`<span class="tag ${overdue(t)?'od':''}">${overdue(t)?'Overdue · ':'Due '}${fD(t.deadline)}${t.deadlineTime?' '+t.deadlineTime:''}</span>`:''}
      ${st==='Completed'?`<span class="tag ok">Done ${fT(t.completed)}</span>`:''}${t.source==='Capture'?'<span class="tag">Captured</span>':''}${t.assignKind?`<span class="tag" style="color:var(--amber);background:rgba(251,191,36,.12)">From admin · ${t.assignKind==='DAILY'?'Daily':'Weekly'}</span>${t.assignKind==='WEEKLY'&&!t.deadline&&isOpen(t)?'<span class="tag">Deadline to be set</span>':''}${t.assignKind==='DAILY'&&isOpen(t)?'<span class="tag">Finish today</span>':''}`:''}${st==='Missed'?'<span class="tag od">Missed</span>':''}</div>
@@ -1165,8 +1891,8 @@ function taskItem(t,opts={}){
     ${t.notes&&st==='Completed'?`<div class="mut" style="font-size:13px;margin-top:4px">${esc(t.notes)}</div>`:''}</div>
    ${opts.reorder&&isOpen(t)?`<div class="ord"><button data-up="${t.id}" aria-label="Move up">▲</button><button data-dn="${t.id}" aria-label="Move down">▼</button></div>`:'<span></span>'}
    <div class="act">
-    ${st==='In Progress'?`<button class="btn s" data-pause="${t.id}">Pause</button><button class="btn s g" data-done="${t.id}">Complete</button>`:''}
-    ${canTime&&st!=='In Progress'?`<button class="btn s g" data-start="${t.id}">${st==='Paused'?'Resume':'Start task'}</button><button class="btn s" data-done="${t.id}">Complete</button>`:''}
+    ${st==='In Progress'?`<button class="btn s" data-pause="${t.id}">Pause</button><button class="btn s a" data-hold="${t.id}">Hold</button><button class="btn s g" data-done="${t.id}">Complete</button>`:''}
+    ${canTime&&st!=='In Progress'?`<button class="btn s g" data-start="${t.id}">${st==='Paused'||st==='On Hold'?'Resume timer':'Start timer'}</button><button class="btn s" data-done="${t.id}">Complete</button>${st!=='On Hold'?`<button class="btn s a" data-hold="${t.id}">Hold</button>`:''}`:''}
     ${opts.moveToday&&isOpen(t)?`<button class="btn s ghost" data-totoday="${t.id}">Move to today</button>`:''}
     <button class="btn s ghost" data-edit="${t.id}">${st==='Completed'||st==='Cancelled'?'Edit':'Edit'}</button>
    </div></div>`;
@@ -1181,7 +1907,7 @@ function progressStrip(k){
 function fixedCard(k){
   const fx=fixedOn(k);const done=fx.filter(t=>t.status==='Completed').length;
   return `<section class="card"><div class="secH"><h3><i style="background:var(--green)"></i>A · Fixed tasks</h3><span class="row" style="gap:8px">${isSupa()&&k>=today()?'<button class="btn s ghost" data-act="reqfx">Request change</button>':''}<span class="mut">${done}/${fx.length} done · ${fDur(fx.reduce((a,t)=>a+taskMs(t),0))}</span></span></div>
-   <div style="display:grid;gap:8px">${fx.map(t=>taskItem(t)).join('')||`<div class="empty">${isWorkDay(k)?(k>today()?'Fixed tasks are added automatically on the day.':'No fixed tasks for this day.'):'Not a working day: no fixed tasks.'}</div>`}</div>${myRequestsHtml()}</section>`;
+   <div style="display:grid;gap:8px">${fx.map(t=>taskItem(t)).join('')||`<div class="empty">${!org().templates.some(t=>t.active)?(IS_ADMIN||MODE==='local'?'No fixed work set yet. Add it in '+(MODE==='local'?'Settings':'Admin → Fixed work')+'.':'No fixed work set yet. Your admin adds it, or use Request change to suggest a task.'):isWorkDay(k)?(k>today()?'Fixed tasks are added automatically on the day.':'No fixed tasks for this day.'):'Not a working day: no fixed tasks.'}</div>`}</div>${myRequestsHtml()}</section>`;
 }
 function variableCard(k,{carry}={}){
   const vs=varOn(k);const done=vs.filter(t=>t.status==='Completed').length;const nd=nextWorkDay(today());const ts=todoSt(k);
@@ -1206,9 +1932,9 @@ V.today=()=>{
    <div><div class="lab">Today's work status</div>
     <div class="big" id="liveNet" style="margin:12px 0 6px">${fClock(netMs(d))}</div>
     <div class="lab" style="font-weight:600">Active working time${b?` · on break <span id="liveBrk" class="time c-a">${fClock(now()-b.start)}</span>`:''}${r?` · <span class="c-g">${esc(r.title)}</span>`:''}</div></div>
-   ${!on?`<button class="status off" data-act="in"><span class="s1">${d?.logout?`Logged out ${fT(d.logout)}`:'Not logged in'}</span><span class="s2 c-g">${d?.logout?'Resume day':'Log in'}</span></button>`
-    :b?`<button class="status brk" data-act="endbreak"><span class="s1">On ${esc(b.type.toLowerCase())} break</span><span class="s2">End break</span></button>`
-    :`<button class="status" data-act="out"><span class="s1">Logged in · ${fT(d.login)}</span><span class="s2">Log out</span></button>`}
+   <div class="punchwrap"><button class="punch ${on?'on':''}" data-act="${on?'out':'in'}" role="switch" aria-checked="${on?'true':'false'}" aria-label="${on?'Logged in. Switch off to log out':'Logged out. Switch on to log in'}"><span class="pk"></span><span class="pt">${on?'Logged in':'Logged out'}</span></button>
+    <div class="ps">${on?(b?`<span class="c-a">On ${esc(b.type.toLowerCase())} break since ${fT(b.start)}</span>`:`Since ${fT(d.login)} · switch off to log out`):(d?.logout?`Logged out at ${fT(d.logout)} · switch on to resume`:'Switch on to start your day')}</div>
+    ${b?'<button class="btn s a" data-act="endbreak">End break</button>':''}</div>
   </section>
   <div class="qa" style="margin:16px 0"><span class="lab" style="margin-right:6px">Quick actions</span>
    ${on?(b?'<button class="btn s a" data-act="endbreak">End break</button>':'<button class="btn s a" data-act="break">Start break</button>'):''}
@@ -1283,7 +2009,7 @@ V.progress=()=>{
   S.tasks.forEach(t=>t.sessions.forEach(s=>{if(dkey(s.s).startsWith(m))tt[t.type]+=((s.e||now())-s.s)}));const ct=tt.FIXED+tt.VARIABLE;
   const mT=S.tasks.filter(t=>t.planned.startsWith(m)&&t.status!=='Cancelled');const mDays=Object.keys(S.days).filter(k=>k.startsWith(m));
   const icon=on=>`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="${on?'rgba(52,211,153,.15)':'none'}" stroke="${on?'var(--green)':'var(--mut)'}" stroke-width="2"/><path d="M18 8l2.9 6 6.6.8-4.9 4.5 1.3 6.5L18 22.5l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z" fill="${on?'var(--green)':'none'}" stroke="${on?'var(--green)':'var(--mut)'}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
-  return `<h2 style="margin-bottom:16px">My performance</h2><div style="margin-bottom:18px">${perfCard(S,'My performance till date')}</div><div class="grid">
+  return `<h2 style="margin-bottom:16px">My performance</h2><div style="margin-bottom:18px">${perfCard(S,'My performance till date')}</div>${myCharts()}<div class="grid">
   <div style="display:grid;gap:18px;align-content:start">
    <section class="hero" style="grid-template-columns:minmax(0,1fr)"><div class="lab">Level ${lvl} · ${streak()}-day streak</div><div class="big c-g" style="margin:4px 0 12px">${xp} XP</div>
     <div class="bar"><i style="width:${into}%"></i></div><div class="mut" style="margin-top:8px">${100-into} XP to level ${lvl+1}</div></section>
@@ -1306,12 +2032,12 @@ V.export=(admin)=>{
    <div class="two"><div><label for="exF">From</label><input type="date" id="exF" value="${exFrom}"></div><div><label for="exT">To</label><input type="date" id="exT" value="${exTo}"></div></div>
    ${admin?`<div class="two"><div><label for="exE">Employee</label><select id="exE"><option value="all">All employees</option>${emps.map(e=>`<option value="${esc(e.key)}" ${exEmp===e.key?'selected':''}>${esc(e.st.profile.name)}</option>`).join('')}</select></div>
    <div><label for="exD">Department</label><select id="exD"><option>All</option>${depts.map(d=>`<option ${d===exDept?'selected':''}>${esc(d)}</option>`).join('')}</select></div></div>`:''}
-   <label for="exW">Workbook</label><select id="exW"><option value="full" ${exKind==='full'?'selected':''}>Full workbook (8 sheets)</option><option value="att" ${exKind==='att'?'selected':''}>Attendance only</option></select>
+   <label for="exW">Workbook</label><select id="exW"><option value="full" ${exKind==='full'?'selected':''}>Full workbook (${admin?7:8} sheets)</option><option value="att" ${exKind==='att'?'selected':''}>Attendance only</option></select>
    <div class="row" style="margin-top:18px"><button class="btn g" data-act="xlsx" data-admin="${admin?1:''}">Download Excel</button><button class="btn" data-act="copyatt" data-admin="${admin?1:''}">Copy attendance table</button></div>
    <p class="mut" id="exMsg" style="margin-bottom:0"></p>
   </section>
   <section class="card"><h3>Workbook sheets</h3><div class="list" style="margin-top:6px">
-   ${[['Attendance','Login, logout, gross, breaks, net, status'],['Break Records','Type, start, end, duration, remarks'],['Fixed Tasks','Daily fixed tasks, status, start, end, time spent'],['Variable Tasks - To-Do List','Planned date, deadline, status, time spent'],['Work Timeline','Every event in order, with source label'],['Daily Reports','Report text, completed task list, submission time'],['Monthly Summary','Days, hours, breaks, completion, reports, planning'],['Next-Day To-Do List Status','Submitted / pending / skipped, reminder status']].map((s,i)=>`<div class="row" style="flex-wrap:nowrap;align-items:flex-start"><b class="c-g" style="font-size:20px;width:34px;flex:none">0${i+1}</b><div><b>${s[0]}</b><div class="mut">${s[1]}</div></div></div>`).join('')}
+   ${[['Attendance','Login, logout, gross, breaks, net, status'],['Break Records','Type, start, end, duration, remarks'],['Fixed Tasks','Daily fixed tasks, status, start, end, time spent'],['Variable Tasks - To-Do List','Planned date, deadline, status, time spent'],['Work Timeline','Every event in order, with source label'],['Daily Reports','Report text, completed task list, submission time'],['Monthly Summary','Days, hours, breaks, completion, reports, planning'],['Next-Day To-Do List Status','Submitted / pending / skipped, reminder status']].filter(x=>!(admin&&x[0]==='Daily Reports')).map((s,i)=>`<div class="row" style="flex-wrap:nowrap;align-items:flex-start"><b class="c-g" style="font-size:20px;width:34px;flex:none">0${i+1}</b><div><b>${s[0]}</b><div class="mut">${s[1]}</div></div></div>`).join('')}
   </div></section></div>`;
 };
 V.alerts=()=>{
@@ -1358,6 +2084,7 @@ V.settings=()=>{
    <label for="aiM">Model</label><input id="aiM" value="${esc(st.aiModel)}">
    <div class="row" style="margin-top:12px"><button class="btn s g" data-act="saveai">Save</button>${st.aiKey?'<button class="btn s ghost" data-act="clearai">Remove key</button>':''}</div></section>`}
   <section class="card"><h3>Profile</h3>
+   ${isSupa()?`<div class="row sb" style="margin:8px 0 4px"><span><span class="lab">Login email</span><br><b>${esc(p.email||'')}</b></span><button class="btn s" data-act="chemail">Change email</button></div>`:''}
    <div class="two"><div><label for="pN">Name</label><input id="pN" value="${esc(p.name)}"></div><div><label for="pI">Employee ID</label><input id="pI" value="${esc(p.empId)}"></div></div>
    <div class="two"><div><label for="pD">Designation</label><input id="pD" value="${esc(p.designation||'')}"></div><div><label for="pDp">Department</label><input id="pDp" value="${esc(p.department||'')}"></div></div>
    <div class="row" style="margin-top:14px"><button class="btn s g" data-act="saveprof">Save profile</button><button class="btn s ghost" data-act="signout">${isSupa()?'Sign out':'Switch user'}</button></div>
@@ -1403,15 +2130,16 @@ function adminOverview(){
   const asgDone=asgK.filter(a=>{const t=aTask(a);return t&&t.status==='Completed'&&dkey(t.completed)===k}).length;
   return `${adminErr?`<div class="banner">${esc(adminErr)}</div>`:''}
   <div class="filters"><div><label for="adD">Date</label><input type="date" id="adD" value="${k}"></div><div><label for="adDp">Department</label><select id="adDp"><option>All</option>${depts.map(d=>`<option ${d===adDept?'selected':''}>${esc(d)}</option>`).join('')}</select></div><div style="flex:1"><label for="adQ">Employee</label><input id="adQ" value="${esc(adQ)}" placeholder="Search name or ID"></div></div>
-  <div class="stats"><div class="stat"><div class="lab">Present</div><b class="c-g">${present} / ${L.length}</b></div><div class="stat"><div class="lab">Tasks completed</div><b class="c-p">${done} / ${tot}</b></div><div class="stat"><div class="lab">Reports submitted</div><b class="c-b">${reps} / ${L.length}</b></div><div class="stat"><div class="lab">Next-day lists</div><b class="c-a">${prepared} / ${L.length}</b></div></div>
+  <div class="stats"><div class="stat"><div class="lab">Present</div><b class="c-g">${present} / ${L.length}</b></div><div class="stat"><div class="lab">Tasks completed</div><b class="c-p">${done} / ${tot}</b></div><div class="stat"><div class="lab">Reports sent today</div><b class="c-b">${reps} / ${present}</b></div><div class="stat"><div class="lab">Next-day lists</div><b class="c-a">${prepared} / ${L.length}</b></div></div>
   <div class="stats" style="margin-top:14px"><div class="stat"><div class="lab">Fixed done</div><b class="c-g">${sum(fx.map(t=>t.filter(x=>x.status==='Completed').length))} / ${sum(fx.map(t=>t.length))}</b></div><div class="stat"><div class="lab">Variable done</div><b class="c-b">${sum(vr.map(t=>t.filter(x=>x.status==='Completed').length))} / ${sum(vr.map(t=>t.length))}</b></div><div class="stat"><div class="lab">Overdue tasks</div><b class="c-r">${od}</b></div><div class="stat"><div class="lab">Time on tasks</div><b>${fDur(sum(L.map(e=>trackedOn(k,e.st))))}</b></div></div>
-  <div class="stats" style="margin-top:14px"><div class="stat"><div class="lab">On break now</div><b class="c-a">${onBr}</b></div><div class="stat"><div class="lab">Tea breaks</div><b class="c-a">${teaN}</b></div><div class="stat"><div class="lab">Admin work done</div><b class="c-g">${asgDone} / ${asgK.length}</b></div><div class="stat"><div class="lab">Fixed-work requests</div><b class="${ADM_REQ.filter(r=>r.status==='pending').length?'c-a':''}">${ADM_REQ.filter(r=>r.status==='pending').length}</b></div></div>
+  <div class="stats" style="margin-top:14px"><div class="stat"><div class="lab">On break now</div><b class="c-a">${onBr}</b></div><div class="stat"><div class="lab">On leave / holiday</div><b class="c-b">${L.filter(e=>!e.st.days[k]?.login&&offDay(e.key,k)).length}</b></div><div class="stat"><div class="lab">Missed logouts (30d)</div><b class="${missedLogouts(L).length?'c-r':''}">${missedLogouts(L).length}</b></div><div class="stat"><div class="lab">Tea breaks</div><b class="c-a">${teaN}</b></div><div class="stat"><div class="lab">Admin work done</div><b class="c-g">${asgDone} / ${asgK.length}</b></div><div class="stat"><div class="lab">Fixed-work requests</div><b class="${ADM_REQ.filter(r=>r.status==='pending').length?'c-a':''}">${ADM_REQ.filter(r=>r.status==='pending').length}</b></div></div>
   <section class="card" style="margin-top:18px"><h3>Employees · ${fDay(k)}</h3>
    ${L.length?`<div class="tbl"><table style="margin-top:8px"><thead><tr><th>Employee</th><th>Dept</th><th>Attendance</th><th class="num">Net</th><th class="num">Break</th><th>Tea breaks</th><th class="num">Fixed</th><th class="num">Variable</th><th class="num">Overdue</th><th>Report</th><th>Next-day list</th><th>EOD reminder</th></tr></thead><tbody>
-   ${L.map(e=>{const st=e.st,d=st.days[k];const [s,c]=empStatus(st,k);const f=fixedOn(k,st),v=varOn(k,st);const r=repOn(k,st);const [ps,pc,rem]=planStatus(st,k);
-    return `<tr class="click" data-emp="${esc(e.key)}"><td><b>${esc(st.profile.name)}</b><div class="mut" style="font-size:12px">${esc(st.profile.empId)} · ${esc(st.profile.designation||'')}</div></td><td>${esc(st.profile.department||'—')}</td><td class="${c}" style="font-weight:800">${s}${d?.login?`<div class="mut" style="font-weight:400;font-size:12px">${fT(d.login)}${d.logout?' – '+fT(d.logout):''}</div>`:''}</td><td class="num time">${d?fDur(netMs(d)):'—'}</td><td class="num time">${d?fDur(breakMs(d)):'—'}</td><td style="font-size:13px;min-width:140px">${teaCell(d)}</td><td class="num">${f.filter(x=>x.status==='Completed').length}/${f.length}</td><td class="num">${v.filter(x=>x.status==='Completed').length}/${v.length}</td><td class="num ${st.tasks.filter(overdue).length?'c-r':''}">${st.tasks.filter(overdue).length}</td><td>${r?`<span class="st-ok">${fT(r.at)}</span>`:'<span class="st-no">Pending</span>'}</td><td><span class="${pc}">${ps}</span></td><td class="mut" style="font-size:13px">${esc(rem)}</td></tr>`}).join('')}</tbody></table></div>`
+   ${L.map(e=>{const st=e.st,d=st.days[k];const [s,c]=(!d||!d.login)&&offDay(e.key,k)?[offDay(e.key,k).label,'c-b']:empStatus(st,k);const f=fixedOn(k,st),v=varOn(k,st);const r=repOn(k,st);const [ps,pc,rem]=planStatus(st,k);
+    return `<tr class="click" data-emp="${esc(e.key)}"><td><b>${esc(st.profile.name)}</b><div class="mut" style="font-size:12px">${esc(st.profile.empId)} · ${esc(st.profile.designation||'')}</div></td><td>${esc(st.profile.department||'—')}</td><td class="${c}" style="font-weight:800">${s}${d?.login?`<div class="mut" style="font-weight:400;font-size:12px">${fT(d.login)}${d.logout?' – '+fT(d.logout):''}</div>`:''}</td><td class="num time">${d?fDur(netMs(d)):'—'}</td><td class="num time">${d?fDur(breakMs(d)):'—'}</td><td style="font-size:13px;min-width:140px">${teaCell(d)}</td><td class="num">${f.filter(x=>x.status==='Completed').length}/${f.length}</td><td class="num">${v.filter(x=>x.status==='Completed').length}/${v.length}</td><td class="num ${st.tasks.filter(overdue).length?'c-r':''}">${st.tasks.filter(overdue).length}</td><td>${r?`<span class="st-ok">Sent ${fT(r.at)}</span>`:(d?.login?'<span class="st-no">Not sent</span>':'<span class="mut">—</span>')}</td><td><span class="${pc}">${ps}</span></td><td class="mut" style="font-size:13px">${esc(rem)}</td></tr>`}).join('')}</tbody></table></div>`
    :'<div class="empty">No employees match. Share this app with your team (Share → add them as Contributors). Each person signs in once and appears here.</div>'}
   </section>
+  ${reportingCard(L,k)}${onHoldCard(L)}${missedCard(L)}
   <div class="grid" style="margin-top:18px"><section class="card"><h3>Daily task completion · team</h3>${days7.map((d,i)=>`<div class="hbar"><span>${fDay(d).split(',')[0]}</span><div class="bar"><i style="width:${trend[i]}%;background:var(--purple)"></i></div><span class="time">${trend[i]}%</span></div>`).join('')}</section>
   <section class="card"><h3>This month · team</h3><div class="list" style="margin-top:6px"><div class="row sb"><span class="mut">Task completion</span><b>${mt.length?Math.round(mt.filter(t=>t.status==='Completed').length/mt.length*100):0}% (${mt.filter(t=>t.status==='Completed').length}/${mt.length})</b></div><div class="row sb"><span class="mut">Working hours</span><b>${Math.round(mDays.reduce((a,d)=>a+netMs(d),0)/36e5)}h</b></div><div class="row sb"><span class="mut">Break time</span><b>${Math.round(mDays.reduce((a,d)=>a+breakMs(d),0)/36e5*10)/10}h</b></div><div class="row sb"><span class="mut">Avg net per working day</span><b>${mDays.length?fDur(mDays.reduce((a,d)=>a+netMs(d),0)/mDays.length):'—'}</b></div></div></section></div>
   `;
@@ -1419,10 +2147,10 @@ function adminOverview(){
 V.admin=()=>{
   if(!showAdmin())return adminOverview();
   subscribeEmps();if(isSupa())loadAdminData();
-  const tabs=[['overview','Overview'],['assign','Assign work'],['attendance','Attendance'],['fixed','Fixed work'],['settings','Settings & export']];
+  const tabs=[['overview','Overview'],['performance','Performance'],['assign','Task timeline'],['attendance','Attendance'],['leave','Leave & holidays'],['fixed','Fixed work'],['settings','Settings & export']];
   const pend=ADM_REQ.filter(r=>r.status==='pending').length;
-  const body=adTab==='assign'?adminAssign():adTab==='attendance'?adminAttendance():adTab==='fixed'?adminFixed():adTab==='settings'?adminSettings():adminOverview();
-  return `<div class="row sb"><h2>Admin panel</h2><span class="mut">Live · refreshes every 30 seconds</span></div>
+  const body=adTab==='assign'?adminTimeline():adTab==='leave'?adminLeave():adTab==='attendance'?adminAttendance():adTab==='fixed'?adminFixed():adTab==='settings'?adminSettings():adTab==='performance'?adminPerformance():adminOverview();
+  return `<div class="row sb"><h2>Admin panel</h2><div class="row"><span class="mut hide-sm">Live · refreshes every 30 seconds</span><button class="btn s p" data-act="wkly">Weekly summary</button></div></div>
   <div class="chips" style="margin:14px 0 18px">${tabs.map(([x,l])=>`<button class="chip ${adTab===x?'on':''}" data-adtab="${x}">${l}${x==='fixed'&&pend?` (${pend})`:''}</button>`).join('')}</div>${body}`;
 };
 function adminDetail(key,k){
@@ -1432,9 +2160,9 @@ function adminDetail(key,k){
   return `<button class="btn s ghost" data-back>← All employees</button>
   <div class="row sb" style="margin:14px 0"><div><h2>${esc(p.name)}</h2><div class="mut">${esc([p.empId,p.designation,p.department].filter(Boolean).join(' · '))} · ${fDay(k)}</div></div><span class="${empStatus(st,k)[1]}" style="font-weight:800;text-transform:uppercase">${empStatus(st,k)[0]}</span></div>
   ${dayStats(d,k,st)||'<p class="mut">No attendance on this day.</p>'}
-  <div style="margin-bottom:18px">${perfCard(st,'Performance till date')}</div>
+  <div style="margin-bottom:18px">${perfCard(st,'Performance till date',true)}</div>
   <div class="grid"><div style="display:grid;gap:18px;align-content:start"><section class="card"><h3>Timeline</h3>${timelineHtml(st,k,false)}</section>
-   <section class="card"><h3>Daily report</h3>${r?`<p class="st-ok">Submitted ${fT(r.at)}</p><pre style="white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,monospace">${esc(r.text)}</pre>`:'<p class="st-no">Not submitted</p>'}<p class="mut">Next-day list: <span class="${pc}">${ps}</span> · reminder: ${esc(rem)}</p></section></div>
+   <section class="card"><h3>Next-day to-do list</h3><p class="mut" style="margin-bottom:0"><span class="${pc}">${ps}</span> · reminder: ${esc(rem)}</p></section></div>
   <div style="display:grid;gap:18px;align-content:start">
    <section class="card"><h3>Fixed tasks</h3><div class="list" style="margin-top:6px">${fixedOn(k,st).map(row).join('')||'<div class="mut">None</div>'}</div></section>
    <section class="card"><h3>Variable tasks</h3><div class="list" style="margin-top:6px">${varOn(k,st).map(row).join('')||'<div class="mut">None</div>'}</div></section>
@@ -1448,7 +2176,7 @@ const inRange=k=>k>=exFrom&&k<=exTo;
 const hrs=ms=>Math.round(ms/36e5*100)/100;
 const fDT=ms=>ms?`${fD(dkey(ms))} ${fT(ms)}`:'';
 function taskRow(st,t,E){const ss=t.sessions;return {...E,'Employee ID':st.profile?.empId||'',Task:t.title,Type:t.type,'Assigned by admin':t.assignKind?(t.assignKind==='DAILY'?'Daily':'Weekly'):'','Planned date':fD(t.planned),Status:overdue(t)?'Overdue':t.status,Deadline:t.deadline?`${fD(t.deadline)}${t.deadlineTime?' '+t.deadlineTime:''}`:'','Start time':ss.length?fDT(ss[0].s):'','End time':t.completed?fDT(t.completed):(ss.length&&ss[ss.length-1].e?fDT(ss[ss.length-1].e):''),'Total duration (min)':Math.round(taskMs(t)/6e4),Sessions:ss.length,'Completion note':t.notes||'',Created:fDT(t.created),Updated:fDT(t.updated)}}
-function sheets(states){
+function sheets(states,admin){
   const multi=states.length>1;const E=st=>multi?{Employee:st.profile?.name||'',Department:st.profile?.department||''}:{};
   const att=[],brk=[],fx=[],vr=[],tl=[],rp=[],nd=[],ms=[];
   states.forEach(st=>{
@@ -1465,14 +2193,16 @@ function sheets(states){
     ms.push({...(multi?{Employee:st.profile?.name||'',Department:st.profile?.department||''}:{Employee:st.profile?.name||''}),'Employee ID':st.profile?.empId||'',Period:`${fD(exFrom)} to ${fD(exTo)}`,'Working days':days,'Net working (h)':hrs(net),'Breaks (h)':hrs(br),'Avg net per day (h)':days?hrs(net/days):0,'Avg login':days?`${String(Math.floor(al/60)).padStart(2,'0')}:${String(al%60).padStart(2,'0')}`:'','Fixed done':`${fT_.filter(t=>t.status==='Completed').length}/${fT_.length}`,'Variable done':`${vT.filter(t=>t.status==='Completed').length}/${vT.length}`,'Completion %':tasks.length?Math.round(tasks.filter(t=>t.status==='Completed').length/tasks.length*100):0,'Overdue now':st.tasks.filter(overdue).length,'Reports submitted':st.reports.filter(r=>inRange(r.date)).length,'Next-day lists submitted':nd.filter(x=>x['Employee ID']===(st.profile?.empId||'')&&x.Status==='SUBMITTED').length});
   });
   const all=[['Attendance',att],['Break Records',brk],['Fixed Tasks',fx],['Variable Tasks - To-Do List',vr],['Work Timeline',tl],['Daily Reports',rp],['Monthly Summary',ms],['Next-Day To-Do List Status',nd]];
-  return exKind==='att'?all.slice(0,1):all;
+  const fin=admin?all.filter(([n])=>n!=='Daily Reports'):all;
+  if(admin)ms.forEach(r=>delete r['Reports submitted']);
+  return exKind==='att'?fin.slice(0,1):fin;
 }
 const exportStates=admin=>{if(!admin)return [S];if(EMPS[exEmp])return [EMPS[exEmp]];return empList().map(e=>e.st).filter(st=>exDept==='All'||st.profile.department===exDept)};
 async function exportXlsx(admin){
   const msg=$('#exMsg');
   if(!window.XLSX){msg.textContent='The Excel tool is still loading. Try again in a moment.';return}
   const wb=XLSX.utils.book_new();
-  sheets(exportStates(admin)).forEach(([n,rows])=>{const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{Note:'No records in this period'}]);
+  sheets(exportStates(admin),admin).forEach(([n,rows])=>{const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{Note:'No records in this period'}]);
     const keys=Object.keys(rows[0]||{Note:1});ws['!cols']=keys.map(k=>({wch:Math.min(60,Math.max(k.length,...rows.map(r=>String(r[k]??'').split('\n')[0].length))+2)}));
     if(rows.length)ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length,c:keys.length-1}})};XLSX.utils.book_append_sheet(wb,ws,n)});
   const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
@@ -1511,12 +2241,15 @@ function render(){
   const ai=$('#addIn');if(ai&&addKeep&&render._last===r)ai.value=addKeep;
   if(render._last===r)scrollTo(0,y);
   render._last=r;
+  updateBuddy();
+  pixelize();
 }
 function updateWa(){const a=$('#waLink');if(a)a.href='https://wa.me/?text='+encodeURIComponent($('#rText')?.value||'')}
 function tick(){
   if(!S.profile)return;
   if(today()!==lastDay){lastDay=today();if(ensureFixed()){save()}render()}
   remindTick();
+  if(((tick._n=(tick._n||0)+1)%5)===0)updateBuddy();
   const d=S.days[today()];if(!d)return;
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
   set('liveNet',fClock(netMs(d)));set('liveWork',fDur(netMs(d)));set('liveBreaks',fDur(breakMs(d)));
@@ -1548,7 +2281,7 @@ $('#main').addEventListener('click',e=>{
   else if(A==='submit'){const t=$('#rText').value;if(!reportHasContent(t))return toast('Add at least one line to your report');const first=saveReport(t);render();toast(first?'Report saved · +15 XP':'Report updated')}
   else if(A==='regen'){$('#rText').value=draft(today());updateWa()}
   else if(A==='xlsx')exportXlsx(!!D.admin);
-  else if(A==='copyatt'){const [,rows]=sheets(exportStates(!!D.admin))[0];if(!rows.length)return toast('No attendance in this period');const k=Object.keys(rows[0]);copyText([k.join('\t'),...rows.map(r=>k.map(x=>r[x]).join('\t'))].join('\n'))}
+  else if(A==='copyatt'){const [,rows]=sheets(exportStates(!!D.admin),!!D.admin)[0];if(!rows.length)return toast('No attendance in this period');const k=Object.keys(rows[0]);copyText([k.join('\t'),...rows.map(r=>k.map(x=>r[x]).join('\t'))].join('\n'))}
   else if(A==='readall'){S.notifs.forEach(n=>n.read=true);save();render()}
   else if(A==='testrem'){const l=pendingForRemind();if(!l.length)return toast('No pending tasks to remind you about');fireReminder(l)}
   else if(A==='perm'){try{Notification.requestPermission().then(()=>render())}catch(x){}}
@@ -1624,9 +2357,61 @@ $('#main').addEventListener('change',e=>{const id=e.target.id,v=e.target.value;
   else if(id==='atF'){AT.from=v;render()}else if(id==='atT'){AT.to=v;render()}else if(id==='atE'){AT.emp=v;render()}else if(id==='atD'){AT.dept=v;render()}
   else if(id==='fxEmp'){FX.emp=v;FX.draft=null;render()}
   else if(id==='oOff'){const c=cloneOrg();c.officeStart=v;saveOrg(c)}});
-if(location.hostname==='localhost')window.__wq={loadEmps:f=>loadEmps(f),loadAdminData:f=>loadAdminData(f),get S(){return S},fixedOn:k=>fixedOn(k),today:()=>today(),addDays:(k,n)=>addDays(k,n),sb:()=>sb};
+
+function changeEmail(){
+  dialog(`<h3 style="text-transform:none;font-size:20px">Change login email</h3><p class="mut">Current: ${esc(S.profile.email||'')}</p><label for="ne">New email</label><input id="ne" type="email" required autocomplete="email"><p class="mut">We'll send a confirmation link. Your login email changes only after you open it. Your records and admin rights stay the same.</p>`,f=>{
+    const ne=f.querySelector('#ne').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ne)){toast('Enter a valid email');return false}
+    if(ne===(S.profile.email||'').toLowerCase()){toast('That is already your email');return false}
+    sb.auth.updateUser({email:ne},{emailRedirectTo:location.href.split('#')[0]}).then(({error})=>{
+      if(error)return toast(/already|registered/i.test(error.message)?'That email is already used by another account':/rate/i.test(error.message)?'Too many emails sent. Try again in an hour.':'Could not change email: '+error.message);
+      dialog(`<h3 style="text-transform:none;font-size:20px">Check your inbox</h3><p>We've sent a confirmation link to <b>${esc(ne)}</b>. Supabase may also send one to <b>${esc(S.profile.email||'')}</b>: open both if asked.</p><p class="mut">After confirming, sign in with ${esc(ne)} from then on. Didn't get it? Check spam, or try again after an hour.</p>`,()=>{},'OK');
+    });
+  },'Send confirmation');
+}
+$('#main').addEventListener('click',e=>{const el=e.target.closest('button');if(!el)return;const D=el.dataset;
+  if(D.pf){PF.period=D.pf;render()}else if(D.act==='chemail')changeEmail()});
+$('#main').addEventListener('change',e=>{const id=e.target.id,v=e.target.value;if(id==='pfE'){PF.emp=v;render()}else if(id==='pfF'){PF.from=v;render()}else if(id==='pfT'){PF.to=v;render()}});
+
+$('#fxIn').addEventListener('change',e=>{fixedSheet(e.target.files[0]);e.target.value=''});
+$('#main').addEventListener('click',e=>{const el=e.target.closest('button');if(!el)return;const D=el.dataset;
+  if(D.hold){const t=S.tasks.find(x=>x.id===D.hold);if(t)holdTask(t)}
+  else if(D.acomp){const [u,id]=D.acomp.split('|');const t=EMPS[u]?.tasks.find(x=>x.id===id);adminComplete(u,id,t?t.title:'this task')}
+  else if(D.act==='lvapply')leaveDialog(false);else if(D.act==='lvadd')leaveDialog(true);else if(D.act==='hdadd')holidayDialog();
+  else if(D.lvok)decideLeave(D.lvok,true);else if(D.lvno)decideLeave(D.lvno,false);
+  else if(D.lvdel)sb.from('leaves').delete().eq('id',D.lvdel).then(()=>loadLeaves().then(render));
+  else if(D.lvrm){const l=LEAVES.find(x=>x.id===D.lvrm);if(l)removeLeave(l.id,`${l.user_id?empName(l.user_id)+' · ':''}${l.kind} · ${lvRange(l)}`)}
+  else if(D.act==='wkly')showWeekly();
+  else if(D.act==='qgo'){Q.task=($('#qT')?.value||'').trim();Q.note=$('#qN')?.value||'';quickAllot(Q.task?[Q.task]:[],'Typed')}
+  else if(D.act==='qcap'){Q.task=$('#qT')?.value||'';Q.note=$('#qN')?.value||'';if(!Q.emp)return toast('Select a person first');capture(list=>quickAllot(list,'Capture'))}
+  else if(D.act==='qday'){Q.due=CAL.sel===today()?'today':'date';Q.date=CAL.sel;render();scrollTo(0,0);const i=$('#qT');if(i)i.focus()}
+  else if(D.cal!==undefined){const n=Number(D.cal);if(!n){CAL.ym=today().slice(0,7);CAL.sel=today()}else{const [y,m]=CAL.ym.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+n,1));CAL.ym=`${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}`}render()}
+  else if(D.cday){CAL.sel=CAL.sel===D.cday?null:D.cday;render()}
+  else if(D.act==='fxtpl')fixedTemplateXlsx();else if(D.act==='fxup')$('#fxIn').click();
+});
+$('#main').addEventListener('input',e=>{const id=e.target.id;if(id==='qT')Q.task=e.target.value;else if(id==='qN')Q.note=e.target.value});
+$('#main').addEventListener('keydown',e=>{if(e.target.id==='qT'&&e.key==='Enter'){e.preventDefault();Q.task=e.target.value.trim();Q.note=$('#qN')?.value||'';quickAllot(Q.task?[Q.task]:[],'Typed')}});
+$('#main').addEventListener('change',e=>{const id=e.target.id,v=e.target.value;if(id==='qE'){Q.emp=v}else if(id==='qD'){Q.due=v;Q.task=$('#qT')?.value||Q.task;render()}else if(id==='qDate'){Q.date=v}});
+$('#main').addEventListener('click',e=>{const el=e.target.closest('button,[data-act]');if(!el)return;const D=el.dataset,A=D.act;
+  if(D.pick){S.pet={...petNew(),type:D.pick,color:PET_DEF_COLOR[D.pick],name:{cat:'Kiku',dog:'Bruno',bunny:'Kiki',hamster:'Mochi',bear:'Teddy',panda:'Bao',fox:'Foxy',axolotl:'Lolo',penguin:'Pingu',owl:'Hoot'}[D.pick]||'Kiku'};save();BTAB='look';render();sfx('buy');setTimeout(()=>{const s=$('#stageSay');if(s)s.textContent=`Hi ${first()}! I'm ${S.pet.name}. Rename me here, then go finish a task 💪`},50)}
+  else if(A==='budname'){const n=($('#budName').value||'').trim().slice(0,16);if(!n)return toast('Give your buddy a name');S.pet.name=n;save();render();toast(`Say hi to ${n}!`)}
+  else if(A==='budphoto'){$('#budIn').click()}
+  else if(A==='pushon')pushOn();else if(A==='pushoff')pushOff();
+  else if(D.btab){BTAB=D.btab;render()}
+  else if(D.shop)budBuy(D.shop);else if(D.food)budFeed(D.food,el);
+  else if(D.ptype){S.pet.type=D.ptype;S.pet.color=PET_DEF_COLOR[D.ptype];save();render();sfx('boop')}
+  else if(D.pcol){S.pet.color=D.pcol==='def'?PET_DEF_COLOR[S.pet.type]:D.pcol;save();render()}
+  else if(D.pstyle){S.pet.style=D.pstyle;save();render()}
+});
+$('#main').addEventListener('pointerdown',e=>{const sp=e.target.closest('#stagePet');if(!sp||!S.pet)return;const line=petTouch(sp,e);const s=$('#stageSay');if(s)s.textContent=line});
+$('#main').addEventListener('change',e=>{if(e.target.id==='budIn'){budPhoto(e.target.files[0]);e.target.value=''}else if(e.target.id==='budShow'){S.pet.show=e.target.checked;save();updateBuddy(true);toast(e.target.checked?`${S.pet.name} will walk around your pages`:`${S.pet.name} now stays on the My buddy page`)}else if(e.target.id==='budSnd'){S.pet.mute=!e.target.checked;save();if(!S.pet.mute)sfx('boop')}});
+$('#roamPet').addEventListener('click',e=>{if(!S.pet)return;const b=$('#budBub');const line=petTouch($('#roamPet'),e);if(b.classList.contains('on')&&!/poking/.test(line)){b.classList.remove('on');return}budSay(line)});
+$('#budBub').addEventListener('click',e=>{if(e.target.closest('[data-budx]'))$('#budBub').classList.remove('on')});
+document.addEventListener('focusin',e=>{if(e.target.matches('input:not([type=checkbox]):not([type=radio]),textarea,select')&&matchMedia('(max-width:860px)').matches){ROAM.typing=true;updateBuddy()}});
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(!document.activeElement?.matches('input,textarea,select')){ROAM.typing=false;updateBuddy()}},80)});
+addEventListener('resize',()=>{if(!ROAM.hidden)roamPlace(true)});
+if(location.hostname==='localhost')window.__pet=(p,m,z)=>petSVG({...p,color:p.color||PET_DEF_COLOR[p.type]},m,z||120);if(location.hostname==='localhost')window.__wq={loadEmps:f=>loadEmps(f),loadAdminData:f=>loadAdminData(f),get S(){return S},fixedOn:k=>fixedOn(k),today:()=>today(),addDays:(k,n)=>addDays(k,n),sb:()=>sb};
 addEventListener('hashchange',()=>{if(route()!=='admin')adminSel=null;render();scrollTo(0,0)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){supaPull();tick()}else if(isSupa()&&dirty){clearTimeout(saveT);supaFlush()}});
+document.addEventListener('visibilitychange',()=>{awayWatch(document.hidden);if(!document.hidden){supaPull();tick()}else if(isSupa()&&dirty){clearTimeout(saveT);supaFlush()}});
 setInterval(()=>{if(!document.hidden)supaPull()},90000);
 addEventListener('online',()=>{if(isSupa()){dirty=true;supaFlush()}});
 if(S.profile&&ensureFixed())save();
