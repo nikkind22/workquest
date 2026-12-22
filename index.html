@@ -280,6 +280,10 @@ dialog form{padding:22px;max-height:86vh;overflow-y:auto}
 .shopi .c-g{color:#077a19}.shopi .c-a{color:#9a5a00}.shopi .c-r{color:#c42b2c}.shopi .mut{color:#6b6476}
 .swatch{width:36px;height:36px;border-radius:50%;border:3px solid #2a2438}.swatch.on{box-shadow:0 0 0 3px var(--ink)}
 .budpop{display:flex;gap:12px;align-items:flex-start}.budpopf{flex:none}
+.teamsum{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 6px;font-weight:700}.teamsum i,.tdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.teaml{display:grid;gap:2px;margin-top:6px}.teamr{display:grid;grid-template-columns:14px minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.tnm,.tst{display:flex;flex-direction:column;min-width:0}.tnm span,.tst span{font-size:12px;overflow-wrap:anywhere}
+@media(max-width:760px){.teamr{grid-template-columns:14px minmax(0,1fr);}.teamr .tst,.teamr>.row{grid-column:2}}
 </style>
 </head>
 <body>
@@ -539,7 +543,7 @@ async function loadEmps(force){
   if(a.error||b.error){adminErr='Could not load employee records: '+e_msg(a.error||b.error);render();return}
   const P={};(b.data||[]).forEach(p=>P[p.id]=p);const E={};
   (a.data||[]).forEach(r=>{try{const st=normalize(r.data);dedupeFixed(st);E[r.user_id]=st}catch(e){}});
-  Object.values(P).forEach(p=>{const st=E[p.id]||normalize({});st.profile=Object.assign({},st.profile||{},{name:p.full_name||st.profile?.name||p.email,empId:p.emp_id||st.profile?.empId||'',designation:p.designation||'',department:p.department||'',email:p.email});E[p.id]=st});
+  Object.values(P).forEach(p=>{const st=E[p.id]||normalize({});st.profile=Object.assign({},st.profile||{},{name:p.full_name||st.profile?.name||p.email,empId:p.emp_id||st.profile?.empId||'',designation:p.designation||'',department:p.department||'',email:p.email,role:p.role||'employee'});E[p.id]=st});
   EMPS=E;adminErr='';if(['admin','adminexport'].includes(route()))render();
 }
 
@@ -1800,6 +1804,7 @@ let drafts=[];
 function steps(n){return `<div class="steps">${[1,2,3].map(i=>`<span class="${i<=n?'on':''}"></span>`).join('')}</div>`}
 function startLogout(){
   const d=curDay();if(!d)return;
+  if(isBoss())return ask('Log out for today?','Your working time stops now. As admin you don\'t need to send a daily report.',()=>finishLogout(),'Log out');
   if(!repOn(today()))return logoutStep1();
   logoutStep2();
 }
@@ -1864,7 +1869,7 @@ function planTomorrow(inLogout){
 }
 function finishLogout(){
   const d=curDay();if(!d){$('#dlg').close();return}
-  if(!repOn(today())){toast("Submit today's report first");return logoutStep1()}
+  if(!repOn(today())&&!isBoss()){toast("Submit today's report first");return logoutStep1()}
   const b=openBreak(d),r=running();
   if(b){b.end=now();ev('Break End',{text:b.type})}
   if(r)pause(r,true);
@@ -1938,7 +1943,7 @@ V.today=()=>{
   </section>
   <div class="qa" style="margin:16px 0"><span class="lab" style="margin-right:6px">Quick actions</span>
    ${on?(b?'<button class="btn s a" data-act="endbreak">End break</button>':'<button class="btn s a" data-act="break">Start break</button>'):''}
-   <button class="btn s p" data-act="plan">Plan tomorrow</button><a class="btn s" href="#timeline">Timeline</a><a class="btn s ${repOn(k)?'':'g'}" href="#report">${repOn(k)?'Report sent ✓':'Daily report'}</a>
+   <button class="btn s p" data-act="plan">Plan tomorrow</button><a class="btn s" href="#timeline">Timeline</a>${isBoss()?'<a class="btn s g" href="#admin">Admin panel</a>':`<a class="btn s ${repOn(k)?'':'g'}" href="#report">${repOn(k)?'Report sent ✓':'Daily report'}</a>`}
    <span class="pill" style="margin-left:auto">${xpToday()} XP today · ${streak()}-day streak</span></div>
   ${progressStrip(k)}
   <div class="grid g2" style="margin-top:18px">${fixedCard(k)}${variableCard(k,{carry:true})}</div>`;
@@ -1972,6 +1977,7 @@ V.timeline=()=>{
   <section class="card">${timelineHtml(S,k,true)}</section>`;
 };
 V.report=()=>{
+  if(isBoss())return `<h2>Daily report</h2><section class="card" style="margin-top:16px"><p>As admin you don't send daily reports. Your team's reports are in <a href="#admin">Admin → Overview</a>.</p></section>`;
   const k=today();const ex=repOn(k);const base=ex?ex.text:draft(k);
   const canShare=!inClaude&&navigator.share;
   return `<div class="grid">
@@ -2054,7 +2060,7 @@ V.alerts=()=>{
 };
 function templateEditor(){
   const ro=(MODE==='cloud'||MODE==='supa')&&!IS_ADMIN;const src=ro?org():companyOrg();const tpl=src.templates.slice().sort(byOrder);
-  return `<section class="card"><h3>${ro?'My fixed work':'Company default fixed work'}</h3><p class="mut">${ro?'Set by your admin and added to your day automatically. To change it, use Request change on the Fixed tasks card.':'Added for every employee on each working day, unless they have custom fixed work (Admin → Fixed work). Changes apply from the next time the app opens.'}</p>
+  return `<section class="card"><h3>${ro?'My fixed work':'Company default fixed work'}</h3><p class="mut">${ro?'Set by your admin and added to your day automatically. To change it, use Request change on the Fixed tasks card.':'Added for every employee on each working day, unless they have their own list. Changes apply from the next time the app opens.'}</p>${ro?'':'<p style="margin:8px 0 4px"><button class="btn s g" data-act="gofix">Set fixed work for one person →</button></p>'}
    <div class="list">${tpl.map((t,i)=>`<div class="row sb"><div style="${t.active?'':'opacity:.5'};min-width:160px;flex:1"><b>${esc(t.title)}</b>${t.active?'':' <span class="tag">Inactive</span>'}</div>${ro?'':`<div class="row" style="gap:4px"><button class="btn s ghost" data-tup="${t.id}" aria-label="Move up" ${i===0?'disabled':''}>▲</button><button class="btn s ghost" data-tdn="${t.id}" aria-label="Move down" ${i===tpl.length-1?'disabled':''}>▼</button><button class="btn s ghost" data-tedit="${t.id}">Edit</button><button class="btn s ghost" data-ttog="${t.id}">${t.active?'Deactivate':'Activate'}</button></div>`}</div>`).join('')}</div>
    ${ro?'':'<button class="btn s p" data-act="taddfx" style="margin-top:10px">+ Add fixed task</button>'}
    <div class="two" style="margin-top:8px"><div><label for="oEod">End-of-day reminder time</label><input type="time" id="oEod" value="${src.eodTime}" ${ro?'disabled':''}></div>
@@ -2084,7 +2090,7 @@ V.settings=()=>{
    <label for="aiM">Model</label><input id="aiM" value="${esc(st.aiModel)}">
    <div class="row" style="margin-top:12px"><button class="btn s g" data-act="saveai">Save</button>${st.aiKey?'<button class="btn s ghost" data-act="clearai">Remove key</button>':''}</div></section>`}
   <section class="card"><h3>Profile</h3>
-   ${isSupa()?`<div class="row sb" style="margin:8px 0 4px"><span><span class="lab">Login email</span><br><b>${esc(p.email||'')}</b></span><button class="btn s" data-act="chemail">Change email</button></div>`:''}
+   ${isSupa()?`<div class="row sb" style="margin:8px 0 4px"><span><span class="lab">Login email</span><br><b>${esc(p.email||'')}</b></span>${IS_ADMIN?'<span class="pill" title="The admin login is locked to this email">🔒 Admin email · locked</span>':'<button class="btn s" data-act="chemail">Change email</button>'}</div>`:''}
    <div class="two"><div><label for="pN">Name</label><input id="pN" value="${esc(p.name)}"></div><div><label for="pI">Employee ID</label><input id="pI" value="${esc(p.empId)}"></div></div>
    <div class="two"><div><label for="pD">Designation</label><input id="pD" value="${esc(p.designation||'')}"></div><div><label for="pDp">Department</label><input id="pDp" value="${esc(p.department||'')}"></div></div>
    <div class="row" style="margin-top:14px"><button class="btn s g" data-act="saveprof">Save profile</button><button class="btn s ghost" data-act="signout">${isSupa()?'Sign out':'Switch user'}</button></div>
@@ -2094,12 +2100,13 @@ V.settings=()=>{
   <section class="card"><h3>Your data</h3><p class="mut" style="margin-bottom:0">${MODE==='supa'?`Signed in as ${esc(S.profile.email||'')}${IS_ADMIN?' (admin)':''}. Synced to the WorkQuest database, so it follows you on your laptop and phone.`:MODE==='cloud'?'Synced to your Claude account, so it follows you on any device where you open this link.':'Saved on this device only. Export to Excel regularly as a backup.'} ${S.audit.length} audit entries kept.</p></section>
   </div></div>`;
 };
-V.more=()=>`<h2 style="margin-bottom:16px">More</h2><div class="card list">${NAV.filter(([k])=>!['today','tasks','report','timeline'].includes(k)&&(k!=='admin'||showAdmin())).map(([k,l,i])=>`<a href="#${k}" class="row" style="text-decoration:none;color:var(--ink);font-weight:700;padding:14px 0"><svg width="20" height="20" style="color:var(--green)"><use href="#${i}"/></svg>${l}</a>`).join('')}</div>`;
+V.more=()=>`<h2 style="margin-bottom:16px">More</h2><div class="card list">${NAV.filter(([k])=>!['today','tasks','report','timeline'].includes(k)&&(k!=='admin'||(showAdmin()&&!isBoss()))).map(([k,l,i])=>`<a href="#${k}" class="row" style="text-decoration:none;color:var(--ink);font-weight:700;padding:14px 0"><svg width="20" height="20" style="color:var(--green)"><use href="#${i}"/></svg>${l}</a>`).join('')}</div>`;
 
 /* ---------- admin ---------- */
 let EMPS={},empUnsub=null,adminSel=null,adminErr='',adDate=null,adDept='All',adQ='';
 function showAdmin(){return (MODE==='cloud'||MODE==='supa')&&IS_ADMIN}
-function empList(){return Object.entries(EMPS).map(([key,st])=>({key,st})).filter(e=>e.st.profile).sort((a,b)=>(a.st.profile.name||'').localeCompare(b.st.profile.name||''))}
+function isBoss(){return isSupa()&&IS_ADMIN}
+function empList(){return Object.entries(EMPS).map(([key,st])=>({key,st})).filter(e=>e.st.profile&&e.st.profile.role!=='admin').sort((a,b)=>(a.st.profile.name||'').localeCompare(b.st.profile.name||''))}
 function subscribeEmps(){
   if(MODE==='supa'){loadEmps();return}
   if(empUnsub||!DB)return;
@@ -2108,6 +2115,23 @@ function subscribeEmps(){
 }
 function empStatus(st,k){const d=st.days[k];if(!d||!d.login)return [k===today()?'Not logged in':'Absent','c-r'];if(d.logout)return ['Logged out','mut'];if(k!==today())return ['Incomplete','c-a'];if(openBreak(d))return ['On break','c-a'];return ['Working','c-g']}
 function planStatus(st,k){const nd=nextWorkDay(k);const ts=st.todo[nd];if(ts&&ts.status==='SUBMITTED')return ['Prepared','st-ok',ts.reminder||'—'];if(ts&&ts.skippedAt)return ['Skipped · pending','st-pend',ts.reminder||'Scheduled'];return ['Pending','st-no',ts?.reminder||(hhmm(now())>=org().eodTime&&k===today()?'Due':'Not yet due')]}
+function teamCard(k){
+  const all=empList();const isT=k===today();
+  const st=e=>{const d=e.st.days[k];const off=offDay(e.key,k);
+    if(d?.login&&!d.logout&&isT)return openBreak(d)?['On break','#fbb315',`since ${fT(openBreak(d).start)}`]:['Active now','#0aac23',`in since ${fT(d.login)}`];
+    if(d?.login&&d.logout)return['Logged out','#6b7a90',`${fT(d.login)} – ${fT(d.logout)}`];
+    if(d?.login)return['Worked','#338ced',`in ${fT(d.login)}`];
+    if(off)return[off.kind||'On leave','#338ced',off.half?'Half day':''];
+    return['Not started','#dc3c3d',isWorkDay(k)?'No login yet':'Day off']};
+  const rows=all.map(e=>({e,s:st(e)}));const cnt=n=>rows.filter(r=>r.s[0]===n).length;
+  const seen=e=>{const t=e.st.savedAt;return t?(now()-t<12e4?'just now':now()-t<36e5?Math.round((now()-t)/6e4)+' min ago':dkey(t)===today()?fT(t):fD(dkey(t))):'never'};
+  return `<section class="card" style="margin-bottom:16px"><div class="row sb" style="flex-wrap:wrap;gap:8px"><h3>Team · ${all.length} member${all.length===1?'':'s'}</h3><span class="mut">${isT?'Right now':fD(k)}</span></div>
+   <div class="teamsum"><span><i style="background:#0aac23"></i>${cnt('Active now')} active</span><span><i style="background:#fbb315"></i>${cnt('On break')} on break</span><span><i style="background:#6b7a90"></i>${cnt('Logged out')+cnt('Worked')} logged out</span><span><i style="background:#dc3c3d"></i>${cnt('Not started')} not started</span>${rows.filter(r=>offDay(r.e.key,k)&&!r.e.st.days[k]?.login).length?`<span><i style="background:#338ced"></i>${rows.filter(r=>offDay(r.e.key,k)&&!r.e.st.days[k]?.login).length} on leave</span>`:''}</div>
+   ${all.length?`<div class="teaml">${rows.map(({e,s})=>`<div class="teamr"><span class="tdot" style="background:${s[1]}"></span><div class="tnm"><b>${esc(e.st.profile.name)}</b><span class="mut">${esc([e.st.profile.empId,e.st.profile.email].filter(Boolean).join(' · '))}</span></div>
+     <div class="tst"><b style="color:${s[1]}">${esc(s[0])}</b><span class="mut">${esc(s[2])}${s[2]?' · ':''}seen ${seen(e)}</span></div>
+     <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn s" data-tfix="${esc(e.key)}">Fixed work${ADM_FIXED[e.key]?` (${ADM_FIXED[e.key].length})`:''}</button><button class="btn s g" data-tgive="${esc(e.key)}">Give task</button><button class="btn s ghost" data-emp="${esc(e.key)}">Details</button></div></div>`).join('')}</div>`
+   :`<p class="mut" style="margin-top:10px">No team members yet. Share the app link <b>${esc(location.origin+location.pathname)}</b> and ask each person to tap <b>Sign up</b> with their own email.</p>`}</section>`;
+}
 function adminOverview(){
   if(!showAdmin())return `<h2>Admin dashboard</h2><section class="card" style="margin-top:16px"><p>The admin dashboard is for the WorkQuest owner and editors.</p><p class="mut">${inClaude||isSupa()?'Your account has employee access. Ask your admin if you need admin rights.':'This copy keeps data on this device only.'}</p></section>`;
   const k=adDate||today();
@@ -2128,7 +2152,7 @@ function adminOverview(){
   const teaN=sum(L.map(e=>teaOf(e.st.days[k]).length)),onBr=L.filter(e=>k===today()&&openBreak(curDay(e.st))).length;
   const asgK=ASSIGN.filter(a=>a.status==='active'&&L.some(e=>e.key===a.user_id)&&((a.kind==='DAILY'&&a.start_date===k)||(a.kind==='WEEKLY'&&a.start_date<=k&&(!aTask(a)||aTask(a).status!=='Completed'||dkey(aTask(a).completed)>=k))));
   const asgDone=asgK.filter(a=>{const t=aTask(a);return t&&t.status==='Completed'&&dkey(t.completed)===k}).length;
-  return `${adminErr?`<div class="banner">${esc(adminErr)}</div>`:''}
+  return `${adminErr?`<div class="banner">${esc(adminErr)}</div>`:''}${teamCard(k)}
   <div class="filters"><div><label for="adD">Date</label><input type="date" id="adD" value="${k}"></div><div><label for="adDp">Department</label><select id="adDp"><option>All</option>${depts.map(d=>`<option ${d===adDept?'selected':''}>${esc(d)}</option>`).join('')}</select></div><div style="flex:1"><label for="adQ">Employee</label><input id="adQ" value="${esc(adQ)}" placeholder="Search name or ID"></div></div>
   <div class="stats"><div class="stat"><div class="lab">Present</div><b class="c-g">${present} / ${L.length}</b></div><div class="stat"><div class="lab">Tasks completed</div><b class="c-p">${done} / ${tot}</b></div><div class="stat"><div class="lab">Reports sent today</div><b class="c-b">${reps} / ${present}</b></div><div class="stat"><div class="lab">Next-day lists</div><b class="c-a">${prepared} / ${L.length}</b></div></div>
   <div class="stats" style="margin-top:14px"><div class="stat"><div class="lab">Fixed done</div><b class="c-g">${sum(fx.map(t=>t.filter(x=>x.status==='Completed').length))} / ${sum(fx.map(t=>t.length))}</b></div><div class="stat"><div class="lab">Variable done</div><b class="c-b">${sum(vr.map(t=>t.filter(x=>x.status==='Completed').length))} / ${sum(vr.map(t=>t.length))}</b></div><div class="stat"><div class="lab">Overdue tasks</div><b class="c-r">${od}</b></div><div class="stat"><div class="lab">Time on tasks</div><b>${fDur(sum(L.map(e=>trackedOn(k,e.st))))}</b></div></div>
@@ -2219,9 +2243,9 @@ async function exportXlsx(admin){
 function route(){const h=location.hash.slice(1);return V[h]?h:'today'}
 function navHtml(){
   const r=route();const cur=r==='adminexport'?'admin':r;
-  $('#side').innerHTML=`<div class="logo"><svg><use href="#logo"/></svg><b>WORKQUEST</b></div>`+NAV.filter(([k])=>k!=='admin'||showAdmin()).map(([k,l,i])=>`<a href="#${k}" class="${k===cur?'on':''}"><svg><use href="#${i}"/></svg>${l}</a>`).join('')+`<div class="sp"></div><div class="mut" style="padding:0 12px;font-size:12px">Level ${Math.floor(xpTotal()/100)+1} · ${xpTotal()} XP</div>`;
+  $('#side').innerHTML=`<div class="logo"><svg><use href="#logo"/></svg><b>WORKQUEST</b></div>`+NAV.filter(([k])=>(k!=='admin'||showAdmin())&&!(k==='report'&&isBoss())).map(([k,l,i])=>`<a href="#${k}" class="${k===cur?'on':''}"><svg><use href="#${i}"/></svg>${l}</a>`).join('')+`<div class="sp"></div><div class="mut" style="padding:0 12px;font-size:12px">Level ${Math.floor(xpTotal()/100)+1} · ${xpTotal()} XP</div>`;
   const inMore=!['today','tasks','report','timeline'].includes(cur);
-  $('#bnav').innerHTML=BNAV.map(([k,l,i])=>`<a href="#${k}" class="${k===cur||(k==='more'&&inMore)?'on':''}"><svg><use href="#${i}"/></svg>${l}</a>`).join('');
+  $('#bnav').innerHTML=(isBoss()?BNAV.map(b=>b[0]==='report'?['admin','Admin','i-adm']:b):BNAV).map(([k,l,i])=>`<a href="#${k}" class="${k===cur||(k==='more'&&inMore)?'on':''}"><svg><use href="#${i}"/></svg>${l}</a>`).join('');
 }
 let lastDay=today();
 function render(){
@@ -2359,6 +2383,7 @@ $('#main').addEventListener('change',e=>{const id=e.target.id,v=e.target.value;
   else if(id==='oOff'){const c=cloneOrg();c.officeStart=v;saveOrg(c)}});
 
 function changeEmail(){
+  if(IS_ADMIN)return toast('The admin email is locked and cannot be changed');
   dialog(`<h3 style="text-transform:none;font-size:20px">Change login email</h3><p class="mut">Current: ${esc(S.profile.email||'')}</p><label for="ne">New email</label><input id="ne" type="email" required autocomplete="email"><p class="mut">We'll send a confirmation link. Your login email changes only after you open it. Your records and admin rights stay the same.</p>`,f=>{
     const ne=f.querySelector('#ne').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ne)){toast('Enter a valid email');return false}
     if(ne===(S.profile.email||'').toLowerCase()){toast('That is already your email');return false}
@@ -2402,6 +2427,9 @@ $('#main').addEventListener('click',e=>{const el=e.target.closest('button,[data-
   else if(D.pcol){S.pet.color=D.pcol==='def'?PET_DEF_COLOR[S.pet.type]:D.pcol;save();render()}
   else if(D.pstyle){S.pet.style=D.pstyle;save();render()}
 });
+$('#main').addEventListener('click',e=>{if(e.target.closest('[data-act=gofix]')){adTab='fixed';location.hash='admin';return}const b=e.target.closest('[data-tfix],[data-tgive]');if(!b)return;
+  if(b.dataset.tfix){FX.emp=b.dataset.tfix;FX.draft=null;adTab='fixed';render();scrollTo(0,0)}
+  else{Q.emp=b.dataset.tgive;adTab='assign';render();scrollTo(0,0);setTimeout(()=>$('#qT')?.focus(),50)}});
 $('#main').addEventListener('pointerdown',e=>{const sp=e.target.closest('#stagePet');if(!sp||!S.pet)return;const line=petTouch(sp,e);const s=$('#stageSay');if(s)s.textContent=line});
 $('#main').addEventListener('change',e=>{if(e.target.id==='budIn'){budPhoto(e.target.files[0]);e.target.value=''}else if(e.target.id==='budShow'){S.pet.show=e.target.checked;save();updateBuddy(true);toast(e.target.checked?`${S.pet.name} will walk around your pages`:`${S.pet.name} now stays on the My buddy page`)}else if(e.target.id==='budSnd'){S.pet.mute=!e.target.checked;save();if(!S.pet.mute)sfx('boop')}});
 $('#roamPet').addEventListener('click',e=>{if(!S.pet)return;const b=$('#budBub');const line=petTouch($('#roamPet'),e);if(b.classList.contains('on')&&!/poking/.test(line)){b.classList.remove('on');return}budSay(line)});
