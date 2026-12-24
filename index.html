@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f1626">
+<meta name="wq-build" content="12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -221,9 +222,9 @@ dialog form{padding:22px;max-height:86vh;overflow-y:auto}
 .cmore{color:var(--mut)}.cdots{display:none;gap:3px;flex-wrap:wrap}.cdots i{width:7px;height:7px;border-radius:50%}
 @media(max-width:700px){.calc{min-height:54px;padding:4px}.cit,.cmore,.chol{display:none}.cdots{display:flex}}
 @keyframes sp{to{transform:rotate(360deg)}}
-.roam{position:fixed;left:0;bottom:8px;z-index:22;width:64px;pointer-events:none;will-change:transform}
+.roam{position:fixed;left:0;bottom:8px;z-index:22;width:64px;pointer-events:none}
 .roam.hide{display:none}
-#roamPet{pointer-events:auto;cursor:pointer;background:none;border:0;padding:0;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+#roamPet{pointer-events:auto;cursor:pointer;background:none;border:0;padding:0;display:block}
 #roamFlip{transition:transform .15s}
 .roam.walk .pbody,.roam.walk .pxq{animation:pwaddle .42s ease-in-out infinite}
 .roam.run .pbody,.roam.run .pxq{animation:pwaddle .24s ease-in-out infinite}
@@ -237,7 +238,7 @@ dialog form{padding:22px;max-height:86vh;overflow-y:auto}
 .budbub{position:absolute;bottom:calc(100% + 4px);left:0;width:max-content;max-width:min(250px,80vw);background:var(--panel);border:1px solid #3d5373;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:14px;line-height:1.4;box-shadow:0 14px 40px rgba(0,0,0,.5);display:none;pointer-events:auto}
 .budbub.lft{left:auto;right:0;border-radius:16px 16px 4px 16px}
 .budbub.on{display:block;animation:drop .25s ease}.budbub b{display:block;color:var(--amber);font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
-.petsvg{overflow:visible}.petsvg .pbody{transform-origin:60px 118px;animation:pbob 3s ease-in-out infinite}
+.petsvg{overflow:visible;shape-rendering:geometricPrecision}.petsvg .pbody{transform-origin:60px 118px;animation:pbob 3s ease-in-out infinite}
 .petsvg .pfl,.petsvg .pfr{transform-box:fill-box;transform-origin:center}
 .petsvg.m-angry .pbody{animation:pshake .5s ease-in-out infinite}.petsvg.m-excited .pbody,.petsvg.m-love .pbody{animation:pjump .8s ease-in-out infinite}
 .petsvg.m-sleepy .pbody{animation:pbob 5s ease-in-out infinite}.petsvg.m-sad .pbody{animation:none;transform:scaleY(.97)}
@@ -652,7 +653,7 @@ const nowIso=()=>new Date().toISOString();
 const empName=id=>EMPS[id]?.profile?.name||(id===SUID?S.profile?.name:'')||'Employee';
 async function loadMyFixed(){if(!sb||!SUID)return;try{const {data,error}=await sb.from('employee_settings').select('fixed_templates').eq('user_id',SUID).maybeSingle();if(error)return;USER_FIXED=data&&Array.isArray(data.fixed_templates)&&data.fixed_templates.length?data.fixed_templates:null}catch(e){}}
 async function loadMyRequests(rerender){if(!sb||!SUID)return;try{const {data,error}=await sb.from('fixed_requests').select('*').eq('user_id',SUID).order('created_at',{ascending:false});if(error)return;const before=JSON.stringify(MY_REQ);MY_REQ=data||[];if(rerender&&before!==JSON.stringify(MY_REQ))render()}catch(e){}}
-function closeMissed(){let ch=false;const k=today();S.tasks.forEach(t=>{if(t.assignKind==='DAILY'&&t.planned<k&&isOpen(t)&&t.status!=='On Hold'){const s=t.sessions.find(x=>!x.e);if(s)s.e=Math.min(now(),istMs(t.planned,'23:59'));t.status='Missed';t.updated=now();ev('Task Missed',{taskId:t.id,text:t.title,cat:'VARIABLE'});ch=true}});return ch}
+function closeMissed(){let ch=false;const k=today();S.tasks.forEach(t=>{if((t.assignKind==='DAILY'||t.type==='FIXED')&&t.planned<k&&isOpen(t)&&t.status!=='On Hold'){const s=t.sessions.find(x=>!x.e);if(s)s.e=Math.min(now(),istMs(t.planned,'23:59'));t.status='Missed';t.updated=now();ev('Task Missed',{taskId:t.id,text:t.title,cat:t.type==='FIXED'?'FIXED':'VARIABLE'});ch=true}});return ch}
 async function syncAssign(){
   if(!isSupa()||!SUID)return;
   let rows;try{const r=await sb.from('assignments').select('*').eq('user_id',SUID);if(r.error)return;rows=r.data||[]}catch(e){return}
@@ -1112,7 +1113,8 @@ function petNew(){return{type:'cat',name:'Kiku',color:PET_DEF_COLOR.cat,img:null
 const petEmoji=p=>p?.type==='photo'?'⭐':(PET_TYPES.find(x=>x[0]===p?.type)||[0,0,'🐾'])[2];
 const xpBalance=()=>Math.max(0,xpTotal()-(S.pet?.spent||0));
 function petFull(p=pet()){if(!p)return 100;return Math.max(0,Math.min(100,(p.full??70)-(now()-(p.fullAt||now()))/36e5*4))}
-function pendingCount(){try{return pendingForRemind().length}catch(e){return 0}}
+function openNow(st=S){const k=today();return [...dayTasks(k,st).filter(t=>t.status!=='Completed'),...carried(st)]}
+function pendingCount(){try{return openNow().length}catch(e){return 0}}
 let REACT={mood:null,until:0};
 function setReact(m,ms){REACT={mood:m,until:now()+ms};drawPets();clearTimeout(setReact.t);setReact.t=setTimeout(drawPets,ms+60)}
 function petMood(p=pet()){
@@ -1710,7 +1712,7 @@ $('#camIn').addEventListener('change',e=>onPhoto(e.target.files[0]));
 $('#upIn').addEventListener('change',e=>onPhoto(e.target.files[0]));
 
 /* ---------- reminders ---------- */
-const pendingForRemind=()=>S.tasks.filter(t=>(t.status==='Pending'||t.status==='Paused')&&t.remind!==false&&t.planned<=today());
+const pendingForRemind=()=>openNow().filter(t=>t.remind!==false);
 function withinHours(){const h=hhmm(now());return h>=S.settings.start&&h<S.settings.end}
 function remindTick(){
   const st=S.settings;
@@ -1755,8 +1757,9 @@ function eodTick(){
 function deviceNotify(title,body){
   if(S.pet)title=`${petEmoji(S.pet)} ${S.pet.name} · ${title.replace(/^WorkQuest\s*[–-]\s*/,'')}`;
   try{if(inClaude||!('Notification' in window)||Notification.permission!=='granted')return;
-    if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag:'wq-'+title}));
-    else new Notification(title,{body,icon:'icon-192.png'})}catch(e){}
+    const opt={body,icon:'icon-192.png',badge:'icon-192.png',tag:'wq-remind',renotify:true,vibrate:[120,60,120],data:{url:'./#tasks'}};
+    const plain=()=>{try{new Notification(title,opt)}catch(e){}};
+    if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(title,opt):plain()).catch(plain);else plain()}catch(e){}
 }
 function showRemind(n){
   const el=$('#remind');
@@ -1907,7 +1910,7 @@ function progressStrip(k){
   const pct=ts.length?Math.round(done/ts.length*100):0;
   return `<section class="card"><div class="secH"><h3>Daily progress</h3><span class="time c-g" style="font-size:20px">${pct}%</span></div>
    <div class="bar" style="margin-bottom:14px"><i style="width:${pct}%"></i></div>
-   <div class="prog"><div class="stat"><div class="lab">Total tasks</div><b>${ts.length}</b></div><div class="stat"><div class="lab">Completed</div><b class="c-g">${done}</b></div><div class="stat"><div class="lab">Pending</div><b class="c-a">${ts.length-done}</b></div><div class="stat"><div class="lab">Completion</div><b class="c-p">${pct}%</b></div><div class="stat"><div class="lab">Working time</div><b class="c-b" ${k===today()?'id="liveWork"':''}>${fDur(netMs(d))}</b></div><div class="stat"><div class="lab">Break time</div><b class="c-a" ${k===today()?'id="liveBreaks"':''}>${fDur(breakMs(d))}</b></div></div></section>`;
+   <div class="prog"><div class="stat"><div class="lab">Total tasks</div><b>${ts.length}</b></div><div class="stat"><div class="lab">Completed</div><b class="c-g">${done}</b></div><div class="stat"><div class="lab">Pending</div><b class="c-a">${ts.length-done+(k===today()?carried().length:0)}</b>${k===today()&&carried().length?`<div class="mut" style="font-size:12px;margin-top:2px">${ts.length-done} today · <a href="#tasks">${carried().length} from earlier</a></div>`:''}</div><div class="stat"><div class="lab">Completion</div><b class="c-p">${pct}%</b></div><div class="stat"><div class="lab">Working time</div><b class="c-b" ${k===today()?'id="liveWork"':''}>${fDur(netMs(d))}</b></div><div class="stat"><div class="lab">Break time</div><b class="c-a" ${k===today()?'id="liveBreaks"':''}>${fDur(breakMs(d))}</b></div></div></section>`;
 }
 function fixedCard(k){
   const fx=fixedOn(k);const done=fx.filter(t=>t.status==='Completed').length;
@@ -1929,7 +1932,8 @@ V.today=()=>{
   const nd=nextWorkDay(k),ts=todoSt(nd);const afterEod=hhmm(now())>=org().eodTime;
   const wd=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'}).format(now());
   const needPerm=!inClaude&&'Notification' in window&&Notification.permission==='default';
-  return `${flagged.map(x=>`<div class="banner"><b>No logout recorded on ${fD(x)}.</b><span class="mut">Marked incomplete.</span><button class="btn s" data-fix="${x}">Add logout time</button></div>`).join('')}
+  const askPush=isSupa()&&'PushManager' in window&&'Notification' in window&&Notification.permission!=='denied'&&localStorage.getItem('wq_push')!=='1'&&localStorage.getItem('wq_pushask')!==today();
+  return `${askPush?`<div class="banner" style="border-color:var(--amber);background:rgba(251,191,36,.08)"><b>🔔 Get reminders on your phone</b><span class="mut">Pending-task alerts${S.pet?' from '+esc(S.pet.name):''} even when WorkQuest is closed.</span><button class="btn s g" data-act="pushon">Turn on</button><button class="btn s ghost" data-act="pushlater">Later</button></div>`:''}${flagged.map(x=>`<div class="banner"><b>No logout recorded on ${fD(x)}.</b><span class="mut">Marked incomplete.</span><button class="btn s" data-fix="${x}">Add logout time</button></div>`).join('')}
   ${S.days[k]?.login&&!(ts&&ts.status==='SUBMITTED')&&(afterEod||ts?.skippedAt)?`<div class="banner" style="border-color:var(--amber);background:rgba(251,191,36,.08)"><b class="c-a">Your to-do list for ${fDay(nd)} is still pending.</b><button class="btn s g" data-act="plan">Create to-do list</button></div>`:''}
   ${needPerm?`<div class="banner" style="border-color:var(--blue);background:rgba(96,165,250,.08)"><span>Turn on notifications so WorkQuest can remind you about pending tasks and tomorrow's list.</span><button class="btn s" data-act="perm">Enable notifications</button></div>`:''}
   <div style="margin-bottom:18px"><h1>${greet()}, ${esc(first())}!</h1><div class="mut">${wd} · ${isWorkDay(k)?'Working day':'Non-working day'}</div></div>
@@ -2420,7 +2424,7 @@ $('#main').addEventListener('click',e=>{const el=e.target.closest('button,[data-
   if(D.pick){S.pet={...petNew(),type:D.pick,color:PET_DEF_COLOR[D.pick],name:{cat:'Kiku',dog:'Bruno',bunny:'Kiki',hamster:'Mochi',bear:'Teddy',panda:'Bao',fox:'Foxy',axolotl:'Lolo',penguin:'Pingu',owl:'Hoot'}[D.pick]||'Kiku'};save();BTAB='look';render();sfx('buy');setTimeout(()=>{const s=$('#stageSay');if(s)s.textContent=`Hi ${first()}! I'm ${S.pet.name}. Rename me here, then go finish a task 💪`},50)}
   else if(A==='budname'){const n=($('#budName').value||'').trim().slice(0,16);if(!n)return toast('Give your buddy a name');S.pet.name=n;save();render();toast(`Say hi to ${n}!`)}
   else if(A==='budphoto'){$('#budIn').click()}
-  else if(A==='pushon')pushOn();else if(A==='pushoff')pushOff();
+  else if(A==='pushon')pushOn();else if(A==='pushoff')pushOff();else if(A==='pushlater'){localStorage.setItem('wq_pushask',today());render()}
   else if(D.btab){BTAB=D.btab;render()}
   else if(D.shop)budBuy(D.shop);else if(D.food)budFeed(D.food,el);
   else if(D.ptype){S.pet.type=D.ptype;S.pet.color=PET_DEF_COLOR[D.ptype];save();render();sfx('boop')}
@@ -2437,9 +2441,17 @@ $('#budBub').addEventListener('click',e=>{if(e.target.closest('[data-budx]'))$('
 document.addEventListener('focusin',e=>{if(e.target.matches('input:not([type=checkbox]):not([type=radio]),textarea,select')&&matchMedia('(max-width:860px)').matches){ROAM.typing=true;updateBuddy()}});
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(!document.activeElement?.matches('input,textarea,select')){ROAM.typing=false;updateBuddy()}},80)});
 addEventListener('resize',()=>{if(!ROAM.hidden)roamPlace(true)});
-if(location.hostname==='localhost')window.__pet=(p,m,z)=>petSVG({...p,color:p.color||PET_DEF_COLOR[p.type]},m,z||120);if(location.hostname==='localhost')window.__wq={loadEmps:f=>loadEmps(f),loadAdminData:f=>loadAdminData(f),get S(){return S},fixedOn:k=>fixedOn(k),today:()=>today(),addDays:(k,n)=>addDays(k,n),sb:()=>sb};
+if(location.hostname==='localhost')window.__pet=(p,m,z)=>petSVG({...p,color:p.color||PET_DEF_COLOR[p.type]},m,z||120);if(location.hostname==='localhost')window.__wq={pendingCount:()=>pendingCount(),remindN:()=>pendingForRemind().length,loadEmps:f=>loadEmps(f),loadAdminData:f=>loadAdminData(f),get S(){return S},fixedOn:k=>fixedOn(k),today:()=>today(),addDays:(k,n)=>addDays(k,n),sb:()=>sb};
 addEventListener('hashchange',()=>{if(route()!=='admin')adminSel=null;render();scrollTo(0,0)});
-document.addEventListener('visibilitychange',()=>{awayWatch(document.hidden);if(!document.hidden){supaPull();tick()}else if(isSupa()&&dirty){clearTimeout(saveT);supaFlush()}});
+const BUILD=12;let UPD_AT=0;
+function checkUpdate(){if(inClaude||location.protocol!=='https:'||now()-UPD_AT<6e4)return;UPD_AT=now();
+  fetch('./index.html',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/name="wq-build" content="(\d+)"/.exec(t);if(!m||+m[1]<=BUILD)return;
+    navigator.serviceWorker?.getRegistration().then(r=>r&&r.update()).catch(()=>{});
+    const busy=()=>document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select');
+    if(!busy()){if(isSupa()&&dirty){clearTimeout(saveT);supaFlush()}setTimeout(()=>location.reload(),400)}
+    else toast('A new WorkQuest version is ready. It will load next time you open the app.')}).catch(()=>{})}
+setInterval(checkUpdate,30*6e4);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate();awayWatch(document.hidden);if(!document.hidden){supaPull();tick()}else if(isSupa()&&dirty){clearTimeout(saveT);supaFlush()}});
 setInterval(()=>{if(!document.hidden)supaPull()},90000);
 addEventListener('online',()=>{if(isSupa()){dirty=true;supaFlush()}});
 if(S.profile&&ensureFixed())save();
