@@ -1,4 +1,4 @@
-const CACHE='workquest-v13';
+const CACHE='workquest-v16';
 const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-180.png'];
 const CDN=['cdnjs.cloudflare.com','cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});
@@ -15,8 +15,8 @@ self.addEventListener('fetch',e=>{
 });
 
 self.addEventListener('push',e=>{
-  let d={};try{d=e.data?e.data.json():{}}catch(_){d={title:'WorkQuest',body:e.data&&e.data.text()}}
-  e.waitUntil(self.registration.showNotification(d.title||'WorkQuest',{body:d.body||'Your buddy is waiting for you',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||'wq-buddy',renotify:true,data:{url:d.url||'./'}}));
+  let d={};try{d=e.data?e.data.json():{}}catch(_){d={title:'TBC',body:e.data&&e.data.text()}}
+  e.waitUntil(self.registration.showNotification(d.title||'TBC',{body:d.body||'Your buddy is waiting for you',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||'wq-buddy',renotify:true,data:{url:d.url||'./'}}));
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();const url=new URL((e.notification.data&&e.notification.data.url)||'./',self.registration.scope).href;

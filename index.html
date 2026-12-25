@@ -4,25 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f1626">
-<meta name="wq-build" content="13">
+<meta name="wq-build" content="16">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="WorkQuest">
+<meta name="apple-mobile-web-app-title" content="TBC">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>WorkQuest</title>
+<title>TBC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: energetic, game-inspired, still office-professional (per the WorkQuest blueprint).
+/* VOICE: energetic, game-inspired, still office-professional (per the TBC blueprint).
    IDEA: a game HUD for the workday: live clock, mission board, XP and streak counters.
    PICTURE: the live work-status panel with the big clock is the hero; missions are cards on a board.
    COLOUR and TYPE: dark navy base, neon green (go), electric purple, amber, blue, rose for alerts. Inter 800 caps labels.
    LAYOUT: sidebar on desktop, bottom tab bar on phones; one strong column, stat cards in a row. */
 :root{color-scheme:dark;--bg:#0f1626;--bg2:#131c2e;--panel:#1b2a40;--panel2:#22324a;--line:#2c3d57;--ink:#f3f6fb;--mut:#9fb0c8;
---green:#34d399;--purple:#a78bfa;--amber:#fbbf24;--blue:#60a5fa;--rose:#fb7185;--greenbg:#173f33}
+--green:#34d399;--purple:#a78bfa;--amber:#fbbf24;--blue:#60a5fa;--rose:#fb7185;--greenbg:#173f33;
+--hero1:#1d2e48;--hero2:#18253b;--btng:#17644a;--btngb:#1f8a64;--btngh:#1b7556;--btnp:#4c3a8f;--btnpb:#6b55c4;--btna:#5b4612;--btnab:#8a6a1a;--btnat:#ffe7a8;--brk:#3d3215;--tint:rgba(255,255,255,.06)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance;font-weight:800}
@@ -57,14 +58,14 @@ main{padding:24px max(3vw,16px) 110px;max-width:1240px;width:100%}
  .bnav a.on{color:var(--green)}
  .topbar{padding-top:calc(12px + env(safe-area-inset-top))}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
-.hero{background:linear-gradient(135deg,#1d2e48,#18253b);border:1px solid var(--line);border-radius:22px;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+.hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));border:1px solid var(--line);border-radius:22px;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
 @media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}}
 .big{font-weight:800;font-size:clamp(52px,11vw,88px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
 .status{border:2px solid var(--green);background:var(--greenbg);border-radius:16px;padding:14px 22px;text-align:left;min-width:200px;display:grid;gap:4px}
 .status .s1{color:var(--green);font-weight:800;text-transform:uppercase}
 .status .s2{font-weight:800;text-transform:uppercase}
 .status.off{border-color:var(--line);background:var(--panel2)}.status.off .s1{color:var(--mut)}
-.status.brk{border-color:var(--amber);background:#3d3215}.status.brk .s1{color:var(--amber)}
+.status.brk{border-color:var(--amber);background:var(--brk)}.status.brk .s1{color:var(--amber)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 @media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
@@ -73,9 +74,9 @@ main{padding:24px max(3vw,16px) 110px;max-width:1240px;width:100%}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .sb{justify-content:space-between}
 .btn{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:800;font-size:14px;text-transform:uppercase;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
-.btn.g{background:#17644a;border-color:#1f8a64}.btn.g:hover{background:#1b7556}
-.btn.p{background:#4c3a8f;border-color:#6b55c4}
-.btn.a{background:#5b4612;border-color:#8a6a1a;color:#ffe7a8}
+.btn.g{background:var(--btng);border-color:var(--btngb);color:#fff}.btn.g:hover{background:var(--btngh)}
+.btn.p{background:var(--btnp);border-color:var(--btnpb);color:#fff}
+.btn.a{background:var(--btna);border-color:var(--btnab);color:var(--btnat)}
 .btn.ghost{background:transparent}
 .btn.s{min-height:36px;padding:6px 12px;font-size:12px;border-radius:10px}
 .btn:disabled{opacity:.4;cursor:not-allowed}
@@ -93,7 +94,7 @@ main{padding:24px max(3vw,16px) 110px;max-width:1240px;width:100%}
 .mission .t{font-weight:600}
 .mission .m{font-size:12px;color:var(--mut);display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
 .mission .act{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.06);color:var(--mut);white-space:nowrap}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--tint);color:var(--mut);white-space:nowrap}
 .tag.hi{color:var(--rose);background:rgba(251,113,133,.12)}.tag.od{color:#fff;background:var(--rose)}.tag.ok{color:var(--green);background:rgba(52,211,153,.12)}
 .time{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -136,7 +137,7 @@ dialog form{padding:22px;max-height:86vh;overflow-y:auto}
 .dlg-act{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
-.remind{position:fixed;right:16px;top:16px;width:min(420px,calc(100vw - 32px));z-index:25;background:var(--panel);border:1px solid #3d5373;border-radius:20px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:drop .3s ease}
+.remind{position:fixed;right:16px;top:16px;width:min(420px,calc(100vw - 32px));z-index:25;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:drop .3s ease}
 @keyframes drop{from{transform:translateY(-12px);opacity:0}}
 .remind .k{color:var(--amber);font-weight:800;text-transform:uppercase;font-size:13px;display:flex;gap:8px;align-items:center}
 .remind h3{text-transform:none;font-size:18px;margin:10px 0 6px}
@@ -235,7 +236,7 @@ dialog form{padding:22px;max-height:86vh;overflow-y:auto}
 .rtoy{position:absolute;bottom:2px;left:56px;font-size:22px;pointer-events:none;display:none}
 .rtoy.ball{display:block;animation:pball .7s ease-in-out infinite}
 .rtoy.fly{display:block;left:30px;bottom:66px;animation:pfly 1.6s ease-in-out infinite}
-.budbub{position:absolute;bottom:calc(100% + 4px);left:0;width:max-content;max-width:min(250px,80vw);background:var(--panel);border:1px solid #3d5373;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:14px;line-height:1.4;box-shadow:0 14px 40px rgba(0,0,0,.5);display:none;pointer-events:auto}
+.budbub{position:absolute;bottom:calc(100% + 4px);left:0;width:max-content;max-width:min(250px,80vw);background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:14px;line-height:1.4;box-shadow:0 14px 40px rgba(0,0,0,.5);display:none;pointer-events:auto}
 .budbub.lft{left:auto;right:0;border-radius:16px 16px 4px 16px}
 .budbub.on{display:block;animation:drop .25s ease}.budbub b{display:block;color:var(--amber);font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
 .petsvg{overflow:visible;shape-rendering:geometricPrecision}.petsvg .pbody{transform-origin:60px 118px;animation:pbob 3s ease-in-out infinite}
@@ -287,14 +288,14 @@ dialog form{padding:22px;max-height:86vh;overflow-y:auto}
 @media(max-width:760px){.teamr{grid-template-columns:14px minmax(0,1fr);}.teamr .tst,.teamr>.row{grid-column:2}}
 .pcard .plist{display:grid;gap:2px}
 .pr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.pr:first-child{border-top:0}.prt{font-weight:600;overflow-wrap:anywhere}.prr{font-size:12px;color:#ffd79a;margin-top:3px;overflow-wrap:anywhere}
+.pr:first-child{border-top:0}.prt{font-weight:600;overflow-wrap:anywhere}.prr{font-size:12px;color:var(--amber);margin-top:3px;overflow-wrap:anywhere}
 @media(max-width:640px){.pr{grid-template-columns:minmax(0,1fr) auto}.pr>.row{grid-column:1/-1}}
 .age{font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap}
 .age.a1{background:var(--panel2);color:var(--mut)}.age.a2{background:rgba(251,191,36,.16);color:var(--amber)}.age.a3{background:rgba(251,113,133,.18);color:var(--rose)}
 .celeb{position:fixed;inset:0;z-index:80;background:rgba(5,9,18,.72);display:grid;place-items:center;overflow:hidden;animation:drop .25s ease}
 .cfx i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation-name:cfall;animation-timing-function:linear;animation-fill-mode:forwards}
 @keyframes cfall{to{top:105vh;transform:rotate(720deg) translateX(30px)}}
-.cbox{position:relative;background:var(--panel);border:1px solid #3d5373;border-radius:28px;padding:26px 28px;text-align:center;width:min(380px,90vw);box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.cbox{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:26px 28px;text-align:center;width:min(380px,90vw);box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
 .cbox h2{text-transform:none;margin:8px 0 4px}.cbox p{color:var(--mut);margin:0 0 12px}
 .cxp{display:inline-block;font-size:30px;font-weight:800;color:#2a2438;background:#ffd23f;border:3px solid #2a2438;border-radius:16px;padding:4px 18px;margin-bottom:16px}
 .cpet{display:flex;justify-content:center}
@@ -306,7 +307,7 @@ dialog form{padding:22px;max-height:86vh;overflow-y:auto}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}.seg span{display:block;padding:7px 11px;cursor:pointer}.seg input:checked+span{background:var(--ink);color:var(--bg)}.seg input:focus-visible+span{outline:2px solid var(--green)}
 .moods{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.mood{margin:0;text-transform:none}.mood input{position:absolute;opacity:0;width:1px;height:1px}
 .mood span{display:grid;place-items:center;width:58px;height:58px;font-size:30px;border-radius:16px;background:var(--panel2);border:2px solid transparent;cursor:pointer}.mood small{display:block;text-align:center;font-size:11px;color:var(--mut);margin-top:3px}
-.mood input:checked+span{border-color:var(--green);background:#173f33}.mood input:focus-visible+span{outline:2px solid var(--green)}
+.mood input:checked+span{border-color:var(--green);background:var(--greenbg)}.mood input:focus-visible+span{outline:2px solid var(--green)}
 .pick3{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin:0;padding:10px;background:var(--panel2);border-radius:12px;text-transform:none;color:var(--ink);font-size:15px;font-weight:600}
 .wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}.wallc{background:#fff3e3;color:#2a2438;border:3px solid #2a2438;border-radius:22px;padding:10px;display:flex;flex-direction:column;align-items:center;text-align:center}.wallc .mut{color:#6b6476;font-size:12px}
 .moodt{display:grid;grid-template-columns:minmax(70px,auto) repeat(7,minmax(0,1fr));gap:6px 4px;align-items:center;text-align:center;font-size:20px;margin-top:8px}.moodt b{text-align:left;font-size:14px}.moodt .mut{font-size:11px}
@@ -319,6 +320,48 @@ dialog form{padding:22px;max-height:86vh;overflow-y:auto}
  .rc{padding:24px}.rch{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid #0aac23;padding-bottom:12px;margin-bottom:16px}.rc h1{font-size:26px;margin:4px 0;color:#111}
  .rcg{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:18px}.rc h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#0a7a1e;margin:0 0 6px}
  .rc table{width:100%;border-collapse:collapse}.rc td{padding:6px 0;border-bottom:1px solid #ddd;color:#111}}
+.themeg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.themei{background:var(--tb);border:2px solid var(--tl);border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:6px;text-align:left;color:var(--ti);min-height:44px}
+.themei.on{outline:3px solid var(--green);outline-offset:2px}.themei b{font-size:13px}.themei small{font-size:11px;opacity:.75}
+.tprev{display:block;background:var(--tp);border:1px solid var(--tl);border-radius:10px;padding:8px}.tbar{display:block;height:8px;border-radius:4px;background:var(--tl);margin-bottom:6px}.tdots{display:flex;gap:5px}.tdots i{width:22px;height:10px;border-radius:5px;display:block}
+.ptabs{display:flex;gap:8px;margin:14px 0 18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:6px;overflow-x:auto}
+.ptab{flex:1;min-height:44px;border:0;border-radius:13px;background:transparent;color:var(--mut);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:0 12px;transition:background .2s,color .2s}
+.ptab span{font-size:18px;transition:transform .3s cubic-bezier(.2,1.6,.4,1)}.ptab.on{background:var(--panel2);color:var(--ink)}.ptab.on span{transform:scale(1.12) rotate(-8deg)}.ptab span{display:inline-block;margin-right:2px}
+.ppane{animation:pslide .35s ease}@keyframes pslide{from{opacity:0;transform:translateY(10px)}}
+.linkbtn{background:none;border:0;color:var(--green);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.stbig{margin-top:10px;border-radius:16px;padding:14px 16px;background:var(--panel2);display:flex;flex-direction:column;gap:2px}.stbig b{font-size:34px;font-variant-numeric:tabular-nums}.stbig.ok{background:var(--greenbg)}.stbig.ok span{color:var(--green)}.stbig.bad span,.stbig.warn span{color:var(--rose)}
+.stweek{position:relative;display:flex;align-items:flex-end;gap:8px;height:160px;margin-top:10px;padding-top:20px}.stcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px}
+.stcol i{display:block;width:100%;max-width:38px;border-radius:8px 8px 3px 3px;background:var(--line);transform-origin:bottom;animation:grow .6s cubic-bezier(.2,1,.3,1)}.stcol i.ok{background:#0aac23}.stcol i.warn{background:#fbb315}.stcol i.bad{background:#dc3c3d}.stv{font-weight:700;color:var(--mut)}
+@keyframes grow{from{transform:scaleY(0)}}
+.stgoal{position:absolute;left:0;right:0;border-top:2px dashed var(--mut);opacity:.6;pointer-events:none}.stgoal span{position:absolute;right:0;top:-18px;font-size:11px;color:var(--mut)}
+.stsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}.stsum div{background:var(--panel2);border-radius:14px;padding:10px}.stsum b{display:block;font-size:18px}.stsum span{font-size:12px;color:var(--mut)}
+@media(max-width:600px){.stsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}.stcal>span{font-size:11px}
+.stc{border-radius:10px;background:var(--panel2);padding:6px 2px;font-size:12px;font-weight:700;display:flex;flex-direction:column;min-height:42px;justify-content:center}.stc small{font-size:10px;font-weight:600;opacity:.85}
+.stc.ok{background:rgba(10,172,35,.25)}.stc.warn{background:rgba(251,179,21,.3)}.stc.bad{background:rgba(220,60,61,.3)}.stc.tod{outline:2px solid var(--green)}
+.lgsw{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px}.lgsw.ok{background:#0aac23}.lgsw.warn{background:#fbb315}.lgsw.bad{background:#dc3c3d}
+.rstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px;align-items:center}.rstats>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}.rstats b{display:block;font-size:22px}.rstats span{font-size:12px;color:var(--mut)}
+@media(max-width:600px){.rstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bookc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-bottom:14px}
+.book3d{perspective:700px}.book3d .bcov{transform:rotateY(-18deg);box-shadow:8px 10px 24px rgba(0,0,0,.35);transition:transform .4s;animation:bookin .7s cubic-bezier(.2,1.3,.4,1)}.bookc:hover .bcov{transform:rotateY(-4deg) translateY(-4px)}
+@keyframes bookin{from{transform:rotateY(-80deg);opacity:0}}
+.bcov{width:96px;height:144px;border-radius:4px 10px 10px 4px;object-fit:cover;display:block;background:var(--panel2)}.bcov.sm{width:64px;height:96px}
+.bfake{background:var(--bc);color:#fff;padding:10px 8px;display:flex;flex-direction:column;justify-content:space-between;border-left:6px solid rgba(0,0,0,.25)}.bfake b{font-size:13px;line-height:1.2;overflow:hidden}.bfake span{font-size:10px;opacity:.85}.bcov.sm.bfake b{font-size:10px}
+.bookbob{animation:pjump 1.6s ease-in-out infinite}
+.rbars{display:flex;align-items:flex-end;gap:5px;height:120px;margin-top:10px}.rbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px}.rbars i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--purple);transform-origin:bottom;animation:grow .6s cubic-bezier(.2,1,.3,1)}
+.shelf{display:flex;gap:10px;align-items:flex-end;overflow-x:auto;padding:10px 6px 0}.shelfb{transition:transform .25s}.shelfb:hover{transform:translateY(-8px) rotate(-3deg)}
+.plank{height:12px;border-radius:4px;background:linear-gradient(#a0704c,#7a5236);box-shadow:0 6px 12px rgba(0,0,0,.3)}
+.flipwrap{display:flex;justify-content:center;margin-bottom:8px}.flipbook .bcov{width:80px;height:120px;animation:pjump 1.8s ease-in-out infinite}
+.flipov{position:fixed;inset:0;z-index:85;display:grid;place-items:center;background:rgba(5,9,18,.55);perspective:1200px;pointer-events:none}
+.fbook{position:relative;width:160px;height:220px;transform-style:preserve-3d;animation:pop .3s ease}
+.fcover .bcov{width:160px;height:220px;border-radius:4px 12px 12px 4px}
+.fpage{position:absolute;inset:6px 6px 6px 0;z-index:2;background:#fffaf0;border-radius:2px 10px 10px 2px;transform-origin:left center;box-shadow:inset 6px 0 10px rgba(0,0,0,.12);animation:flip .9s cubic-bezier(.45,.05,.55,.95) forwards}
+.fpage.p1{animation-delay:.05s}.fpage.p2{animation-delay:.3s}.fpage.p3{animation-delay:.55s}
+@keyframes flip{0%{transform:rotateY(0)}100%{transform:rotateY(-170deg);opacity:.6}}
+.petsvg .pprop{transform-box:fill-box;transform-origin:center;animation:pspin .35s linear infinite}@keyframes pspin{50%{transform:scaleX(.15)}}
+.petsvg .pwheel{transform-box:fill-box;transform-origin:center;animation:pspinw 2.4s linear infinite}.roam.walk .pwheel,.roam.run .pwheel{animation-duration:.6s}@keyframes pspinw{to{transform:rotate(360deg)}}
+.petsvg.t-ghost .pbody,.petsvg.t-propbot .pbody{animation:pfloat 2.6s ease-in-out infinite}@keyframes pfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.ppane,.stcol i,.rbars i,.book3d .bcov,.fpage,.petsvg .pprop,.petsvg .pwheel{animation:none!important}}
 </style>
 </head>
 <body>
@@ -339,7 +382,7 @@ dialog form{padding:22px;max-height:86vh;overflow-y:auto}
 </svg>
 
 <div id="loginView" class="login hide">
-  <div class="wq"><svg><use href="#logo"/></svg><div><h1>WORKQUEST</h1><div class="c-g" style="font-weight:800;font-size:14px;text-transform:uppercase">Employee productivity &amp; performance</div></div></div>
+  <div class="wq"><svg><use href="#logo"/></svg><div><h1>TBC</h1><div class="c-g" style="font-weight:800;font-size:14px;text-transform:uppercase">Employee productivity &amp; performance</div></div></div>
   <p class="mut" style="margin:6px 0 18px">Track time. Complete missions. Report with ease.</p>
   <form id="loginForm" class="card">
     <label for="lName">Full name</label><input id="lName" required autocomplete="name">
@@ -348,19 +391,19 @@ dialog form{padding:22px;max-height:86vh;overflow-y:auto}
       <div><label for="lDesig">Designation</label><input id="lDesig" placeholder="e.g. Marketing executive"></div>
       <div><label for="lDept">Department</label><input id="lDept" placeholder="e.g. Marketing"></div>
     </div>
-    <div style="margin-top:20px"><button class="btn g" style="width:100%">Enter WorkQuest</button></div>
-    <p class="mut" style="margin:14px 0 0">WorkQuest records only what you do in the app: login and logout, breaks, fixed and to-do tasks, task timers, timeline entries, daily reports and next-day plans. Your manager can view these records. Nothing runs in the background.</p>
+    <div style="margin-top:20px"><button class="btn g" style="width:100%">Enter TBC</button></div>
+    <p class="mut" style="margin:14px 0 0">TBC records only what you do in the app: login and logout, breaks, fixed and to-do tasks, task timers, timeline entries, daily reports and next-day plans. Your manager can view these records. Nothing runs in the background.</p>
   </form>
   <div id="authBox" class="card hide"></div>
 </div>
 
 <div id="appView" class="shell hide">
   <aside class="side" id="side">
-    <div class="logo"><svg><use href="#logo"/></svg><b>WORKQUEST</b></div>
+    <div class="logo"><svg><use href="#logo"/></svg><b>TBC</b></div>
   </aside>
   <div>
     <header class="topbar">
-      <div><div class="crumb" id="crumb">WorkQuest</div><div class="mut" id="who" style="font-size:13px"></div></div>
+      <div><div class="crumb" id="crumb">TBC</div><div class="mut" id="who" style="font-size:13px"></div></div>
       <div class="r"><span id="syncPill" class="pill hide-sm">Saved on this device</span>
         <a class="iconbtn" href="#alerts" aria-label="Notifications"><svg><use href="#i-bell"/></svg><span class="n hide" id="bellN"></span></a>
       </div>
@@ -456,7 +499,7 @@ let sb=null,SUID=null,AUTH={mode:'signin',msg:'',err:'',busy:false},retryT=null;
 const lkey=()=>MODE==='supa'&&SUID?LKEY+'_'+SUID:LKEY;
 const isSupa=()=>MODE==='supa';
 async function supaBoot(){
-  if(!window.supabase){MODE='supa-auth';AUTH.err="Couldn't reach the WorkQuest server. Check your internet connection and reload.";render();return}
+  if(!window.supabase){MODE='supa-auth';AUTH.err="Couldn't reach the TBC server. Check your internet connection and reload.";render();return}
   sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'wq-auth'}});
   sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){AUTH.recover=true;setTimeout(newPasswordDialog,300)}});
   let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
@@ -514,7 +557,7 @@ async function supaPull(){
 }
 function authHtml(){
   const m=AUTH.mode,b=AUTH.busy?'disabled':'';
-  if(MODE==='supa-loading')return `<p class="mut"><span class="spin"></span> Loading WorkQuest…</p>`;
+  if(MODE==='supa-loading')return `<p class="mut"><span class="spin"></span> Loading TBC…</p>`;
   const msg=(AUTH.err?`<p class="c-r" style="margin:0 0 10px;font-weight:600">${esc(AUTH.err)}</p>`:'')+(AUTH.msg?`<p class="c-g" style="margin:0 0 10px;font-weight:600">${esc(AUTH.msg)}</p>`:'');
   if(m==='reset')return `<h3 style="text-transform:none;font-size:20px;margin-bottom:6px">Reset password</h3>${msg}
    <label for="aE">Work email</label><input id="aE" value="${esc(AUTH.vals?.aE||'')}" type="email" autocomplete="email" required>
@@ -533,7 +576,7 @@ function authHtml(){
    <label for="aP">Password</label><input id="aP" type="password" autocomplete="current-password" required>
    <div style="margin-top:18px"><button class="btn g" style="width:100%" data-auth="signin" ${b}>Sign in</button></div>
    <p class="mut" style="margin:14px 0 0"><a href="#" data-amode="reset">Forgot password?</a> · New here? <a href="#" data-amode="signup">Create account</a></p>
-   <p class="mut" style="margin:14px 0 0;font-size:13px">WorkQuest records only what you do in the app: attendance, breaks, tasks, timers, reports and next-day plans. Your admin can view these records.</p>`;
+   <p class="mut" style="margin:14px 0 0;font-size:13px">TBC records only what you do in the app: attendance, breaks, tasks, timers, reports and next-day plans. Your admin can view these records.</p>`;
 }
 function renderAuth(){$('#loginForm').classList.add('hide');const box=$('#authBox');box.classList.remove('hide');box.innerHTML=authHtml()}
 async function doAuth(kind){
@@ -685,7 +728,7 @@ function myCharts(){
 /* ---------- admin panel v2: assign work, per-employee fixed work, approvals, attendance ---------- */
 let USER_FIXED=null,ASSIGN=[],ADM_FIXED={},ADM_REQ=[],MY_REQ=[],ADM_ERR='',admLoadAt=0,adTab='overview';
 let AF={emps:[],kind:'DAILY',date:'',start:'',dl:'',dlt:'',note:'',drafts:[],src:''},AL={f:'open',emp:'all'},AT={from:'',to:'',emp:'all',dept:'All'},FX={emp:'',draft:null,for:null,dirty:false};
-function confFrom(o){return {templates:Array.isArray(o.templates)?o.templates:[],eodTime:o.eod_time||'20:00',workingDays:Array.isArray(o.working_days)&&o.working_days.length?o.working_days:[1,2,3,4,5,6],officeStart:o.office_start||'09:30',teamGoal:o.team_goal||null,taskTemplates:Array.isArray(o.task_templates)?o.task_templates:[]}}
+function confFrom(o){return {templates:Array.isArray(o.templates)?o.templates:[],eodTime:o.eod_time||'20:00',workingDays:Array.isArray(o.working_days)&&o.working_days.length?o.working_days:[1,2,3,4,5,6],officeStart:o.office_start||'09:30',teamGoal:o.team_goal||null,switchCost:o.switch_cost??100,taskTemplates:Array.isArray(o.task_templates)?o.task_templates:[]}}
 const nowIso=()=>new Date().toISOString();
 const empName=id=>EMPS[id]?.profile?.name||(id===SUID?S.profile?.name:'')||'Employee';
 async function loadMyFixed(){if(!sb||!SUID)return;try{const {data,error}=await sb.from('employee_settings').select('fixed_templates').eq('user_id',SUID).maybeSingle();if(error)return;USER_FIXED=data&&Array.isArray(data.fixed_templates)&&data.fixed_templates.length?data.fixed_templates:null}catch(e){}}
@@ -707,7 +750,7 @@ async function syncAssign(){
   });
   if(closeMissed())ch=true;
   if(fresh.length){const body=fresh.length===1?`"${fresh[0].title}" was added to your list.`:`${fresh.length} new tasks were added to your list.`;
-    S.notifs.push({id:uid(),at:now(),kind:'assign',title:'New work from admin',body,taskIds:fresh.map(t=>t.id),read:false});toast('New work from admin added to your list');deviceNotify('WorkQuest – New work assigned',body)}
+    S.notifs.push({id:uid(),at:now(),kind:'assign',title:'New work from admin',body,taskIds:fresh.map(t=>t.id),read:false});toast('New work from admin added to your list');deviceNotify('TBC – New work assigned',body)}
   if(ch){save();render()}
 }
 async function loadAdminData(force){
@@ -800,7 +843,7 @@ function myRequestsHtml(){
 
 /* admin tabs */
 function adminAssign(){
-  if(!isSupa())return '<section class="card"><p class="mut">Assigning work needs the hosted WorkQuest app (sign in with email).</p></section>';
+  if(!isSupa())return '<section class="card"><p class="mut">Assigning work needs the hosted TBC app (sign in with email).</p></section>';
   const E=empList(),k=today();if(!AF.date)AF.date=k;if(!AF.start)AF.start=k;
   const isOpenA=a=>a.status==='active'&&!/^(Done|Missed|Cancelled)/.test(aStatus(a)[0]);
   const list=ASSIGN.filter(a=>AL.emp==='all'||a.user_id===AL.emp).filter(a=>{const s=aStatus(a)[0];return AL.f==='all'||(AL.f==='open'&&isOpenA(a))||(AL.f==='nodl'&&a.kind==='WEEKLY'&&!a.deadline&&isOpenA(a))||(AL.f==='done'&&/^Done/.test(s))||(AL.f==='missed'&&/^(Missed|Overdue)/.test(s))});
@@ -891,10 +934,10 @@ function attendanceXlsx(){
   const s2=daily.slice().reverse().map(({e,k,d})=>({Date:fD(k),...P(e),Login:fT(d.login),Logout:d.logout?fT(d.logout):'NOT RECORDED','Gross (h)':hrs(grossMs(d)),'Breaks':d.breaks.length,'Break (h)':hrs(breakMs(d)),'Tea breaks':teaOf(d).length,'Tea break times':teaText(d),'Net (h)':hrs(netMs(d)),Late:isLate(d)?'Yes':'No',Status:d.logout?(d.status||'Present'):(k===today()?'Working':'Incomplete')}));
   const s3=[];daily.slice().reverse().forEach(({e,k,d})=>d.breaks.forEach(b=>s3.push({Date:fD(k),Employee:e.st.profile.name,Type:b.type,Start:fT(b.start),End:b.end?fT(b.end):'Open',Minutes:Math.round(((b.end||d.logout||now())-b.start)/6e4),Remarks:b.remarks||''})));
   const s4=[];sum.forEach(x=>x.offs.forEach(({k,o})=>s4.push({Date:fD(k),...P(x.e),Status:o?(o.type==='holiday'?'Holiday':'Leave'):'Absent',Detail:o?o.label:'No login on a working day'})));s4.sort((a,b)=>a.Date.split('/').reverse().join('').localeCompare(b.Date.split('/').reverse().join('')));
-  saveWorkbook(`WorkQuest_Attendance_${AT.from}_to_${AT.to}.xlsx`,[['Payroll Summary',s1],['Daily Attendance',s2],['Break Log',s3],['Leave Holidays Absent',s4]]);
+  saveWorkbook(`TBC_Attendance_${AT.from}_to_${AT.to}.xlsx`,[['Payroll Summary',s1],['Daily Attendance',s2],['Break Log',s3],['Leave Holidays Absent',s4]]);
 }
 function adminFixed(){
-  if(!isSupa())return '<section class="card"><p class="mut">Per-employee fixed work needs the hosted WorkQuest app (sign in with email).</p></section>';
+  if(!isSupa())return '<section class="card"><p class="mut">Per-employee fixed work needs the hosted TBC app (sign in with email).</p></section>';
   const E=empList();if(!FX.emp&&E.length)FX.emp=E[0].key;if(!FX.emp)return '<div class="empty">No employees yet.</div>';
   const custom=ADM_FIXED[FX.emp];
   if(!FX.draft||FX.for!==FX.emp){FX.draft=JSON.parse(JSON.stringify(custom||companyOrg().templates));FX.for=FX.emp;FX.dirty=false}
@@ -933,7 +976,7 @@ async function decideReq(id,ok){
   if(ok)fin('');else dialog(`<h3 style="text-transform:none;font-size:20px">Reject request</h3><label for="rjN">Note for ${esc(empName(r.user_id))} (optional)</label><input id="rjN">`,f=>{fin(f.querySelector('#rjN').value.trim())},'Reject','a');
 }
 function adminSettings(){
-  return `<section class="card" style="margin-bottom:18px"><div class="row sb"><div><h3>🎯 Team goal</h3><p class="mut" style="margin:4px 0 0">${org().teamGoal&&org().teamGoal.month===today().slice(0,7)?`${esc(org().teamGoal.title)} · target ${org().teamGoal.target}`:'No goal set for this month'}</p></div><button class="btn s g" data-act="goal">Set team goal</button></div></section><div class="grid g2"><div style="display:grid;gap:18px;align-content:start">${templateEditor()}</div>
+  return `<section class="card" style="margin-bottom:18px"><div class="row sb"><div><h3>🎯 Team goal</h3><p class="mut" style="margin:4px 0 0">${org().teamGoal&&org().teamGoal.month===today().slice(0,7)?`${esc(org().teamGoal.title)} · target ${org().teamGoal.target}`:'No goal set for this month'}</p></div><button class="btn s g" data-act="goal">Set team goal</button></div><div class="row sb" style="margin-top:14px;flex-wrap:wrap;gap:8px"><div><b>Buddy change price</b><p class="mut" style="margin:2px 0 0">XP an employee spends to switch to a new buddy</p></div><div class="row" style="gap:6px"><input id="swC" type="number" min="0" max="2000" value="${switchCost()}" style="width:100px" aria-label="Buddy change price in XP"><button class="btn s" data-act="swsave">Save</button></div></div></section><div class="grid g2"><div style="display:grid;gap:18px;align-content:start">${templateEditor()}</div>
   <div style="display:grid;gap:18px;align-content:start"><section class="card"><h3>Attendance &amp; payroll</h3><label for="oOff">Office start time (for late logins)</label><input type="time" id="oOff" value="${companyOrg().officeStart}"><p class="mut">Payroll rules (pay per day or hour, late deductions, overtime) come in the next stage. The attendance Excel already has everything they will need.</p></section>
   <section class="card"><h3>Full company export</h3><p class="mut">All sheets (attendance, breaks, fixed and variable tasks, timeline, summary, next-day lists) for any period.</p><a class="btn g" href="#adminexport">Open company export</a></section></div></div>`;
 }
@@ -991,7 +1034,7 @@ function removeLeave(id,label){ask('Remove this entry?',label,()=>sb.from('leave
 const lvRange=l=>l.date_from===l.date_to?fD(l.date_from):`${fD(l.date_from)} – ${fD(l.date_to)}`;
 function workDaysBetween(a,b){let n=0;daysIn(a,b).forEach(k=>{if(isWorkDay(k))n++});return n}
 function viewLeave(){
-  if(!isSupa())return '<h2>Leave</h2><section class="card" style="margin-top:16px"><p class="mut">Leave requests need the hosted WorkQuest app (sign in with email).</p></section>';
+  if(!isSupa())return '<h2>Leave</h2><section class="card" style="margin-top:16px"><p class="mut">Leave requests need the hosted TBC app (sign in with email).</p></section>';
   const mine=LEAVES.filter(l=>l.user_id===SUID).sort((a,b)=>b.date_from.localeCompare(a.date_from));const hol=LEAVES.filter(l=>l.user_id==null&&l.date_to>=today());
   const st=l=>l.status==='approved'?'<span class="st-ok">Approved</span>':l.status==='rejected'?'<span class="st-no">Not approved</span>':'<span class="st-pend">Waiting for approval</span>';
   return `<div class="row sb" style="margin-bottom:16px"><h2>Leave &amp; holidays</h2><button class="btn g" data-act="lvapply">Apply for leave</button></div>
@@ -1048,7 +1091,7 @@ function weeklySummary(){
     tP+=p;tL+=lv;tA+=ab;tLate+=late;tNet+=net;tT+=T.length;tD+=dn;tMiss+=ms;tR+=r;tLists+=li;
     const pc=st.xp.filter(x=>x.why==='Pending cleared'&&dkey(x.at)>=a&&dkey(x.at)<=b).length;
     return `• ${st.profile.name} – ${p} day${p===1?'':'s'}, ${Math.round(net/36e5*10)/10}h, tasks ${dn}/${T.length}, pending cleared ${pc}, still pending ${pendingList(st).length}, reports ${r}/${p}, lists ${li}/${p}${late?`, late ${late}`:''}${lv?`, leave ${lv}`:''}${ab?`, absent ${ab}`:''}`});
-  return `WorkQuest weekly summary\n${fD(a)} – ${fD(b)}\n\nTeam: ${L.length} employee${L.length===1?'':'s'}\nAttendance: ${tP} days present · ${tL} leave/holiday · ${tA} absent · ${tLate} late logins\nHours: ${Math.round(tNet/36e5)}h net${tP?` (avg ${fDur(tNet/tP)} per day)`:''}\nTasks: ${tD}/${tT} completed${tT?` (${Math.round(tD/tT*100)}%)`:''}${tMiss?` · ${tMiss} missed`:''}\nDaily reports: ${tR}/${tP} · To-do lists: ${tLists}/${tP}\n\nBy employee:\n${lines.join('\n')}`;
+  return `TBC weekly summary\n${fD(a)} – ${fD(b)}\n\nTeam: ${L.length} employee${L.length===1?'':'s'}\nAttendance: ${tP} days present · ${tL} leave/holiday · ${tA} absent · ${tLate} late logins\nHours: ${Math.round(tNet/36e5)}h net${tP?` (avg ${fDur(tNet/tP)} per day)`:''}\nTasks: ${tD}/${tT} completed${tT?` (${Math.round(tD/tT*100)}%)`:''}${tMiss?` · ${tMiss} missed`:''}\nDaily reports: ${tR}/${tP} · To-do lists: ${tLists}/${tP}\n\nBy employee:\n${lines.join('\n')}`;
 }
 function showWeekly(){
   const txt=weeklySummary();
@@ -1063,7 +1106,7 @@ function weekEnd(){let k=today();const w=wday(k);k=addDays(k,(6-w+7)%7);let g=0;
 function dueKey(a){return a.kind==='DAILY'?a.start_date:(a.deadline||null)}
 function stColor(s){return /^Done/.test(s)?CH.good:/^(Missed|Overdue)/.test(s)?CH.crit:/^(In progress|Started)/.test(s)?CH.blue:/^(Cancelled|Scheduled|Not seen)/.test(s)?CH.grey:CH.warn}
 function adminTimeline(){
-  if(!isSupa())return '<section class="card"><p class="mut">Allotting work needs the hosted WorkQuest app (sign in with email).</p></section>';
+  if(!isSupa())return '<section class="card"><p class="mut">Allotting work needs the hosted TBC app (sign in with email).</p></section>';
   const E=empList(),t=today();if(!CAL.ym)CAL.ym=t.slice(0,7);
   const wk=weekEnd();
   const bar=`<section class="card"><h3>Allot a task</h3>
@@ -1111,7 +1154,7 @@ async function quickAllot(titles,src){
 }
 
 /* fixed work from a sheet */
-function fixedTemplateXlsx(){saveWorkbook('WorkQuest_Fixed_Work_Template.xlsx',[['Fixed work',[{Task:'Check company WhatsApp groups',Employee:'All'},{Task:'Update the sales tracker',Employee:'TAT-002'},{Task:'Post on Instagram',Employee:'Ravi Patel'}]]])}
+function fixedTemplateXlsx(){saveWorkbook('TBC_Fixed_Work_Template.xlsx',[['Fixed work',[{Task:'Check company WhatsApp groups',Employee:'All'},{Task:'Update the sales tracker',Employee:'TAT-002'},{Task:'Post on Instagram',Employee:'Ravi Patel'}]]])}
 function matchEmp(v){const s=String(v||'').trim().toLowerCase();if(!s||s==='all'||s==='everyone')return '__all';const e=empList().find(e=>[e.st.profile.name,e.st.profile.empId,e.st.profile.email].filter(Boolean).some(x=>String(x).trim().toLowerCase()===s));return e?e.key:null}
 async function fixedSheet(file){
   if(!file)return;if(!window.XLSX)return toast('The Excel tool is still loading. Try again in a moment.');
@@ -1135,8 +1178,8 @@ async function fixedSheet(file){
 }
 
 /* ---------- buddy (personal pet) ---------- */
-const PET_TYPES=[['cat','Cat','🐱'],['dog','Puppy','🐶'],['bunny','Bunny','🐰'],['hamster','Hamster','🐹'],['bear','Bear','🐻'],['panda','Panda','🐼'],['fox','Fox','🦊'],['axolotl','Axolotl','🦎'],['penguin','Penguin','🐧'],['owl','Owl','🦉']];
-const PET_COLORS=['#f5a33b','#ffd27a','#c98a4b','#8a5a3c','#f7f3ee','#b8bcc6','#4a4a55','#f9b4cf','#ff8f80','#a8e6cf','#9fd3ff','#c7b3ff'];
+const PET_TYPES=[['cat','Cat','🐱'],['dog','Puppy','🐶'],['bunny','Bunny','🐰'],['hamster','Hamster','🐹'],['bear','Bear','🐻'],['panda','Panda','🐼'],['fox','Fox','🦊'],['axolotl','Axolotl','🦎'],['crab','Crab','🦀'],['pony','Pony','🐴'],['penguin','Penguin','🐧'],['owl','Owl','🦉']];
+const PET_COLORS=['#f5a33b','#ffd27a','#c98a4b','#8a5a3c','#f7f3ee','#ffffff','#f3e6cf','#b8bcc6','#4a4a55','#26262e','#f9b4cf','#ff8f80','#e0563a','#a8e6cf','#2f7d55','#9fd3ff','#3d6fd8','#1f3f8f','#c7b3ff','#6b4fd8'];
 const PET_DEF_COLOR={cat:'#f5a33b',dog:'#c98a4b',bunny:'#f7f3ee',hamster:'#f2b46b',bear:'#a8714a',panda:'#f7f3ee',fox:'#f08a3c',axolotl:'#f9b4cf',penguin:'#3b3f5c',owl:'#a07850',photo:'#00a888'};
 const SHOP=[
  {id:'party',slot:'hat',name:'Party hat',cost:60},{id:'flower',slot:'hat',name:'Flower',cost:50},{id:'bow',slot:'hat',name:'Hair bow',cost:60},{id:'cap',slot:'hat',name:'Cap',cost:80},
@@ -1148,10 +1191,11 @@ const FOOD=[{id:'apple',name:'Apple',e:'🍎',cost:8,fill:15},{id:'cookie',name:
 const MOOD_LABEL={happy:'Happy',excited:'Excited',love:'In love',hungry:'Hungry',sleepy:'Sleepy',sad:'Worried',angry:'Angry'};
 const MOOD_EMOJI={happy:'😊',excited:'🤩',love:'😍',hungry:'🤤',sleepy:'😴',sad:'🥺',angry:'😤'};
 const PO='#2a2438';
+const EYE_IRIS={crab:'#3d2a6b',pony:'#7a4a2a',dragon:'#c98a14',dino:'#2f6f8f',critter:'#7a3fbf',unicorn:'#c0477f',fox:'#8a4a12',cat:'#6b4a12',screenbot:'#1f6fb8',domebot:'#1f6fb8',wheelbot:'#1f6fb8',propbot:'#1f6fb8',chefbot:'#1f6fb8',ghost:'#3d3a6b'};
 function pet(){return S.pet||null}
 function petNew(){return{type:'cat',name:'Kiku',color:PET_DEF_COLOR.cat,img:null,worn:{},owned:[],spent:0,log:[],full:70,fullAt:now(),createdAt:now(),cheerAt:0,feedAt:0,angryUntil:0,show:true,style:'cute',mute:false}}
 const petEmoji=p=>p?.type==='photo'?'⭐':(PET_TYPES.find(x=>x[0]===p?.type)||[0,0,'🐾'])[2];
-const xpBalance=()=>Math.max(0,xpTotal()-(S.pet?.spent||0));
+const xpBalance=()=>Math.max(0,xpTotal()+(S.bonusXP||0)-(S.pet?.spent||0));
 function petFull(p=pet()){if(!p)return 100;return Math.max(0,Math.min(100,(p.full??70)-(now()-(p.fullAt||now()))/36e5*4))}
 function pendingCount(){try{return openToday().length}catch(e){return 0}}
 let REACT={mood:null,until:0};
@@ -1195,7 +1239,7 @@ function petSVG(p,mood,size){
   const T=p.type,c=p.color||PET_DEF_COLOR[T]||'#f5a33b',dk=shade(c,-.25),lt=shade(c,.6),cream='#fff6ea',pink='#ff9fb8',O=PO;
   const st=(w=3.2)=>`stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   const dark=lum(c)<.38;
-  const EX=T==='axolotl'?16:14,EY=58,EL=[60-EX,EY],ER=[60+EX,EY];
+  const EX=T==='axolotl'||T==='crab'?16:14,EY=T==='crab'?40:T==='pony'?50:58,EL=[60-EX,EY],ER=[60+EX,EY],CY=T==='crab'?88:T==='pony'?62:67;
   let tail='',ears='',earsFront='',body='',head='',marks='',extra='';
   // tails (behind)
   if(T==='cat')tail=`<path class="ptail" d="M80 106 Q104 106 101 84 Q99 74 105 68" fill="none" stroke="${O}" stroke-width="11" stroke-linecap="round"/><path class="ptail" d="M80 106 Q104 106 101 84 Q99 74 105 68" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
@@ -1219,9 +1263,10 @@ function petSVG(p,mood,size){
   if(T==='penguin')body+=`<path d="M45 112 Q42 88 60 86 Q78 88 75 112Z" fill="#fff"/><ellipse cx="36" cy="98" rx="5" ry="11" transform="rotate(18 36 98)" fill="${c}" ${st(2.6)}/><ellipse cx="84" cy="98" rx="5" ry="11" transform="rotate(-18 84 98)" fill="${c}" ${st(2.6)}/>`;
   else if(T==='owl')body+=`<ellipse cx="60" cy="100" rx="13" ry="11" fill="${lt}"/><path d="M54 96 q3 3 6 0 q3 3 6 0 M54 103 q3 3 6 0 q3 3 6 0" fill="none" stroke="${dk}" stroke-width="1.6"/><ellipse cx="38" cy="98" rx="6" ry="12" transform="rotate(14 38 98)" fill="${dk}" ${st(2.6)}/><ellipse cx="82" cy="98" rx="6" ry="12" transform="rotate(-14 82 98)" fill="${dk}" ${st(2.6)}/>`;
   else body+=`<ellipse cx="60" cy="101" rx="13" ry="10" fill="${['dog','cat','fox','hamster'].includes(T)?cream:lt}"/><path d="M44 92 Q42 100 47 105 M76 92 Q78 100 73 105" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
-  const feetC=T==='penguin'||T==='owl'?'#f6a531':T==='panda'?'#34323e':c;
+  const beans=x=>T==='penguin'||T==='owl'?'':`<g fill="${lum(c)<.38?'#ffb3c6':'#ff9fb8'}" opacity=".85"><ellipse cx="${x}" cy="114.5" rx="2.6" ry="1.8"/><circle cx="${x-4}" cy="111.3" r="1.1"/><circle cx="${x}" cy="110.4" r="1.1"/><circle cx="${x+4}" cy="111.3" r="1.1"/></g>`;
+  const feetC=T==='penguin'||T==='owl'?'#f6a531':T==='panda'?'#34323e':T==='pony'?'#8a6a5a':c;
   body=capeBack(p)+body+bodyWear(p,id);
-  body+=`<g class="pfeet"><ellipse class="pfl" cx="49" cy="113" rx="8.5" ry="5.5" fill="${feetC}" ${st(2.8)}/><ellipse class="pfr" cx="71" cy="113" rx="8.5" ry="5.5" fill="${feetC}" ${st(2.8)}/></g>`;
+  body+=`<g class="pfeet"><g class="pfl"><ellipse cx="49" cy="113" rx="8.5" ry="5.5" fill="${feetC}" ${st(2.8)}/>${beans(49)}</g><g class="pfr"><ellipse cx="71" cy="113" rx="8.5" ry="5.5" fill="${feetC}" ${st(2.8)}/>${beans(71)}</g></g>`;
   // head
   head=`<ellipse cx="60" cy="56" rx="${T==='axolotl'?36:35}" ry="29" fill="${c}" ${st()}/>`;
   if(T==='cat')marks=`<path d="M54 30 L54 36 M60 28.5 L60 35 M66 30 L66 36" stroke="${dk}" stroke-width="3" stroke-linecap="round"/><ellipse cx="60" cy="69" rx="12" ry="8" fill="${cream}"/>`;
@@ -1233,9 +1278,10 @@ function petSVG(p,mood,size){
   if(T==='owl')marks=`<circle cx="${EL[0]}" cy="${EY}" r="12" fill="${lt}"/><circle cx="${ER[0]}" cy="${EY}" r="12" fill="${lt}"/>`;
   if(T==='penguin')marks=`<path d="M60 44 Q50 32 40 40 Q30 52 36 68 Q46 82 60 80 Q74 82 84 68 Q90 52 80 40 Q70 32 60 44Z" fill="#fff"/>`;
   if(T==='dog')earsFront=`<path d="M31 34 Q15 38 17 62 Q21 73 32 65 Q34 50 41 35Z" fill="${dk}" ${st()}/><path d="M89 34 Q105 38 103 62 Q99 73 88 65 Q86 50 79 35Z" fill="${dk}" ${st()}/>`;
+  {const X=EXTRA_PARTS[T]&&EXTRA_PARTS[T]({c,dk,lt,cream,pink,st,O});if(X){if(X.tail!=null)tail=X.tail;if(X.ears!=null)ears=X.ears;if(X.marks!=null)marks=X.marks;if(X.head!=null)head=X.head;if(X.body!=null)body=capeBack(p)+X.body+(X.robot?'':bodyWear(p,id));if(X.bodyX)body+=X.bodyX}}
   // eyes
   const sclera=(dark&&!['penguin','owl'].includes(T))||T==='panda';
-  const eyeO=([x,y],s=1)=>`${sclera?`<circle cx="${x}" cy="${y}" r="${7*s}" fill="#fff"/>`:''}<ellipse cx="${x}" cy="${y}" rx="${4.6*s}" ry="${5.6*s}" fill="${O}"/><circle cx="${x+1.7*s}" cy="${y-2.1*s}" r="${2*s}" fill="#fff"/><circle cx="${x-1.5*s}" cy="${y+2*s}" r="${.95*s}" fill="#fff"/>`;
+  const eyeO=([x,y],s=1)=>`${sclera?`<circle cx="${x}" cy="${y}" r="${7*s}" fill="#fff"/>`:''}<ellipse cx="${x}" cy="${y}" rx="${5.3*s}" ry="${6.4*s}" fill="${O}"/><ellipse cx="${x}" cy="${y+2*s}" rx="${3.7*s}" ry="${3.3*s}" fill="${EYE_IRIS[T]||'#54497e'}" opacity=".95"/><circle cx="${x+1.9*s}" cy="${y-2.5*s}" r="${2.4*s}" fill="#fff"/><circle cx="${x-1.9*s}" cy="${y+2.4*s}" r="${1.1*s}" fill="#fff"/><circle cx="${x+2.4*s}" cy="${y+2.6*s}" r="${.6*s}" fill="#fff" opacity=".9"/>`;
   const lc=sclera&&T==='panda'?'#fff':O;
   const arcUp=([x,y])=>`<path d="M${x-6} ${y+2} Q${x} ${y-6} ${x+6} ${y+2}" stroke="${lc}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
   const arcDn=([x,y])=>`<path d="M${x-6} ${y} Q${x} ${y+5} ${x+6} ${y}" stroke="${lc}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
@@ -1250,7 +1296,7 @@ function petSVG(p,mood,size){
   else if(['dog','bear','panda','fox'].includes(T))nose=`<ellipse cx="60" cy="64.5" rx="4.4" ry="3.1" fill="${O}"/><ellipse cx="58.8" cy="63.6" rx="1.3" ry=".8" fill="#fff" opacity=".7"/>`;
   else if(T==='owl')nose=`<path d="M56 63 L64 63 L60 71Z" fill="#f6a531" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
   else if(T==='penguin')nose=`<path d="M55 64 Q60 60 65 64 Q60 70 55 64Z" fill="#f6a531" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
-  const mY=T==='owl'||T==='penguin'?74:69;
+  const mY=T==='owl'||T==='penguin'?74:T==='crab'?88:T==='pony'?80:69;
   const wM=['cat','bunny','hamster'].includes(T);
   const M={happy:T==='axolotl'?`<path d="M50 68 Q60 77 70 68" stroke="${O}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`:wM?`<path d="M53 ${mY} Q56.5 ${mY+4} 60 ${mY} Q63.5 ${mY+4} 67 ${mY}" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`:`<path d="M54 ${mY-1} Q60 ${mY+3} 60 ${mY-1} Q60 ${mY+3} 66 ${mY-1}" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M57 ${mY+1} Q60 ${mY+8} 63 ${mY+1}Z" fill="#ff7a93" stroke="${O}" stroke-width="1.6"/>`,
     excited:`<path d="M51 ${mY-2} Q60 ${mY+14} 69 ${mY-2}Z" fill="#8a2a3f" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M55 ${mY+5} Q60 ${mY+10} 65 ${mY+5}" fill="#ff7a93"/>`,
@@ -1260,11 +1306,13 @@ function petSVG(p,mood,size){
     sad:`<path d="M53 ${mY+4} Q60 ${mY-2} 67 ${mY+4}" stroke="${O}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
     angry:`<path d="M52 ${mY+4} Q60 ${mY-3} 68 ${mY+4}Z" fill="#8a2a3f" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M56 ${mY+1} L57.5 ${mY+4} L59 ${mY+1}Z" fill="#fff"/>`}[mood];
   const chk=mood==='angry'?'#ff4b4b':'#ff8fab';
-  const cheeks=T==='photo'?'':`<ellipse cx="${EL[0]-9}" cy="67" rx="5.5" ry="3.2" fill="${chk}" opacity="${mood==='sad'?.35:.6}"/><ellipse cx="${ER[0]+9}" cy="67" rx="5.5" ry="3.2" fill="${chk}" opacity="${mood==='sad'?.35:.6}"/>`;
+  const cheeks=T==='photo'?'':`<ellipse cx="${EL[0]-(T==='crab'?2:9)}" cy="${CY}" rx="5.5" ry="3.2" fill="${chk}" opacity="${mood==='sad'?.35:.6}"/><ellipse cx="${ER[0]+(T==='crab'?2:9)}" cy="${CY}" rx="5.5" ry="3.2" fill="${chk}" opacity="${mood==='sad'?.35:.6}"/>`;
   // photo buddy
   let photo='';
   if(T==='photo'){photo=`<defs><clipPath id="${id}c"><circle cx="60" cy="56" r="31"/></clipPath></defs><circle cx="60" cy="56" r="35" fill="${c}" ${st()}/>${p.img?`<image href="${p.img}" x="29" y="25" width="62" height="62" clip-path="url(#${id}c)" preserveAspectRatio="xMidYMid slice"/>`:`<circle cx="60" cy="56" r="31" fill="#2a3a55"/><text x="60" y="64" font-size="22" text-anchor="middle">📷</text>`}`;head='';ears='';marks='';}
-  const face=T==='photo'?'':marks+cheeks+E+brow+nose+M;
+  const shine=ROBOTS.includes(T)||T==='crab'?'':`<path d="M33 46 Q38 32 52 28" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".4"/><circle cx="30.5" cy="52" r="1.8" fill="#fff" opacity=".4"/>`;
+  const twinkle=['happy','love','excited'].includes(mood)&&T!=='photo'?`<g fill="#fff" opacity=".85"><circle cx="${EL[0]-11}" cy="${CY-2}" r="1"/><circle cx="${ER[0]+11}" cy="${CY-2}" r="1"/></g>`:'';
+  const face=T==='photo'?'':shine+marks+cheeks+twinkle+E+brow+nose+M;
   const fx={angry:`<g class="pfx"><path d="M99 22 l4 -6 M105 26 l6 -2 M101 30 l6 4" stroke="#ff3b3b" stroke-width="3.4" stroke-linecap="round"/><circle cx="15" cy="40" r="5" fill="#fff" opacity=".75"/><circle cx="9" cy="31" r="3.5" fill="#fff" opacity=".6"/></g>`,
     sleepy:`<g class="pfx" font-weight="900" fill="#8ab6f9" stroke="${O}" stroke-width=".8"><text x="92" y="28" font-size="14">z</text><text x="101" y="17" font-size="11">z</text><text x="108" y="8" font-size="8">z</text></g>`,
     love:`<g class="pfx" stroke="${O}" stroke-width="1.2"><path d="M101 26 c-6 -5 -3 -10 0 -6 c3 -4 6 1 0 6Z" fill="#ff4d7d"/><path d="M17 30 c-5 -4 -2.5 -8 0 -5 c2.5 -3 5 1 0 5Z" fill="#ff4d7d"/></g>`,
@@ -1331,7 +1379,7 @@ function roamBounds(){
 }
 function updateBuddy(force){
   const el=$('#roam');if(!el)return;const p=pet();const r=route();
-  const off=!S.profile||!p||p.show===false||r==='buddy'||ROAM.typing;
+  const off=!S.profile||!p||p.show===false||r==='buddy'||(r==='personal'&&PTAB==='buddy')||ROAM.typing;
   if(off){el.classList.add('hide');ROAM.hidden=true;return}
   const b=roamBounds();el.style.bottom=b.bottom+'px';
   if(ROAM.hidden){ROAM.hidden=false;el.classList.remove('hide');if(ROAM.x<0)ROAM.x=b.max;roamPlace(true)}
@@ -1394,7 +1442,7 @@ function awayWatch(hidden){
 }
 function showBuddyPop(h,body){
   const el=$('#remind');const p=pet();
-  el.innerHTML=`<div class="budpop"><div class="budpopf">${petHtml(p,petMood(),84)}</div><div><div class="k" style="color:var(--amber)">${petEmoji(p)} ${esc(p.name)} · WorkQuest buddy</div><h3>${esc(h)}</h3><p class="mut" style="margin:0 0 12px">${esc(body)}</p>
+  el.innerHTML=`<div class="budpop"><div class="budpopf">${petHtml(p,petMood(),84)}</div><div><div class="k" style="color:var(--amber)">${petEmoji(p)} ${esc(p.name)} · TBC buddy</div><h3>${esc(h)}</h3><p class="mut" style="margin:0 0 12px">${esc(body)}</p>
    <div class="row"><a class="btn g s" href="#tasks" data-rx>Open my tasks</a><button class="btn s ghost" data-rx>I'm back!</button></div></div></div>`;
   el.classList.remove('hide');pixelize();
 }
@@ -1402,7 +1450,7 @@ function showBuddyPop(h,body){
 let BTAB='food';
 function viewBuddy(){
   if(!S.pet)return`<h2>Meet your buddy</h2><p class="mut" style="margin:6px 0 18px">Pick a little companion. It walks around your pages, cheers you on, gets hungry, and gets angry when work is waiting. Only you see your buddy.</p>
-   <div class="pickg">${PET_TYPES.map(([t,l],i)=>`<button class="picki" data-pick="${t}" style="--tb:${['#ff8f80','#a8e6cf','#9fd3ff','#ffd27a','#c7b3ff','#ffb8d1','#ffc48a','#b8f0e6','#cfe3ff','#e6d3b3'][i]}">${petSVG({...petNew(),type:t,color:PET_DEF_COLOR[t],name:l},['happy','excited','love','happy','excited','happy','love','happy','excited','happy'][i],104)}<b>${l}</b></button>`).join('')}</div>`;
+   ${['Animals','Creatures','Robots'].map(g=>`<h3 style="margin:18px 0 10px">${g}</h3><div class="pickg">${PET_TYPES.filter(x=>x[3]===g).map(([t,l],i)=>`<button class="picki" data-pick="${t}" style="--tb:${['#ff8f80','#a8e6cf','#9fd3ff','#ffd27a','#c7b3ff','#ffb8d1','#ffc48a','#b8f0e6','#cfe3ff','#e6d3b3'][(i+g.length)%10]}">${petSVG({...petNew(),type:t,color:PET_DEF_COLOR[t],name:l},['happy','excited','love','happy','excited'][i%5],104)}<b>${l}</b></button>`).join('')}</div>`).join('')}<p class="mut" style="margin-top:12px">Your first buddy is free. Changing to another one later costs ${switchCost()} XP.</p>`;
   const p=S.pet,m=petMood(),full=Math.round(petFull()),earned=xpTotal(),bal=xpBalance();
   const acts=[['food','🍪','Feed'],['shop','👕','Wardrobe'],['look','🎨','Customize'],['nudge','🔔','Reminders']];
   return`<div class="row sb" style="align-items:flex-end;flex-wrap:wrap;gap:8px"><div><h2>${esc(p.name)}</h2><p class="mut" style="margin-top:2px">${MOOD_EMOJI[m]} ${MOOD_LABEL[m]} · Level ${petLevel(p)}${petLevel(p)<5?` · ${5-petCare(p)%5} more treats or outfits to Level ${petLevel(p)+1}`:' · max level ✨'} · Tap the head to pat, the tummy to tickle</p></div><span class="xpchip">⭐ ${bal} XP to spend</span></div>
@@ -1423,19 +1471,20 @@ function budFood(){const bal=xpBalance();
 function budLook(){const p=S.pet;
   return`<section class="card"><h3>Name</h3><div class="row" style="margin-top:8px"><input id="budName" value="${esc(p.name)}" maxlength="16" style="flex:1"><button class="btn g s" data-act="budname">Save</button></div>
    <h3 style="margin-top:18px">Look</h3><div class="row" style="gap:8px;margin-top:8px"><button class="chip ${p.style!=='pixel'?'on':''}" data-pstyle="cute">Cute</button><button class="chip ${p.style==='pixel'?'on':''}" data-pstyle="pixel">Pixel</button></div>
-   <h3 style="margin-top:18px">Animal</h3><div class="shopg">${PET_TYPES.map(([t,l])=>`<button class="shopi ${p.type===t?'on':''}" data-ptype="${t}">${petHtml({...p,type:t,color:p.type===t?p.color:PET_DEF_COLOR[t],worn:{}},'happy',72)}<b>${l}</b></button>`).join('')}
-    <button class="shopi ${p.type==='photo'?'on':''}" data-act="budphoto">${petHtml({...p,type:'photo',worn:{}},'happy',72)}<b>From a photo</b><span class="mut">Upload an image</span></button></div>
+   <p class="mut" style="margin-top:18px">Change buddy: ${switchCost()} XP for a new one · free to go back to one you've owned. Name, outfits and level stay.</p>
+   ${['Animals','Creatures','Robots'].map(g=>`<h3 style="margin-top:14px">${g}</h3><div class="shopg">${PET_TYPES.filter(x=>x[3]===g).map(([t,l])=>{const own=ownedTypes(p).includes(t);return`<button class="shopi ${p.type===t?'on':''}" data-ptype="${t}">${petHtml({...p,type:t,color:p.type===t?p.color:PET_DEF_COLOR[t],worn:{}},'happy',72)}<b>${l}</b><span class="${p.type===t?'c-g':own?'c-g':xpBalance()<switchCost()?'c-r':'c-a'}">${p.type===t?'Current ✓':own?'Owned · free':switchCost()+' XP'}</span></button>`}).join('')}</div>`).join('')}
+   <h3 style="margin-top:14px">Photo</h3><div class="shopg"><button class="shopi ${p.type==='photo'?'on':''}" data-act="budphoto">${petHtml({...p,type:'photo',worn:{}},'happy',72)}<b>From a photo</b><span class="mut">${ownedTypes(p).includes('photo')?'Owned · free':switchCost()+' XP'}</span></button></div>
    <h3 style="margin-top:18px">Colour</h3><div class="row" style="flex-wrap:wrap;gap:10px;margin-top:8px">${PET_COLORS.map(c=>`<button class="swatch ${p.color===c?'on':''}" data-pcol="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}<button class="chip" data-pcol="def">Original</button></div>
    <label class="row" style="margin-top:18px;gap:10px"><input type="checkbox" id="budShow" ${p.show!==false?'checked':''}> Let ${esc(p.name)} walk around my pages</label>
    <label class="row" style="margin-top:10px;gap:10px"><input type="checkbox" id="budSnd" ${!p.mute?'checked':''}> Sounds</label>
    <input type="file" id="budIn" accept="image/*" hidden></section>`}
 function budNudge(){const p=S.pet;const sub=localStorage.getItem('wq_push')==='1';const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
-  return`<section class="card" style="margin-bottom:14px"><h3>Away-from-work reminder</h3><p class="mut" style="margin-top:6px">When you're logged in with tasks pending and you leave WorkQuest for 30 minutes or more, ${esc(p.name)} gets angry and sends a nudge.</p>
+  return`<section class="card" style="margin-bottom:14px"><h3>Away-from-work reminder</h3><p class="mut" style="margin-top:6px">When you're logged in with tasks pending and you leave TBC for 30 minutes or more, ${esc(p.name)} gets angry and sends a nudge.</p>
    <div class="row sb" style="margin-top:12px"><span>${sub?'✅ Phone nudges are on for this phone':'Phone nudges are off on this phone'}</span>${sub?'<button class="btn s ghost" data-act="pushoff">Turn off</button>':'<button class="btn g s" data-act="pushon">Turn on phone nudges</button>'}</div>
-   ${ios?'<p class="mut" style="margin-top:8px">iPhone: works only when WorkQuest is added to the Home Screen, on iOS 16.4 or later.</p>':''}</section>
+   ${ios?'<p class="mut" style="margin-top:8px">iPhone: works only when TBC is added to the Home Screen, on iOS 16.4 or later.</p>':''}</section>
    <section class="card"><h3>Instagram guard (optional)</h3><p class="mut" style="margin-top:6px">Phones don't let apps see time spent in other apps, so set this up once on your phone:</p>
    <p style="margin-top:10px"><b>iPhone</b></p><ol class="mut steps"><li>Settings → Screen Time → App Limits → Add Limit → Social → Instagram → 30 min.</li><li>Shortcuts app → Automation → New → App → Instagram → "Is Opened" → Run Immediately.</li><li>Add action "Show Notification": <i>${esc(p.name)} is watching 👀 Back to work after this!</i></li></ol>
-   <p style="margin-top:10px"><b>Android</b></p><ol class="mut steps"><li>Settings → Digital Wellbeing → Dashboard → Instagram → App timer → 30 min.</li><li>When the timer ends, Instagram pauses for the day. Open WorkQuest and ${esc(p.name)} will be waiting.</li></ol></section>`}
+   <p style="margin-top:10px"><b>Android</b></p><ol class="mut steps"><li>Settings → Digital Wellbeing → Dashboard → Instagram → App timer → 30 min.</li><li>When the timer ends, Instagram pauses for the day. Open TBC and ${esc(p.name)} will be waiting.</li></ol></section>`}
 function budSpend(cost,item,after){
   if(xpBalance()<cost){toast(`Not enough XP. You need ${cost-xpBalance()} more.`);return false}
   const p=S.pet;const lv0=petLevel(p);p.spent=(p.spent||0)+cost;p.log=(p.log||[]).concat({item,cost,at:now()}).slice(-60);after(p);save();checkLevelUp(lv0);return true;
@@ -1456,7 +1505,7 @@ function budPhoto(file){
   if(!file)return;const img=new Image();const u=URL.createObjectURL(file);
   img.onload=()=>{const s=Math.min(img.width,img.height),cv=document.createElement('canvas');cv.width=cv.height=160;const x=cv.getContext('2d');
     x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);URL.revokeObjectURL(u);
-    S.pet.img=cv.toDataURL('image/jpeg',.82);S.pet.type='photo';delete S.pet.worn.eyes;save();render();toast('Your photo buddy is ready!')};
+    switchPet('photo',cv.toDataURL('image/jpeg',.82))};
   img.onerror=()=>toast('Could not read that image');img.src=u;
 }
 /* phone nudges (web push) */
@@ -1464,8 +1513,8 @@ const b64u=s=>{const p='='.repeat((4-s.length%4)%4);const r=atob((s+p).replace(/
 async function pushOn(){
   try{
     if(!isSupa())return toast('Sign in with your account first');
-    if(!('serviceWorker' in navigator)||!('PushManager' in window))return toast(/iPhone|iPad/.test(navigator.userAgent)?'Add WorkQuest to your Home Screen first (iOS 16.4+)':'This browser does not support phone nudges');
-    const perm=await Notification.requestPermission();if(perm!=='granted')return toast('Notifications are blocked for WorkQuest');
+    if(!('serviceWorker' in navigator)||!('PushManager' in window))return toast(/iPhone|iPad/.test(navigator.userAgent)?'Add TBC to your Home Screen first (iOS 16.4+)':'This browser does not support phone nudges');
+    const perm=await Notification.requestPermission();if(perm!=='granted')return toast('Notifications are blocked for TBC');
     const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
     if(!s){const {data:vk,error:ve}=await sb.rpc('vapid_public');if(ve||!vk)return toast(ve&&/vapid_public|schema cache|function/i.test(ve.message)?'Run database update v4 first':'Phone nudges are not ready on the server yet');s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(vk)})}
     const j=s.toJSON();
@@ -1592,7 +1641,7 @@ function backlogTick(){
   const body=`Oldest from ${fD(originOf(L[0]))} (${age} day${age===1?'':'s'})${hi?` · ${hi} high priority`:''}. Clearing one gives +20 XP.`;
   const n={id:uid(),at:now(),kind:'backlog',title,body,taskIds:L.map(t=>t.id),read:false};
   S.notifs.push(n);if(S.notifs.length>200)S.notifs=S.notifs.slice(-200);st.nextBk=now()+st.interval*6e4*2;save();
-  if(st.channel!=='device')showRemind(n);if(st.channel!=='inapp')deviceNotify(`WorkQuest – ${title}`,body);render();
+  if(st.channel!=='device')showRemind(n);if(st.channel!=='inapp')deviceNotify(`TBC – ${title}`,body);render();
 }
 
 /* badges */
@@ -1729,12 +1778,12 @@ function reportCard(uid){
   const reps=st.reports.filter(r=>r.date>=a).length;const xp=st.xp.filter(x=>dkey(x.at)>=a).reduce((s,x)=>s+x.pts,0);
   const moods=days.map(k=>st.days[k]?.mood).filter(m=>m!=null);const mAvg=moods.length?MOODS[Math.round(moods.reduce((s,m)=>s+m,0)/moods.length)]:null;
   const row=(l,v)=>`<tr><td>${l}</td><td style="text-align:right;font-weight:700">${v}</td></tr>`;
-  const pa=$('#printArea');pa.innerHTML=`<div class="rc"><div class="rch"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#555">WorkQuest · Monthly report card</div><h1>${esc(st.profile.name)}</h1><div>${esc([st.profile.empId,st.profile.designation,st.profile.department].filter(Boolean).join(' · '))}</div></div><div style="text-align:right"><b style="font-size:20px">${fMonth(a)}</b><div style="font-size:12px;color:#555">Up to ${fD(today())}</div></div></div>
+  const pa=$('#printArea');pa.innerHTML=`<div class="rc"><div class="rch"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#555">TBC · Monthly report card</div><h1>${esc(st.profile.name)}</h1><div>${esc([st.profile.empId,st.profile.designation,st.profile.department].filter(Boolean).join(' · '))}</div></div><div style="text-align:right"><b style="font-size:20px">${fMonth(a)}</b><div style="font-size:12px;color:#555">Up to ${fD(today())}</div></div></div>
    <div class="rcg"><div><h2>Attendance</h2><table>${row('Days present',p)}${row('On time / late',`${ontime} / ${late}`)}${row('Leave & holidays',lv)}${row('Absent',ab)}${row('Working hours (net)',Math.round(net/36e5*10)/10+' h')}${row('Break time',fDur(brk))}</table></div>
    <div><h2>Work</h2><table>${row('Tasks completed',`${done.length} / ${T.length}`)}${row('Fixed tasks done',fx.length?Math.round(fxd/fx.length*100)+'%':'—')}${row('Pending cleared',bg.cleared)}${row('Average delay when cleared',avgDelay+' days')}${row('Pending right now',pendingList(st).length)}${row('Daily reports sent',`${reps} / ${p}`)}</table></div></div>
    <div class="rcg"><div><h2>Recognition</h2><table>${row('XP earned this month',xp)}${row('Kudos received',bg.kudos)}${row('Badges',bg.list.map(x=>x[0]+' '+x[1]).join(', ')||'—')}${row('Zero-pending streak now',zeroStreak(st)+' days')}</table></div>
    <div><h2>Wellbeing</h2><table>${row('Mood check-ins',moods.length)}${row('Average mood',mAvg?mAvg[0]+' '+mAvg[1]:'—')}</table></div></div>
-   <p style="font-size:11px;color:#777;margin-top:24px">Generated ${fD(today())} ${fT(now())} from WorkQuest. Payroll rules are not applied on this card.</p></div>`;
+   <p style="font-size:11px;color:#777;margin-top:24px">Generated ${fD(today())} ${fT(now())} from TBC. Payroll rules are not applied on this card.</p></div>`;
   toast('Choose "Save as PDF" in the print window');setTimeout(()=>window.print(),300);
 }
 
@@ -1780,6 +1829,199 @@ const BGS={
  night:{c:'#1f2a55',svg:`<circle cx="320" cy="70" r="30" fill="#fff6c8"/><circle cx="334" cy="62" r="26" fill="#1f2a55"/>${[[40,40],[90,90],[160,30],[230,80],[60,170],[380,150],[140,140],[270,30]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?2:3}" fill="#fff"/>`).join('')}<rect y="240" width="400" height="70" fill="#2b3a6e"/>`},
  rainbow:{c:'#fff3e3',svg:`${['#ff5c5c','#ff9f43','#ffd23f','#4fbf8b','#4f9fe8','#a78bfa'].map((c,i)=>`<path d="M${40+i*14} 260 A${160-i*14} ${160-i*14} 0 0 1 ${360-i*14} 260" fill="none" stroke="${c}" stroke-width="14"/>`).join('')}<g fill="#fff"><circle cx="50" cy="256" r="24"/><circle cx="80" cy="262" r="20"/><circle cx="350" cy="256" r="24"/><circle cx="320" cy="262" r="20"/></g>`}};
 function bgHtml(id){const b=BGS[id];if(!b)return'';return `<svg class="bgsvg" viewBox="0 0 400 310" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${b.svg}</svg>`}
+
+/* ---------- v14: creatures & robots, themes, personal tab (screen time, reading) ---------- */
+PET_TYPES.forEach(x=>x[3]='Animals');
+PET_TYPES.push(['dragon','Baby dragon','🐲','Creatures'],['critter','Space critter','👾','Creatures'],['ghost','Little ghost','👻','Creatures'],['unicorn','Unicorn','🦄','Creatures'],['dino','Baby dino','🦕','Creatures'],
+  ['screenbot','Screen bot','🤖','Robots'],['wheelbot','Wheel bot','🤖','Robots'],['propbot','Propeller bot','🤖','Robots'],['_','_','','_']);PET_TYPES.pop();
+Object.assign(PET_DEF_COLOR,{dragon:'#7ccf8a',critter:'#b9a3ff',ghost:'#f7f3ee',unicorn:'#fff1f6',dino:'#7fd8be',screenbot:'#9fd3ff',domebot:'#c7d2e0',wheelbot:'#ffd27a',propbot:'#ff8f80',chefbot:'#d9e4ef'});
+const ROBOTS=['screenbot','domebot','wheelbot','propbot','chefbot'];
+PET_DEF_COLOR.crab='#e5533d';PET_DEF_COLOR.pony='#fbe0c4';
+const EXTRA_PARTS={
+  dragon:({c,dk,lt,cream,st,O})=>({
+    tail:`<path d="M30 70 Q8 54 12 34 Q22 46 30 44 Q24 58 38 64Z" fill="${dk}" ${st()}/><path d="M90 70 Q112 54 108 34 Q98 46 90 44 Q96 58 82 64Z" fill="${dk}" ${st()}/><path class="ptail" d="M80 106 Q106 110 108 90" fill="none" stroke="${O}" stroke-width="11" stroke-linecap="round"/><path class="ptail" d="M80 106 Q106 110 108 90" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M104 88 l8 -6 l-1 10Z" fill="${cream}" ${st(2)}/>`,
+    ears:`<path d="M40 34 L36 14 L50 28Z" fill="${cream}" ${st(2.6)}/><path d="M80 34 L84 14 L70 28Z" fill="${cream}" ${st(2.6)}/>`,
+    marks:`<path d="M52 32 l4 -7 l4 7 M60 32 l4 -7 l4 7" fill="${dk}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="60" cy="70" rx="14" ry="9" fill="${lt}"/><circle cx="55.5" cy="66" r="1.6" fill="${O}"/><circle cx="64.5" cy="66" r="1.6" fill="${O}"/>`,
+    bodyX:`<path d="M52 92 h16 M51 98 h18 M52 104 h16" stroke="${dk}" stroke-width="2" stroke-linecap="round" opacity=".6"/><path d="M18 40 L24 52 M14 50 L24 58" stroke="${O}" stroke-width="1.6" opacity=".5"/><path d="M102 40 L96 52 M106 50 L96 58" stroke="${O}" stroke-width="1.6" opacity=".5"/><circle cx="44" cy="44" r="2.2" fill="${dk}" opacity=".5"/><circle cx="78" cy="42" r="2.6" fill="${dk}" opacity=".5"/><circle cx="84" cy="50" r="1.6" fill="${dk}" opacity=".5"/>`}),
+  critter:({c,dk,lt,st,O})=>({
+    ears:`<path d="M46 30 Q40 18 34 12" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/><path d="M74 30 Q80 18 86 12" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/><circle class="pfx" cx="33" cy="11" r="5" fill="#ffd23f" ${st(2)}/><circle class="pfx" cx="87" cy="11" r="5" fill="#ff7a93" ${st(2)}/>`,
+    bodyX:`<path d="M57 27 q3 -7 6 0" fill="${c}" stroke="${O}" stroke-width="2"/><circle cx="48" cy="100" r="2.4" fill="${dk}" opacity=".5"/><circle cx="72" cy="104" r="1.8" fill="${dk}" opacity=".5"/>`,
+    marks:`<circle cx="40" cy="42" r="3.5" fill="${dk}" opacity=".55"/><circle cx="84" cy="46" r="2.6" fill="${dk}" opacity=".55"/><circle cx="78" cy="36" r="2" fill="${dk}" opacity=".55"/><ellipse cx="60" cy="70" rx="12" ry="8" fill="${lt}"/>`}),
+  unicorn:({c,lt,st,O})=>({
+    ears:`<path d="M34 40 Q30 20 38 18 Q46 22 52 32Z" fill="${c}" ${st()}/><path d="M86 40 Q90 20 82 18 Q74 22 68 32Z" fill="${c}" ${st()}/>${[['#ff9fb8',30,46],['#ffd27a',27,57],['#a8e6cf',29,68],['#9fd3ff',33,78],['#c7b3ff',90,44],['#ff9fb8',93,55],['#ffd27a',91,66],['#a8e6cf',44,28],['#c7b3ff',76,28]].map(([f,x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="${f}" ${st(2.2)}/>`).join('')}`,
+    marks:`<path d="M55 30 L60 6 L65 30Z" fill="#ffd23f" ${st(2.2)}/><path d="M56.5 24 L63.5 22 M57.5 17 L62.5 15.5" stroke="${O}" stroke-width="1.4"/><ellipse cx="60" cy="70" rx="13" ry="9" fill="#ffe3ee"/><path d="M84 62 l1.5 3 3.3 .5 -2.4 2.3 .6 3.3 -3 -1.6 -3 1.6 .6 -3.3 -2.4 -2.3 3.3 -.5Z" fill="#ffd23f" stroke="${O}" stroke-width="1"/><circle cx="55.5" cy="67" r="1.4" fill="${O}"/><circle cx="64.5" cy="67" r="1.4" fill="${O}"/>`}),
+  dino:({c,dk,lt,cream,st,O})=>({bodyX:`<path d="M52 92 h16 M51 98 h18 M52 104 h16" stroke="${dk}" stroke-width="2" stroke-linecap="round" opacity=".5"/><circle cx="42" cy="44" r="3" fill="${dk}" opacity=".45"/><circle cx="80" cy="40" r="2.2" fill="${dk}" opacity=".45"/><circle cx="86" cy="50" r="1.6" fill="${dk}" opacity=".45"/>`,
+    tail:`<path class="ptail" d="M78 108 Q110 112 112 94 Q100 100 82 98Z" fill="${c}" ${st()}/><path d="M96 101 l4 -7 l3 6Z M88 99 l3 -6 l3 6Z" fill="${dk}" ${st(1.8)}/>`,
+    ears:`${[[44,30],[56,25],[68,25],[80,30]].map(([x,y])=>`<path d="M${x-5} ${y+6} L${x} ${y-6} L${x+5} ${y+6}Z" fill="${dk}" ${st(2.2)}/>`).join('')}`,
+    marks:`<ellipse cx="60" cy="70" rx="13" ry="9" fill="${lt}"/><circle cx="55.5" cy="66" r="1.6" fill="${O}"/><circle cx="64.5" cy="66" r="1.6" fill="${O}"/>`}),
+  ghost:({c,st,O})=>({tail:'',ears:'',body:'',noFeet:true,marks:`<path d="M40 96 q6 4 12 0 M66 98 q6 -4 12 0" fill="none" stroke="#dcd6ea" stroke-width="2" stroke-linecap="round"/><g fill="#b9b1d6" opacity=".7"><circle cx="86" cy="30" r="2"/><circle cx="92" cy="40" r="1.3"/></g>`,
+    head:`<path d="M26 64 Q26 22 60 22 Q94 22 94 64 L94 106 q-8.5 10 -17 0 q-8.5 10 -17 0 q-8.5 10 -17 0 q-8.5 10 -17 0Z" fill="${c}" ${st()}/><ellipse cx="24" cy="80" rx="6" ry="10" transform="rotate(25 24 80)" fill="${c}" ${st(2.6)}/><ellipse cx="96" cy="80" rx="6" ry="10" transform="rotate(-25 96 80)" fill="${c}" ${st(2.6)}/>`}),
+  screenbot:R=>robot(R,{face:`<rect x="32" y="36" width="56" height="42" rx="12" fill="#e9fbff" stroke="${R.O}" stroke-width="2.4"/>`,top:`<path d="M60 26 L60 14" stroke="${R.O}" stroke-width="3"/><circle class="pfx" cx="60" cy="11" r="5" fill="#ffd23f" ${R.st(2)}/>`}),
+  domebot:R=>robot(R,{head:`<ellipse cx="60" cy="58" rx="35" ry="30" fill="${R.c}" ${R.st()}/><path d="M34 46 Q60 18 86 46" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>`,top:`<path d="M52 30 Q46 14 40 10 M68 30 Q74 14 80 10" fill="none" stroke="${R.O}" stroke-width="3" stroke-linecap="round"/><circle class="pfx" cx="39" cy="9" r="4.5" fill="#7fd8be" ${R.st(2)}/><circle class="pfx" cx="81" cy="9" r="4.5" fill="#ff7a93" ${R.st(2)}/>`}),
+  wheelbot:R=>robot(R,{wheel:true,top:`<rect x="54" y="18" width="12" height="9" rx="3" fill="${R.dk}" ${R.st(2)}/>`}),
+  propbot:R=>robot(R,{noFeet:true,top:`<path d="M60 26 L60 14" stroke="${R.O}" stroke-width="3"/><g class="pprop"><rect x="38" y="9" width="44" height="6" rx="3" fill="#dc3c3d" ${R.st(2)}/></g><circle cx="60" cy="12" r="3.5" fill="#ffd23f" ${R.st(1.6)}/>`}),
+  pony:({c,dk,lt,st,O})=>{const m='#f48fb8',m2='#c86fa8',sn=shade(c,.45);
+    return{
+    tail:`<path class="ptail" d="M80 100 Q102 92 110 106 Q112 122 98 120 Q104 112 96 108 Q92 116 86 112 Q92 106 82 106Z" fill="${m}" ${st(2.6)}/><path d="M96 100 Q104 104 104 112" fill="none" stroke="#fff" stroke-width="1.8" opacity=".6"/>`,
+    ears:`<path d="M84 30 Q104 36 102 60 Q98 74 90 78 Q94 62 86 52Z" fill="${m}" ${st(2.6)}/><path d="M92 40 Q99 50 96 62" fill="none" stroke="#fff" stroke-width="1.8" opacity=".55"/><path d="M38 34 Q34 14 44 10 Q50 20 52 30Z" fill="${c}" ${st()}/><path d="M82 34 Q86 14 76 10 Q70 20 68 30Z" fill="${c}" ${st()}/><path d="M42 29 Q40 18 45 16 Q48 22 49 28Z" fill="#ffb3c6"/><path d="M78 29 Q80 18 75 16 Q72 22 71 28Z" fill="#ffb3c6"/>`,
+    head:`<ellipse cx="60" cy="52" rx="31" ry="27" fill="${c}" ${st()}/><ellipse cx="60" cy="75" rx="20" ry="13" fill="${sn}" ${st(2.8)}/>`,
+    marks:`<path d="M40 38 Q44 20 62 21 Q80 22 80 36 Q72 30 66 38 Q62 30 55 38 Q50 30 40 38Z" fill="${m}" ${st(2.4)}/><path d="M50 27 Q58 24 64 26" fill="none" stroke="#fff" stroke-width="1.8" opacity=".6"/><path d="M62 22 Q70 26 72 32" fill="none" stroke="${m2}" stroke-width="1.6" opacity=".7"/><ellipse cx="53" cy="74" rx="2.2" ry="1.6" fill="${O}" opacity=".75"/><ellipse cx="67" cy="74" rx="2.2" ry="1.6" fill="${O}" opacity=".75"/>`}},
+  crab:({c,dk,lt,st,O})=>{
+    const claw=(x,f)=>`<path d="M${x} 90 Q${x+f*14} 84 ${x+f*18} 74" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M${x} 90 Q${x+f*14} 84 ${x+f*18} 74" fill="none" stroke="${dk}" stroke-width="3.5" stroke-linecap="round"/><path d="M${x+f*14} 70 q${f*8} -6 ${f*10} 4 q${-f*6} 2 ${-f*8} -1 q${f*4} 6 ${-f*2} 6Z" fill="${c}" ${st(2.4)}/>`;
+    const legs=[38,48,72,82].map(x=>`<path d="M${x} 104 L${x+(x<60?-5:5)} 116" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M${x} 104 L${x+(x<60?-5:5)} 116" stroke="${dk}" stroke-width="2.2" stroke-linecap="round"/>`).join('');
+    return{tail:'',ears:'',noFeet:true,robot:true,marks:`<path d="M44 76 q4 -4 8 0 M68 76 q4 -4 8 0 M56 72 q4 -4 8 0" fill="none" stroke="${dk}" stroke-width="2" stroke-linecap="round" opacity=".55"/>`,
+      body:`${legs}${claw(34,-1)}${claw(86,1)}<ellipse cx="60" cy="88" rx="31" ry="23" fill="${c}" ${st()}/><path d="M38 80 Q46 70 58 68" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/><g fill="${dk}" opacity=".55"><circle cx="40" cy="96" r="2"/><circle cx="80" cy="96" r="2"/><circle cx="60" cy="104" r="1.6"/></g><path d="M36 100 Q60 112 84 100" fill="none" stroke="${lt}" stroke-width="3" stroke-linecap="round" opacity=".7"/>`,
+      head:`<path d="M50 68 Q46 56 44 50 M70 68 Q74 56 76 50" fill="none" stroke="${O}" stroke-width="6" stroke-linecap="round"/><path d="M50 68 Q46 56 44 50 M70 68 Q74 56 76 50" fill="none" stroke="${dk}" stroke-width="2.6" stroke-linecap="round"/><circle cx="44" cy="40" r="11" fill="#fff" ${st(2.8)}/><circle cx="76" cy="40" r="11" fill="#fff" ${st(2.8)}/>`};
+  },
+  chefbot:R=>robot(R,{head:`<path d="M26 82 Q22 34 60 30 Q98 34 94 82Z" fill="${R.c}" ${R.st()}/><path d="M94 52 Q112 48 112 36 L104 36 Q104 44 94 44" fill="${R.c}" ${R.st(2.6)}/><path d="M42 30 Q60 6 78 30" fill="none" stroke="${R.O}" stroke-width="4" stroke-linecap="round"/>`,top:`<ellipse cx="60" cy="30" rx="18" ry="5" fill="${R.dk}" ${R.st(2.4)}/><circle cx="60" cy="24" r="4" fill="${R.dk}" ${R.st(2)}/>`})
+};
+function robot({c,dk,lt,st,O},o){
+  const bolts=`<g fill="${lt}" stroke="${O}" stroke-width="1.4"><circle cx="31" cy="33" r="2.4"/><circle cx="89" cy="33" r="2.4"/><circle cx="31" cy="79" r="2.4"/><circle cx="89" cy="79" r="2.4"/></g>`;
+  const gloss=`<path d="M36 44 Q40 36 50 36" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>`;
+  const head=o.head?o.head+gloss:`<rect x="24" y="26" width="72" height="60" rx="18" fill="${c}" ${st()}/>${bolts}${o.face||''}${gloss}`;
+  const body=`<path d="M38 92 L27 101" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M38 92 L27 101" stroke="${dk}" stroke-width="3.5" stroke-linecap="round"/><path d="M82 92 L93 101" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M82 92 L93 101" stroke="${dk}" stroke-width="3.5" stroke-linecap="round"/><circle cx="26" cy="102" r="4.5" fill="${lt}" ${st(2)}/><circle cx="94" cy="102" r="4.5" fill="${lt}" ${st(2)}/>
+    <rect x="38" y="82" width="44" height="${o.wheel?24:30}" rx="10" fill="${c}" ${st()}/><circle class="pfx" cx="60" cy="94" r="5" fill="#7fd8be" ${st(2)}/><g><circle cx="47" cy="100" r="1.8" fill="#ff7a93"/><circle cx="52" cy="100" r="1.8" fill="#ffd23f"/><rect x="65" y="98" width="10" height="4" rx="2" fill="${dk}"/></g><path d="M46 88 h6 M68 88 h6" stroke="${O}" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+    ${o.wheel?`<g class="pwheel"><circle cx="60" cy="112" r="10" fill="#4a4a55" ${st(2.6)}/><path d="M60 102 V122 M50 112 H70" stroke="#b8bcc6" stroke-width="2"/></g>`:o.noFeet?`<path d="M48 114 q12 6 24 0" fill="none" stroke="#8fd3ff" stroke-width="3" stroke-linecap="round" class="pfx"/>`:`<rect x="41" y="108" width="15" height="9" rx="4" fill="${dk}" ${st(2.6)}/><rect x="64" y="108" width="15" height="9" rx="4" fill="${dk}" ${st(2.6)}/>`}`;
+  return{tail:'',ears:o.top||'',body,head,marks:'',noFeet:true,robot:true};
+}
+
+/* themes */
+const THEMES=[
+ ['navy','Navy neon',true,{bg:'#0f1626',bg2:'#131c2e',panel:'#1b2a40',panel2:'#22324a',line:'#2c3d57',ink:'#f3f6fb',mut:'#9fb0c8',green:'#34d399',purple:'#a78bfa',amber:'#fbbf24',blue:'#60a5fa',rose:'#fb7185',greenbg:'#173f33',hero1:'#1d2e48',hero2:'#18253b',btng:'#17644a',btngb:'#1f8a64',btngh:'#1b7556',btnp:'#4c3a8f',btnpb:'#6b55c4',btna:'#5b4612',btnab:'#8a6a1a',btnat:'#ffe7a8',brk:'#3d3215',tint:'rgba(255,255,255,.06)',scheme:'dark'}],
+ ['cream','Cream pastel',false,{bg:'#fbf5ec',bg2:'#f6eee2',panel:'#ffffff',panel2:'#f7efe4',line:'#eadccb',ink:'#3b3240',mut:'#7d7280',green:'#3f9b6e',purple:'#8a6fd1',amber:'#c98a14',blue:'#4f86d6',rose:'#d4537e',greenbg:'#e3f4ea',hero1:'#fff7ee',hero2:'#fdeee2',btng:'#5fb58a',btngb:'#4fa27a',btngh:'#52a67d',btnp:'#a58be0',btnpb:'#9277d6',btna:'#f6d59a',btnab:'#e8c27a',btnat:'#6b4a0d',brk:'#fff1d6',tint:'rgba(59,50,64,.06)',scheme:'light'}],
+ ['burgundy','Burgundy gold',false,{bg:'#2a0b15',bg2:'#330e1a',panel:'#46121f',panel2:'#561a2a',line:'#6e2538',ink:'#fbeee6',mut:'#d8b3a7',green:'#7fd1a8',purple:'#d9a6ff',amber:'#e9c46a',blue:'#9fc3ff',rose:'#ff8fa3',greenbg:'#2f3a2a',hero1:'#5a1628',hero2:'#3d0f1c',btng:'#8a6a1a',btngb:'#b38a2a',btngh:'#9c7a22',btnp:'#7a2140',btnpb:'#a23157',btna:'#6b4a12',btnab:'#a07020',btnat:'#ffe7a8',brk:'#4a3410',tint:'rgba(255,240,230,.07)',scheme:'dark'}],
+ ['sage','Sage garden',false,{bg:'#eef5ef',bg2:'#e6efe7',panel:'#ffffff',panel2:'#edf5ef',line:'#d3e5d8',ink:'#24382c',mut:'#5f7566',green:'#2f7d55',purple:'#7a6ac2',amber:'#b9821a',blue:'#3f7fb8',rose:'#c4506a',greenbg:'#dcefe2',hero1:'#f7fbf7',hero2:'#e8f3eb',btng:'#2f7d55',btngb:'#286b49',btngh:'#2a7050',btnp:'#6c5cb8',btnpb:'#5d4ea8',btna:'#f2d49a',btnab:'#e0bd78',btnat:'#5e430c',brk:'#fff3d9',tint:'rgba(36,56,44,.06)',scheme:'light'}],
+ ['lilac','Midnight lilac',false,{bg:'#161028',bg2:'#1c1533',panel:'#251c42',panel2:'#2e2350',line:'#3b2e63',ink:'#f4efff',mut:'#b8acd8',green:'#6ee7b7',purple:'#c4a5ff',amber:'#fcd34d',blue:'#93c5fd',rose:'#f9a8d4',greenbg:'#1c3b35',hero1:'#2b2150',hero2:'#201839',btng:'#1f7a5f',btngb:'#2a9a78',btngh:'#238a6a',btnp:'#6b4fd8',btnpb:'#8a70f0',btna:'#6b5212',btnab:'#9a7a20',btnat:'#ffefb3',brk:'#3a3015',tint:'rgba(255,255,255,.07)',scheme:'dark'}],
+ ['peach','Peach sunset',false,{bg:'#fff4ee',bg2:'#ffece2',panel:'#ffffff',panel2:'#fff0e7',line:'#f6d9c8',ink:'#43302a',mut:'#8a6f66',green:'#3f9b74',purple:'#9a6fd1',amber:'#d0861a',blue:'#4a86c8',rose:'#e0576f',greenbg:'#e3f3ea',hero1:'#fff8f3',hero2:'#ffe8da',btng:'#f28b66',btngb:'#e57650',btngh:'#e87e5a',btnp:'#84a59d',btnpb:'#6f9188',btna:'#f6c97a',btnab:'#eab35a',btnat:'#5e3c08',brk:'#fff0d4',tint:'rgba(67,48,42,.06)',scheme:'light'}],
+ ['tattvam','Orange & black',false,{bg:'#0e0e0f',bg2:'#151516',panel:'#1c1c1e',panel2:'#252527',line:'#333336',ink:'#f7f4ef',mut:'#b3aca2',green:'#4ade80',purple:'#c4b5fd',amber:'#ff9f1c',blue:'#7cc4ff',rose:'#ff6b6b',greenbg:'#183020',hero1:'#26201a',hero2:'#171412',btng:'#e8740c',btngb:'#ff8a1f',btngh:'#f07d14',btnp:'#3a3a3d',btnpb:'#55555a',btna:'#5c3a08',btnab:'#8a5a10',btnat:'#ffd9a3',brk:'#3a2a10',tint:'rgba(255,255,255,.06)',scheme:'dark'}],
+ ['ocean','Deep ocean',false,{bg:'#06202a',bg2:'#082833',panel:'#0d3442',panel2:'#124152',line:'#1c5468',ink:'#ecfbff',mut:'#9cc7d3',green:'#5eead4',purple:'#a5b4fc',amber:'#fcd34d',blue:'#7dd3fc',rose:'#fda4af',greenbg:'#0f3d3a',hero1:'#0f4253',hero2:'#0a2f3c',btng:'#0f766e',btngb:'#14a294',btngh:'#128a80',btnp:'#3b5bdb',btnpb:'#5c7cfa',btna:'#5f4b0e',btnab:'#8a6d18',btnat:'#fff1b8',brk:'#33300f',tint:'rgba(255,255,255,.06)',scheme:'dark'}],
+ ['paper','Paper white',false,{bg:'#f6f6f4',bg2:'#efefec',panel:'#ffffff',panel2:'#f3f3f0',line:'#e2e2dc',ink:'#1f1f1f',mut:'#6b6b66',green:'#1f8a4c',purple:'#6d5bd0',amber:'#b7791f',blue:'#2f6fbf',rose:'#c53a4f',greenbg:'#e2f2e8',hero1:'#ffffff',hero2:'#f1f1ed',btng:'#1f1f1f',btngb:'#1f1f1f',btngh:'#3a3a3a',btnp:'#5b5bd6',btnpb:'#4a4ac4',btna:'#f3dfa8',btnab:'#e2c67e',btnat:'#4d3a07',brk:'#fbf0d4',tint:'rgba(0,0,0,.05)',scheme:'light'}]];
+function applyTheme(id){
+  const t=(THEMES.find(x=>x[0]===id)||THEMES[0]);const v=t[3];const r=document.documentElement;
+  Object.entries(v).forEach(([k,val])=>{if(k!=='scheme')r.style.setProperty('--'+k,val)});
+  r.style.colorScheme=v.scheme;r.dataset.theme=t[0];r.dataset.scheme=v.scheme;
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',v.bg);
+  try{localStorage.setItem('wq_theme',t[0])}catch(e){}
+}
+try{applyTheme(localStorage.getItem('wq_theme')||'navy')}catch(e){}
+function themeCard(){const cur=S.settings.theme||'navy';
+  return `<section class="card"><h3>Theme</h3><p class="mut" style="margin:6px 0 12px">Changes the whole app on this account. Navy neon is the default.</p>
+   <div class="themeg">${THEMES.map(([id,name,def,v])=>`<button class="themei ${cur===id?'on':''}" data-theme="${id}" aria-pressed="${cur===id}" style="--tb:${v.bg};--tp:${v.panel};--tl:${v.line};--t1:${v.btng};--t2:${v.btnp};--t3:${v.amber};--ti:${v.ink}">
+     <span class="tprev"><span class="tbar"></span><span class="tdots"><i style="background:var(--t1)"></i><i style="background:var(--t2)"></i><i style="background:var(--t3)"></i></span></span><b>${name}</b>${def?'<small>Default</small>':''}</button>`).join('')}</div></section>`}
+
+/* buddy switching costs XP (price set by admin) */
+const switchCost=()=>Math.max(0,Number(org().switchCost??100));
+function ownedTypes(p=S.pet){if(!p)return[];if(!p.types)p.types=[p.type];return p.types}
+function switchPet(type,img){
+  const p=S.pet;if(!p)return;const own=ownedTypes(p).includes(type);const cost=switchCost();
+  const go=()=>{if(!own)p.types.push(type);p.type=type;if(type!=='photo')p.color=PET_DEF_COLOR[type];if(img){p.img=img;delete p.worn.eyes}save();render();sfx('boop');toast(`${p.name} is now a ${type==='photo'?'photo buddy':(PET_TYPES.find(x=>x[0]===type)||[0,type])[1].toLowerCase()}!`)};
+  if(own||!cost)return go();
+  if(xpBalance()<cost)return toast(`Changing your buddy costs ${cost} XP. You need ${cost-xpBalance()} more.`);
+  const label=type==='photo'?'a photo buddy':(PET_TYPES.find(x=>x[0]===type)||[0,type])[1];
+  dialog(`<div style="text-align:center">${petHtml({...p,type,color:type==='photo'?p.color:PET_DEF_COLOR[type],img:img||p.img},'excited',120)}</div><h3 style="text-transform:none;font-size:20px">Change to ${esc(label)}?</h3><p class="mut">Costs ${cost} XP from your ${xpBalance()} available XP. Your name, outfits and level stay. Switching back later to a buddy you've owned is free.</p>`,
+    ()=>{if(budSpend(cost,'Buddy: '+label,()=>{}))go()},`Change · ${cost} XP`);pixelize();
+}
+const bonusXP=()=>S.bonusXP||0;
+function addBonus(pts,why){S.bonusXP=(S.bonusXP||0)+pts;(S.bonusLog=S.bonusLog||[]).push({pts,why,at:now()});if(S.bonusLog.length>300)S.bonusLog=S.bonusLog.slice(-300)}
+
+/* personal tab */
+let PTAB='buddy';
+function viewPersonal(){
+  const tabs=[['buddy','🐾','Buddy'],['screen','📱','Screen time'],['read','📚','Reading']];
+  return `<div class="row sb" style="flex-wrap:wrap;gap:8px"><h2>Personal</h2><span class="mut">🔒 Private. Not shown in the admin panel or reports.</span></div>
+   <div class="ptabs" role="tablist">${tabs.map(([k,e,l])=>`<button role="tab" aria-selected="${PTAB===k}" class="ptab ${PTAB===k?'on':''}" data-ptab="${k}"><span>${e}</span>${l}</button>`).join('')}</div>
+   <div class="ppane">${PTAB==='screen'?viewScreen():PTAB==='read'?viewReading():viewBuddy()}</div>`;
+}
+/* screen time */
+const ST=()=>S.screen||(S.screen={goal:180,days:{}});
+const fHM=m=>m==null?'—':`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')} m`;
+const stCls=(m,g)=>m==null?'':m<=g?'ok':m<=g*1.25?'warn':'bad';
+let SCR_MONTH=null;
+function viewScreen(){
+  const s=ST(),g=s.goal,k=today();const d=s.days[k];
+  const week=[...Array(7)].map((_,i)=>addDays(k,i-6));const wv=week.map(x=>s.days[x]?.min).filter(v=>v!=null);
+  const wAvg=wv.length?Math.round(wv.reduce((a,b)=>a+b,0)/wv.length):null;
+  const ym=SCR_MONTH||k.slice(0,7);const [y,mo]=ym.split('-').map(Number);const first=`${ym}-01`;const nd=new Date(Date.UTC(y,mo,0)).getUTCDate();
+  const mdays=[...Array(nd)].map((_,i)=>`${ym}-${String(i+1).padStart(2,'0')}`);const mv=mdays.map(x=>s.days[x]?.min).filter(v=>v!=null);
+  const mAvg=mv.length?Math.round(mv.reduce((a,b)=>a+b,0)/mv.length):null;const under=mv.filter(v=>v<=g).length;
+  const best=mdays.filter(x=>s.days[x]?.min!=null).sort((a,b)=>s.days[a].min-s.days[b].min)[0];
+  const max=Math.max(g*1.5,...wv,60);const lead=(wday(first)+6)%7;
+  const prevYm=dkey(istMs(first,'12:00')-5*864e5).slice(0,7),nextYm=dkey(istMs(first,'12:00')+35*864e5).slice(0,7);
+  return `<div class="grid g2">
+   <section class="card"><div class="secH"><h3>Today</h3><span class="mut">Goal ${fHM(g)} a day · <button class="linkbtn" data-act="stgoal">change</button></span></div>
+    ${d?`<div class="stbig ${stCls(d.min,g)}"><b>${fHM(d.min)}</b><span>${d.min<=g?`Under your goal 🎉${d.xp?' · +5 XP':''}`:`${fHM(d.min-g)} over your goal`}</span></div>${d.top?`<p class="mut" style="margin:8px 0 0">Top app: ${esc(d.top)}${d.topMin?` · ${fHM(d.topMin)}`:''}</p>`:''}`:'<p class="mut" style="margin:10px 0">Not logged yet. Add it at the end of the day from your phone\'s screen-time page.</p>'}
+    <div class="row" style="margin-top:12px"><button class="btn g s" data-act="stlog">${d?'Update today':'Log screen time'}</button><button class="btn s" data-act="stlogy">Log yesterday</button>${d?.shot?'<button class="btn s ghost" data-act="stshot">View screenshot</button>':''}</div></section>
+   <section class="card"><div class="secH"><h3>This week</h3><span class="mut">${wAvg==null?'No data yet':`Average ${fHM(wAvg)} a day`}</span></div>
+    <div class="stweek">${week.map(x=>{const m=s.days[x]?.min;return`<div class="stcol" title="${fD(x)}: ${fHM(m)}"><span class="stv">${m==null?'':Math.round(m/6)/10+'h'}</span><i class="${stCls(m,g)}" style="height:${m==null?3:Math.max(6,Math.round(m/max*110))}px"></i><span class="mut">${['Su','Mo','Tu','We','Th','Fr','Sa'][wday(x)]}</span></div>`}).join('')}<div class="stgoal" style="bottom:${Math.round(g/max*110)+22}px"><span>goal</span></div></div></section></div>
+   <section class="card" style="margin-top:18px"><div class="secH"><h3>${fMonth(first)}</h3><div class="row" style="gap:6px"><button class="btn s ghost" data-stm="${prevYm}" aria-label="Previous month">‹</button><button class="btn s ghost" data-stm="${nextYm}" aria-label="Next month" ${nextYm>k.slice(0,7)?'disabled':''}>›</button></div></div>
+    <div class="stsum"><div><b>${mAvg==null?'—':fHM(mAvg)}</b><span>daily average</span></div><div><b>${under} / ${mv.length}</b><span>days under goal</span></div><div><b>${best?fHM(s.days[best].min):'—'}</b><span>${best?'best: '+fD(best):'best day'}</span></div><div><b>${mv.length?fHM(mv.reduce((a,b)=>a+b,0)):'—'}</b><span>total this month</span></div></div>
+    <div class="stcal">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>`<span class="mut">${x}</span>`).join('')}${'<span></span>'.repeat(lead)}${mdays.map(x=>{const m=s.days[x]?.min;return`<span class="stc ${stCls(m,g)} ${x===k?'tod':''}" title="${fD(x)}: ${fHM(m)}">${+x.slice(8)}${m!=null?`<small>${Math.round(m/6)/10}h</small>`:''}</span>`}).join('')}</div>
+    <p class="mut" style="margin-top:10px;font-size:13px"><i class="lgsw ok"></i>under goal <i class="lgsw warn"></i>a little over <i class="lgsw bad"></i>well over · Staying under your goal gives +5 XP to spend on your buddy.</p></section>`;
+}
+function screenDialog(k){
+  const s=ST(),d=s.days[k]||{};
+  dialog(`<h3 style="text-transform:none;font-size:22px">📱 Screen time · ${k===today()?'today':fD(k)}</h3><p class="mut">Open your phone's screen-time page (iPhone: Settings → Screen Time · Android: Digital Wellbeing), then type the total.</p>
+   <div class="two"><div><label for="stH">Hours</label><input id="stH" type="number" min="0" max="24" inputmode="numeric" value="${d.min!=null?Math.floor(d.min/60):''}"></div><div><label for="stM">Minutes</label><input id="stM" type="number" min="0" max="59" inputmode="numeric" value="${d.min!=null?d.min%60:''}"></div></div>
+   <div class="two"><div><label for="stT">Top app (optional)</label><input id="stT" maxlength="30" placeholder="Instagram" value="${esc(d.top||'')}"></div><div><label for="stTM">Its minutes</label><input id="stTM" type="number" min="0" max="1440" inputmode="numeric" value="${d.topMin??''}"></div></div>
+   <label for="stF">Screenshot (optional)</label><input id="stF" type="file" accept="image/*">${d.shot?'<p class="mut" style="font-size:13px">A screenshot is already saved; a new one replaces it.</p>':''}`,
+  f=>{const h=Number(f.querySelector('#stH').value||0),m=Number(f.querySelector('#stM').value||0);if(!f.querySelector('#stH').value&&!f.querySelector('#stM').value){toast('Type your total screen time');return false}
+    const min=Math.min(1440,Math.max(0,Math.round(h*60+m)));const rec=Object.assign(s.days[k]||{},{min,top:f.querySelector('#stT').value.trim(),topMin:f.querySelector('#stTM').value===''?null:Number(f.querySelector('#stTM').value),at:now()});s.days[k]=rec;
+    if(min<=s.goal&&!rec.xp){rec.xp=1;addBonus(5,'Screen time under goal');if(S.pet)S.pet.cheerAt=now()}
+    const file=f.querySelector('#stF').files[0];if(file)saveShot(k,file);
+    save();render();toast(min<=s.goal?`Under your goal${rec.xp?' · +5 XP':''} 🎉`:'Saved. Tomorrow is a new day 💪')},'Save');
+}
+function saveShot(k,file){const img=new Image(),u=URL.createObjectURL(file);img.onload=async()=>{const sc=Math.min(1,700/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);
+  const b64=cv.toDataURL('image/jpeg',.6).split(',')[1];if(!isSupa()){toast('Screenshots are saved only in the hosted app');return}
+  const {error}=await sb.from('screen_shots').upsert({user_id:SUID,day:k,img:b64},{onConflict:'user_id,day'});if(error){toast(/screen_shots|schema cache/i.test(error.message)?'Run database update v7 first':'Screenshot not saved: '+error.message);return}
+  ST().days[k]=Object.assign(ST().days[k]||{},{shot:true});save();render()};img.src=u}
+async function viewShot(k){const {data,error}=await sb.from('screen_shots').select('img').eq('user_id',SUID).eq('day',k).maybeSingle();if(error||!data)return toast('Screenshot not found');
+  dialog(`<h3 style="text-transform:none;font-size:20px">Screenshot · ${fD(k)}</h3><img src="data:image/jpeg;base64,${data.img}" alt="Screen-time screenshot for ${fD(k)}" style="width:100%;border-radius:12px;margin-top:8px">`,null,'')}
+/* reading */
+const BOOKS=()=>S.books||(S.books=[]);
+const bookRead=b=>Object.values(b.log||{}).reduce((a,v)=>a+v,0);
+const bookPage=b=>Math.min(b.pages,bookRead(b));
+function readStreak(){const days=new Set(BOOKS().flatMap(b=>Object.keys(b.log||{}).filter(k=>b.log[k]>0)));let n=0,k=today();if(!days.has(k))k=addDays(k,-1);while(days.has(k)){n++;k=addDays(k,-1)}return n}
+function coverHtml(b,cls=''){return b.cover?`<img class="bcov ${cls}" src="${esc(b.cover)}" alt="Cover of ${esc(b.title)}" loading="lazy">`:`<div class="bcov ${cls} bfake" style="--bc:${['#c0475f','#3f7fb8','#2f7d55','#8a6fd1','#d0861a'][b.title.length%5]}"><b>${esc(b.title)}</b><span>${esc(b.author||'')}</span></div>`}
+function viewReading(){
+  const B=BOOKS(),cur=B.filter(b=>!b.done),done=B.filter(b=>b.done);const k=today();
+  const mo=k.slice(0,7),monthPages=B.reduce((a,b)=>a+Object.entries(b.log||{}).filter(([d])=>d.startsWith(mo)).reduce((x,[,v])=>x+v,0),0);
+  const days=[...Array(14)].map((_,i)=>addDays(k,i-13));const per=days.map(d=>B.reduce((a,b)=>a+((b.log||{})[d]||0),0));const mx=Math.max(10,...per);
+  return `<div class="rstats"><div><b>${readStreak()}🔥</b><span>day streak</span></div><div><b>${monthPages}</b><span>pages this month</span></div><div><b>${done.length}</b><span>books finished</span></div><div><button class="btn g s" data-act="bkadd">+ Add book</button></div></div>
+   ${cur.length?cur.map(b=>{const pg=bookPage(b),pc=Math.round(pg/b.pages*100);const ds=Object.keys(b.log||{}).length;const pace=ds?bookRead(b)/Math.max(1,ds):0;const eta=pace?Math.ceil((b.pages-pg)/pace):null;const td=(b.log||{})[k]||0;
+     return `<section class="card bookc"><div class="book3d">${coverHtml(b)}</div><div class="binfo"><h3 style="text-transform:none;font-size:20px">${esc(b.title)}</h3><div class="mut">${esc(b.author||'')}${b.author?' · ':''}page ${pg} of ${b.pages}</div>
+       <div class="bar" style="margin-top:12px;height:12px"><i style="width:${pc}%"></i></div><div class="mut" style="margin-top:6px;font-size:13px">${pc}%${eta?` · about ${eta} day${eta===1?'':'s'} to finish at your pace`:''}${td?` · read ${td} pages today ✓`:''}</div>
+       <div class="row" style="margin-top:12px"><button class="btn g s" data-bklog="${b.id}">📖 Log pages</button><button class="btn s ghost" data-bkedit="${b.id}">Edit</button></div></div></section>`}).join('')
+   :`<section class="card" style="text-align:center;padding:30px"><div style="font-size:54px" class="bookbob">📚</div><h3 style="text-transform:none;margin-top:6px">Start a book</h3><p class="mut">Add what you're reading, then log pages each day. +2 XP each day you read, +25 XP when you finish.</p></section>`}
+   <section class="card" style="margin-top:18px"><div class="secH"><h3>Pages per day · last 14 days</h3></div><div class="rbars">${days.map((d,i)=>`<div title="${fD(d)}: ${per[i]} pages"><i style="height:${per[i]?Math.max(6,Math.round(per[i]/mx*90)):3}px"></i><span class="mut">${+d.slice(8)}</span></div>`).join('')}</div></section>
+   <section class="card" style="margin-top:18px"><div class="secH"><h3>My bookshelf</h3><span class="mut">${done.length} finished</span></div>
+    ${done.length?`<div class="shelf">${done.map(b=>`<div class="shelfb" title="${esc(b.title)} · finished ${fD(dkey(b.done))}">${coverHtml(b,'sm')}</div>`).join('')}</div><div class="plank"></div>`:'<p class="mut">Finished books land here.</p>'}</section>`;
+}
+function bookDialog(id){
+  const b=id?BOOKS().find(x=>x.id===id):null;
+  dialog(`<h3 style="text-transform:none;font-size:22px">${b?'Edit book':'Add a book'}</h3><label for="bkT">Title</label><input id="bkT" maxlength="120" value="${esc(b?.title||'')}" required>
+   <div class="two"><div><label for="bkA">Author</label><input id="bkA" maxlength="80" value="${esc(b?.author||'')}"></div><div><label for="bkP">Total pages</label><input id="bkP" type="number" min="1" max="5000" inputmode="numeric" value="${b?.pages||''}"></div></div>
+   <label for="bkC">Cover photo (optional)</label><input id="bkC" type="file" accept="image/*"><p class="mut" style="font-size:13px;margin-top:4px">No photo? I'll look for the cover online by title.</p>
+   ${b?`<button type="button" class="btn s ghost" id="bkDel" style="margin-top:8px">Remove this book</button>`:''}`,
+  async f=>{const title=f.querySelector('#bkT').value.trim(),pages=Number(f.querySelector('#bkP').value);if(!title||!pages){toast('Add the title and total pages');return false}
+    const bk=b||{id:uid(),log:{},start:today()};Object.assign(bk,{title,author:f.querySelector('#bkA').value.trim(),pages});if(!b)BOOKS().unshift(bk);
+    const file=f.querySelector('#bkC').files[0];
+    if(file){bk.cover=await new Promise(r=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const cv=document.createElement('canvas');cv.width=240;cv.height=360;const x=cv.getContext('2d');const s=Math.max(240/img.width,360/img.height);x.drawImage(img,(240-img.width*s)/2,(360-img.height*s)/2,img.width*s,img.height*s);URL.revokeObjectURL(u);r(cv.toDataURL('image/jpeg',.72))};img.onerror=()=>r(null);img.src=u})}
+    else if(!bk.cover)findCover(bk);
+    save();render();toast(b?'Book updated':'Book added 📚')},b?'Save':'Add book');
+  const del=$('#bkDel');if(del)del.onclick=()=>{$('#dlg').close();ask('Remove this book?','Its reading log is removed too.',()=>{S.books=BOOKS().filter(x=>x.id!==id);save();render()},'Remove')};
+}
+async function findCover(bk){try{const r=await fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(bk.title)}${bk.author?`&author=${encodeURIComponent(bk.author)}`:''}&limit=1&fields=cover_i`);const j=await r.json();const c=j.docs?.[0]?.cover_i;if(c){bk.cover=`https://covers.openlibrary.org/b/id/${c}-M.jpg`;save();render()}}catch(e){}}
+function logDialog(id){
+  const b=BOOKS().find(x=>x.id===id);if(!b)return;const k=today(),pg=bookPage(b);
+  dialog(`<div class="flipwrap" aria-hidden="true"><div class="flipbook">${coverHtml(b)}</div></div><h3 style="text-transform:none;font-size:22px;text-align:center">How much did you read today?</h3><p class="mut" style="text-align:center">You're on page ${pg} of ${b.pages}.</p>
+   <div class="two"><div><label for="lgP">Pages read today</label><input id="lgP" type="number" min="0" max="${b.pages}" inputmode="numeric" value="${(b.log||{})[k]||''}"></div><div><label for="lgN">…or I'm now on page</label><input id="lgN" type="number" min="0" max="${b.pages}" inputmode="numeric" placeholder="${pg}"></div></div>`,
+  f=>{let n=Number(f.querySelector('#lgP').value||0);const at=f.querySelector('#lgN').value;if(at!==''){const before=pg-((b.log||{})[k]||0);n=Math.max(0,Math.min(b.pages,Number(at))-before)}
+    if(!n){toast('Type the pages you read');return false}
+    const first=!((b.log||{})[k]>0);b.log=b.log||{};b.log[k]=n;if(first){addBonus(2,'Reading day')}
+    const nowPg=bookPage(b);let fin=false;if(nowPg>=b.pages&&!b.done){b.done=now();fin=true;addBonus(25,'Finished a book')}
+    save();flipAnim(b,()=>{render();if(fin)celebrate('Book finished! 📚',`"${b.title}" · ${b.pages} pages`,25);else toast(`📖 ${n} pages logged${first?' · +2 XP':''}`)})},'Save pages');
+}
+function flipAnim(b,then){const o=document.createElement('div');o.className='flipov';o.setAttribute('aria-hidden','true');o.innerHTML=`<div class="fbook"><div class="fpage p1"></div><div class="fpage p2"></div><div class="fpage p3"></div><div class="fcover">${coverHtml(b)}</div></div>`;document.body.append(o);sfx('boop');setTimeout(()=>{o.remove();then&&then()},matchMedia('(prefers-reduced-motion: reduce)').matches?50:1300)}
 
 /* ---------- derived ---------- */
 const curDay=(st=S)=>{const d=st.days[today()];return d&&d.login&&!d.logout?d:null};
@@ -1975,7 +2217,7 @@ function capture(cb){capCb=cb;
   $('#capCam').onclick=()=>{$('#camIn').value='';$('#camIn').click()};
   $('#capUp').onclick=()=>{$('#upIn').value='';$('#upIn').click()};
 }
-function aiModeLabel(){if(SAMPLE)return 'Claude AI (through your Claude account)';if(isSupa()&&!S.settings.aiKey)return 'Claude AI on the WorkQuest server';if(!inClaude&&S.settings.aiKey)return 'Claude AI (your API key)';if(!inClaude)return 'Basic offline reader (best for neat writing). Add an API key in Settings for AI handwriting reading.';return 'Not available in this view'}
+function aiModeLabel(){if(SAMPLE)return 'Claude AI (through your Claude account)';if(isSupa()&&!S.settings.aiKey)return 'Claude AI on the TBC server';if(!inClaude&&S.settings.aiKey)return 'Claude AI (your API key)';if(!inClaude)return 'Basic offline reader (best for neat writing). Add an API key in Settings for AI handwriting reading.';return 'Not available in this view'}
 async function shrink(file){
   const url=URL.createObjectURL(file);
   try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
@@ -2077,7 +2319,7 @@ function fireReminder(list){
   S.notifs.push(n);if(S.notifs.length>200)S.notifs=S.notifs.slice(-200);
   st.nextAt=now()+st.interval*6e4;st.snoozeUntil=0;save();
   if(st.channel!=='device')showRemind(n);
-  if(st.channel!=='inapp')deviceNotify(`WorkQuest – ${title}`,`Hey ${first()}! ${body}`);
+  if(st.channel!=='inapp')deviceNotify(`TBC – ${title}`,`Hey ${first()}! ${body}`);
   render();
 }
 function eodTick(){
@@ -2095,11 +2337,11 @@ function eodTick(){
   S.notifs.push({id:uid(),at:now(),kind:'eod',title:"Tomorrow's to-do list pending",body,taskIds:[],read:false});
   save();
   showRemind({kind:'eod',title:"Tomorrow's to-do list pending",body,taskIds:[]});
-  if(sentDevice)deviceNotify("WorkQuest – Plan tomorrow",body);
+  if(sentDevice)deviceNotify("TBC – Plan tomorrow",body);
   render();
 }
 function deviceNotify(title,body){
-  if(S.pet)title=`${petEmoji(S.pet)} ${S.pet.name} · ${title.replace(/^WorkQuest\s*[–-]\s*/,'')}`;
+  if(S.pet)title=`${petEmoji(S.pet)} ${S.pet.name} · ${title.replace(/^TBC\s*[–-]\s*/,'')}`;
   try{if(inClaude||!('Notification' in window)||Notification.permission!=='granted')return;
     const opt={body,icon:'icon-192.png',badge:'icon-192.png',tag:'wq-remind',renotify:true,vibrate:[120,60,120],data:{url:'./#tasks'}};
     const plain=()=>{try{new Notification(title,opt)}catch(e){}};
@@ -2110,12 +2352,12 @@ function showRemind(n){
   if(n.kind==='backlog'){
     el.innerHTML=`<div class="k"><svg width="16" height="16"><use href="#i-bell"/></svg>Pending work</div>${S.pet?`<div class="budpop" style="margin-top:8px"><div class="budpopf">${petHtml(S.pet,oldestAge()>3?'angry':'sad',64)}</div><h3>${esc(S.pet.name)} reminds you: ${esc(n.title)}</h3></div>`:`<h3>${esc(n.title)}</h3>`}<p class="mut" style="margin:0 0 14px">${esc(n.body)}</p><div class="row"><a class="btn g s" href="#today" data-rx>See pending work</a><button class="btn s" data-sz="60">Snooze 1 h</button><button class="btn s ghost" data-rx>Dismiss</button></div>`;
   }else if(n.kind==='eod'){
-    el.innerHTML=`<div class="k"><svg width="16" height="16"><use href="#i-bell"/></svg>WorkQuest notification</div><div class="c-a" style="font-weight:700;font-size:13px;margin-top:8px">${esc(n.title)}</div>
+    el.innerHTML=`<div class="k"><svg width="16" height="16"><use href="#i-bell"/></svg>TBC notification</div><div class="c-a" style="font-weight:700;font-size:13px;margin-top:8px">${esc(n.title)}</div>
      <h3>Plan tomorrow, ${esc(first())}</h3><p class="mut" style="margin:0 0 14px">${esc(n.body)}</p>
      <div class="row"><button class="btn g s" data-rplan>Create to-do list</button><button class="btn s ghost" data-rx>Later</button></div>`;
   }else{
     const one=n.taskIds.length===1?S.tasks.find(t=>t.id===n.taskIds[0]):null;
-    el.innerHTML=`<div class="k"><svg width="16" height="16"><use href="#i-bell"/></svg>WorkQuest notification</div>
+    el.innerHTML=`<div class="k"><svg width="16" height="16"><use href="#i-bell"/></svg>TBC notification</div>
      <div class="c-a" style="font-weight:700;font-size:13px;margin-top:8px">${esc(n.title)}</div>
      ${S.pet?`<div class="budpop" style="margin-top:6px"><div class="budpopf">${petHtml(S.pet,n.taskIds.length>2?'sad':'happy',64)}</div><h3>Hey ${esc(first())}, ${esc(S.pet.name)} is calling for your incomplete ${n.taskIds.length===1?'task':'tasks'}!</h3></div>`:`<h3>Hey ${esc(first())}! Don't forget your pending ${n.taskIds.length===1?'task':'tasks'}.</h3>`}<p class="mut" style="margin:0 0 14px">${esc(n.body)}</p>
      <div class="row">${one&&isOpen(one)?`<button class="btn g s" data-rc="${one.id}">Complete task</button>`:'<a class="btn g s" href="#tasks" data-rx>Open tasks</a>'}
@@ -2229,10 +2471,10 @@ function finishLogout(){
 }
 
 /* ---------- views ---------- */
-const NAV=[['today','Dashboard','i-home'],['tasks','Daily work','i-task'],['timeline','Timeline','i-tl'],['report','Daily report','i-rep'],['progress','Performance','i-xp'],['leave','Leave','i-cal'],['buddy','My buddy','i-paw'],['export','Excel export','i-xl'],['alerts','Notifications','i-bell'],['settings','Settings','i-set'],['admin','Admin','i-adm']];
+const NAV=[['today','Dashboard','i-home'],['tasks','Daily work','i-task'],['timeline','Timeline','i-tl'],['report','Daily report','i-rep'],['progress','Performance','i-xp'],['leave','Leave','i-cal'],['personal','Personal','i-paw'],['export','Excel export','i-xl'],['alerts','Notifications','i-bell'],['settings','Settings','i-set'],['admin','Admin','i-adm']];
 const BNAV=[['today','Home','i-home'],['tasks','Daily work','i-task'],['report','Report','i-rep'],['timeline','Timeline','i-tl'],['more','More','i-more']];
 const V={};
-V.leave=viewLeave;V.buddy=viewBuddy;
+V.leave=viewLeave;V.personal=viewPersonal;V.buddy=()=>{PTAB='buddy';return viewPersonal()};
 function taskItem(t,opts={}){
   const st=t.status,col=TYPE_COL[t.type];const future=t.planned>today();const canTime=!future&&isOpen(t);
   return `<div class="ti ${st==='In Progress'?'run':''} ${st==='Completed'?'done':''}">
@@ -2281,9 +2523,9 @@ V.today=()=>{
   const wd=new Intl.DateTimeFormat('en-IN',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'}).format(now());
   const needPerm=!inClaude&&'Notification' in window&&Notification.permission==='default';
   const askPush=isSupa()&&'PushManager' in window&&'Notification' in window&&Notification.permission!=='denied'&&localStorage.getItem('wq_push')!=='1'&&localStorage.getItem('wq_pushask')!==today();
-  return `${askPush?`<div class="banner" style="border-color:var(--amber);background:rgba(251,191,36,.08)"><b>🔔 Get reminders on your phone</b><span class="mut">Pending-task alerts${S.pet?' from '+esc(S.pet.name):''} even when WorkQuest is closed.</span><button class="btn s g" data-act="pushon">Turn on</button><button class="btn s ghost" data-act="pushlater">Later</button></div>`:''}${flagged.map(x=>`<div class="banner"><b>No logout recorded on ${fD(x)}.</b><span class="mut">Marked incomplete.</span><button class="btn s" data-fix="${x}">Add logout time</button></div>`).join('')}
+  return `${askPush?`<div class="banner" style="border-color:var(--amber);background:rgba(251,191,36,.08)"><b>🔔 Get reminders on your phone</b><span class="mut">Pending-task alerts${S.pet?' from '+esc(S.pet.name):''} even when TBC is closed.</span><button class="btn s g" data-act="pushon">Turn on</button><button class="btn s ghost" data-act="pushlater">Later</button></div>`:''}${flagged.map(x=>`<div class="banner"><b>No logout recorded on ${fD(x)}.</b><span class="mut">Marked incomplete.</span><button class="btn s" data-fix="${x}">Add logout time</button></div>`).join('')}
   ${S.days[k]?.login&&!(ts&&ts.status==='SUBMITTED')&&(afterEod||ts?.skippedAt)?`<div class="banner" style="border-color:var(--amber);background:rgba(251,191,36,.08)"><b class="c-a">Your to-do list for ${fDay(nd)} is still pending.</b><button class="btn s g" data-act="plan">Create to-do list</button></div>`:''}
-  ${needPerm?`<div class="banner" style="border-color:var(--blue);background:rgba(96,165,250,.08)"><span>Turn on notifications so WorkQuest can remind you about pending tasks and tomorrow's list.</span><button class="btn s" data-act="perm">Enable notifications</button></div>`:''}
+  ${needPerm?`<div class="banner" style="border-color:var(--blue);background:rgba(96,165,250,.08)"><span>Turn on notifications so TBC can remind you about pending tasks and tomorrow's list.</span><button class="btn s" data-act="perm">Enable notifications</button></div>`:''}
   <div style="margin-bottom:18px"><h1>${greet()}, ${esc(first())}!</h1><div class="mut">${wd} · ${isWorkDay(k)?'Working day':'Non-working day'}</div></div>
   <section class="hero">
    <div><div class="lab">Today's work status</div>
@@ -2409,7 +2651,7 @@ V.alerts=()=>{
    <p class="mut">Covers pending and paused tasks (fixed and variable) in one grouped alert. Stops when you log out, complete or cancel a task, or switch reminders off for it.</p>
    <div class="row">${st.snoozeUntil>now()?`<span class="pill">Snoozed until ${fT(st.snoozeUntil)}</span>`:''}<button class="btn s" data-act="testrem">Send a test reminder</button><a class="btn s ghost" href="#settings">Reminder settings</a></div></section>
    <section class="card"><h3>Tomorrow's list reminder</h3><p class="mut">If tomorrow's to-do list isn't submitted, you get one reminder at the end-of-day time: <b>${org().eodTime}</b> (set by admin). Submitting the list stops it.</p></section>
-   <section class="card"><h3>Phone notifications</h3><p class="mut" style="margin-bottom:0">${inClaude?'Inside Claude, reminders show in the app. Phone pop-ups need the installed phone version.':perm==='granted'?'Allowed ✓ Reminders appear as phone notifications while WorkQuest is open or running in the background.':perm==='denied'?'Blocked. Turn them on in your phone settings for this app.':perm==='unsupported'?'Not supported in this browser. On iPhone, install WorkQuest to your home screen first.':'<button class="btn s g" data-act="perm">Enable notifications</button>'}</p></section></div></div>`;
+   <section class="card"><h3>Phone notifications</h3><p class="mut" style="margin-bottom:0">${inClaude?'Inside Claude, reminders show in the app. Phone pop-ups need the installed phone version.':perm==='granted'?'Allowed ✓ Reminders appear as phone notifications while TBC is open or running in the background.':perm==='denied'?'Blocked. Turn them on in your phone settings for this app.':perm==='unsupported'?'Not supported in this browser. On iPhone, install TBC to your home screen first.':'<button class="btn s g" data-act="perm">Enable notifications</button>'}</p></section></div></div>`;
 };
 function templateEditor(){
   const ro=(MODE==='cloud'||MODE==='supa')&&!IS_ADMIN;const src=ro?org():companyOrg();const tpl=src.templates.slice().sort(byOrder);
@@ -2429,7 +2671,7 @@ async function saveOrg(c){
 const cloneOrg=()=>JSON.parse(JSON.stringify(companyOrg()));
 V.settings=()=>{
   const st=S.settings,p=S.profile;
-  return `<h2 style="margin-bottom:16px">Settings</h2><div class="grid">
+  return `<h2 style="margin-bottom:16px">Settings</h2><div style="margin-bottom:18px">${themeCard()}</div><div class="grid">
   <div style="display:grid;gap:18px;align-content:start">
   <section class="card"><h3>Reminders</h3>
    <div class="switch" style="border-top:0"><span>Pending-task reminders</span><input type="checkbox" id="sOn" ${st.remOn?'checked':''}></div>
@@ -2438,7 +2680,7 @@ V.settings=()=>{
    <div class="two"><div><label for="sSt">Working hours start</label><input type="time" id="sSt" value="${st.start}"></div><div><label for="sEn">Working hours end</label><input type="time" id="sEn" value="${st.end}"></div></div>
   </section>
   ${inClaude?`<section class="card"><h3>Handwriting capture</h3><p class="mut" style="margin-bottom:0">${SAMPLE?'Uses Claude through your Claude account. No API key needed. Claude asks your permission the first time.':'AI reading is not available in this view.'}</p></section>`:
-  `<section class="card"><h3>Handwriting capture (AI)</h3><p class="mut">${isSupa()?'CAPTURE uses Claude AI on the WorkQuest server, set up once by your admin. No key is needed on this device. If the server reader is not set up, a basic offline reader is used instead. You can leave the key below empty.':'Without a key, CAPTURE uses a free offline reader that works on neat handwriting only. For real handwriting reading, add an Anthropic API key (paid, from console.anthropic.com). The key is stored on this device only and sent only to Anthropic.'}</p>
+  `<section class="card"><h3>Handwriting capture (AI)</h3><p class="mut">${isSupa()?'CAPTURE uses Claude AI on the TBC server, set up once by your admin. No key is needed on this device. If the server reader is not set up, a basic offline reader is used instead. You can leave the key below empty.':'Without a key, CAPTURE uses a free offline reader that works on neat handwriting only. For real handwriting reading, add an Anthropic API key (paid, from console.anthropic.com). The key is stored on this device only and sent only to Anthropic.'}</p>
    <label for="aiK">Anthropic API key</label><input id="aiK" type="password" autocomplete="off" value="${esc(st.aiKey)}" placeholder="sk-ant-…">
    <label for="aiM">Model</label><input id="aiM" value="${esc(st.aiModel)}">
    <div class="row" style="margin-top:12px"><button class="btn s g" data-act="saveai">Save</button>${st.aiKey?'<button class="btn s ghost" data-act="clearai">Remove key</button>':''}</div></section>`}
@@ -2450,7 +2692,7 @@ V.settings=()=>{
   </section></div>
   <div style="display:grid;gap:18px;align-content:start">
   ${templateEditor()}
-  <section class="card"><h3>Your data</h3><p class="mut" style="margin-bottom:0">${MODE==='supa'?`Signed in as ${esc(S.profile.email||'')}${IS_ADMIN?' (admin)':''}. Synced to the WorkQuest database, so it follows you on your laptop and phone.`:MODE==='cloud'?'Synced to your Claude account, so it follows you on any device where you open this link.':'Saved on this device only. Export to Excel regularly as a backup.'} ${S.audit.length} audit entries kept.</p></section>
+  <section class="card"><h3>Your data</h3><p class="mut" style="margin-bottom:0">${MODE==='supa'?`Signed in as ${esc(S.profile.email||'')}${IS_ADMIN?' (admin)':''}. Synced to the TBC database, so it follows you on your laptop and phone.`:MODE==='cloud'?'Synced to your Claude account, so it follows you on any device where you open this link.':'Saved on this device only. Export to Excel regularly as a backup.'} ${S.audit.length} audit entries kept.</p></section>
   </div></div>`;
 };
 V.more=()=>`<h2 style="margin-bottom:16px">More</h2><div class="card list">${NAV.filter(([k])=>!['today','tasks','report','timeline'].includes(k)&&(k!=='admin'||(showAdmin()&&!isBoss()))).map(([k,l,i])=>`<a href="#${k}" class="row" style="text-decoration:none;color:var(--ink);font-weight:700;padding:14px 0"><svg width="20" height="20" style="color:var(--green)"><use href="#${i}"/></svg>${l}</a>`).join('')}</div>`;
@@ -2486,7 +2728,7 @@ function teamCard(k){
    :`<p class="mut" style="margin-top:10px">No team members yet. Share the app link <b>${esc(location.origin+location.pathname)}</b> and ask each person to tap <b>Sign up</b> with their own email.</p>`}</section>`;
 }
 function adminOverview(){
-  if(!showAdmin())return `<h2>Admin dashboard</h2><section class="card" style="margin-top:16px"><p>The admin dashboard is for the WorkQuest owner and editors.</p><p class="mut">${inClaude||isSupa()?'Your account has employee access. Ask your admin if you need admin rights.':'This copy keeps data on this device only.'}</p></section>`;
+  if(!showAdmin())return `<h2>Admin dashboard</h2><section class="card" style="margin-top:16px"><p>The admin dashboard is for the TBC owner and editors.</p><p class="mut">${inClaude||isSupa()?'Your account has employee access. Ask your admin if you need admin rights.':'This copy keeps data on this device only.'}</p></section>`;
   const k=adDate||today();
   if(adminSel&&EMPS[adminSel])return adminDetail(adminSel,k);
   const all=empList();const depts=[...new Set(all.map(e=>e.st.profile.department).filter(Boolean))];
@@ -2584,7 +2826,7 @@ async function exportXlsx(admin){
     if(rows.length)ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length,c:keys.length-1}})};XLSX.utils.book_append_sheet(wb,ws,n)});
   const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
   const who=admin&&!EMPS[exEmp]?(exDept==='All'?'Company':exDept):(exportStates(admin)[0]?.profile?.name||'Me');
-  const name=`WorkQuest_${who.replace(/[^\w]+/g,'_')}_${exFrom}_to_${exTo}.xlsx`;
+  const name=`TBC_${who.replace(/[^\w]+/g,'_')}_${exFrom}_to_${exTo}.xlsx`;
   try{
     if(inClaude){const dl=await claude.use('downloads');if(!dl){msg.textContent='Downloads are not available in this view. Use "Copy attendance table" instead.';return}await dl.save({filename:name,data:buf})}
     else{const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
@@ -2596,7 +2838,7 @@ async function exportXlsx(admin){
 function route(){const h=location.hash.slice(1);return V[h]?h:'today'}
 function navHtml(){
   const r=route();const cur=r==='adminexport'?'admin':r;
-  $('#side').innerHTML=`<div class="logo"><svg><use href="#logo"/></svg><b>WORKQUEST</b></div>`+NAV.filter(([k])=>(k!=='admin'||showAdmin())&&!(k==='report'&&isBoss())).map(([k,l,i])=>`<a href="#${k}" class="${k===cur?'on':''}"><svg><use href="#${i}"/></svg>${l}</a>`).join('')+`<div class="sp"></div><div class="mut" style="padding:0 12px;font-size:12px">Level ${Math.floor(xpTotal()/100)+1} · ${xpTotal()} XP</div>`;
+  $('#side').innerHTML=`<div class="logo"><svg><use href="#logo"/></svg><b>TBC</b></div>`+NAV.filter(([k])=>(k!=='admin'||showAdmin())&&!(k==='report'&&isBoss())).map(([k,l,i])=>`<a href="#${k}" class="${k===cur?'on':''}"><svg><use href="#${i}"/></svg>${l}</a>`).join('')+`<div class="sp"></div><div class="mut" style="padding:0 12px;font-size:12px">Level ${Math.floor(xpTotal()/100)+1} · ${xpTotal()} XP</div>`;
   const inMore=!['today','tasks','report','timeline'].includes(cur);
   $('#bnav').innerHTML=(isBoss()?BNAV.map(b=>b[0]==='report'?['admin','Admin','i-adm']:b):BNAV).map(([k,l,i])=>`<a href="#${k}" class="${k===cur||(k==='more'&&inMore)?'on':''}"><svg><use href="#${i}"/></svg>${l}</a>`).join('');
 }
@@ -2607,7 +2849,7 @@ function render(){
   $('#loginView').classList.add('hide');$('#appView').classList.remove('hide');
   const r=route();navHtml();
   const label=(NAV.find(n=>n[0]===r)||[0,r==='more'?'More':'Company export'])[1];
-  $('#crumb').textContent=`WorkQuest / ${label}`;
+  $('#crumb').textContent=`TBC / ${label}`;
   $('#who').textContent=`${S.profile.name} · ${S.profile.empId}`;
   const un=S.notifs.filter(n=>!n.read).length;const bn=$('#bellN');bn.textContent=un;bn.classList.toggle('hide',!un);
   const keep=r==='report'&&render._last==='report'?$('#rText')?.value:null;
@@ -2618,6 +2860,7 @@ function render(){
   const ai=$('#addIn');if(ai&&addKeep&&render._last===r)ai.value=addKeep;
   if(render._last===r)scrollTo(0,y);
   render._last=r;
+  if((S.settings.theme||'navy')!==document.documentElement.dataset.theme)applyTheme(S.settings.theme||'navy');
   updateBuddy();
   pixelize();
   if(isSupa()&&curDay()&&LOGIN_FLOW!==today())setTimeout(loginFlow,900);
@@ -2777,7 +3020,7 @@ $('#main').addEventListener('click',e=>{const el=e.target.closest('button,[data-
   else if(A==='pushon')pushOn();else if(A==='pushoff')pushOff();else if(A==='pushlater'){localStorage.setItem('wq_pushask',today());render()}
   else if(D.btab){BTAB=D.btab;render()}
   else if(D.shop)budBuy(D.shop);else if(D.food)budFeed(D.food,el);
-  else if(D.ptype){S.pet.type=D.ptype;S.pet.color=PET_DEF_COLOR[D.ptype];save();render();sfx('boop')}
+  else if(D.ptype){if(D.ptype!==S.pet.type)switchPet(D.ptype)}
   else if(D.pcol){S.pet.color=D.pcol==='def'?PET_DEF_COLOR[S.pet.type]:D.pcol;save();render()}
   else if(D.pstyle){S.pet.style=D.pstyle;save();render()}
 });
@@ -2792,6 +3035,15 @@ $('#main').addEventListener('click',e=>{const b=e.target.closest('button,[data-a
   else if(D.tpldel){ask('Delete this template?','Tasks already given stay as they are.',()=>saveTemplates((org().taskTemplates||[]).filter(x=>x.id!==D.tpldel)),'Delete')}
 });
 $('#focusBar').addEventListener('click',e=>{if(e.target.closest('[data-fstop]'))stopFocus(false)});
+$('#main').addEventListener('click',e=>{const b=e.target.closest('button,[data-act]');if(!b)return;const D=b.dataset;
+  if(D.ptab){PTAB=D.ptab;render();scrollTo(0,0)}
+  else if(D.theme){S.settings.theme=D.theme;applyTheme(D.theme);save();render();toast('Theme changed')}
+  else if(D.stm){SCR_MONTH=D.stm;render()}
+  else if(D.act==='stlog')screenDialog(today());else if(D.act==='stlogy')screenDialog(addDays(today(),-1));else if(D.act==='stshot')viewShot(today());
+  else if(D.act==='stgoal'){const g=ST().goal;dialog(`<h3 style="text-transform:none;font-size:22px">Daily screen-time goal</h3><div class="two"><div><label for="sgH">Hours</label><input id="sgH" type="number" min="0" max="16" value="${Math.floor(g/60)}"></div><div><label for="sgM">Minutes</label><input id="sgM" type="number" min="0" max="59" value="${g%60}"></div></div>`,f=>{const v=Number(f.querySelector('#sgH').value||0)*60+Number(f.querySelector('#sgM').value||0);if(v<15){toast('Set at least 15 minutes');return false}ST().goal=v;save();render()},'Save goal')}
+  else if(D.act==='bkadd')bookDialog(null);else if(D.bklog)logDialog(D.bklog);else if(D.bkedit)bookDialog(D.bkedit);
+  else if(D.act==='swsave'){const v=Math.max(0,Math.min(2000,Number($('#swC').value)||0));sb.from('org_settings').update({switch_cost:v}).eq('id',1).then(({error})=>{if(error)return toast(/switch_cost|schema cache/i.test(error.message)?'Run database update v7 first':'Could not save: '+error.message);CONF=Object.assign({},CONF,{switchCost:v});render();toast(`Buddy change price: ${v} XP`)})}
+});
 $('#main').addEventListener('click',e=>{if(e.target.closest('[data-act=gofix]')){adTab='fixed';location.hash='admin';return}const b=e.target.closest('[data-tfix],[data-tgive]');if(!b)return;
   if(b.dataset.tfix){FX.emp=b.dataset.tfix;FX.draft=null;adTab='fixed';render();scrollTo(0,0)}
   else{Q.emp=b.dataset.tgive;adTab='assign';render();scrollTo(0,0);setTimeout(()=>$('#qT')?.focus(),50)}});
@@ -2802,15 +3054,15 @@ $('#budBub').addEventListener('click',e=>{if(e.target.closest('[data-budx]'))$('
 document.addEventListener('focusin',e=>{if(e.target.matches('input:not([type=checkbox]):not([type=radio]),textarea,select')&&matchMedia('(max-width:860px)').matches){ROAM.typing=true;updateBuddy()}});
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(!document.activeElement?.matches('input,textarea,select')){ROAM.typing=false;updateBuddy()}},80)});
 addEventListener('resize',()=>{if(!ROAM.hidden)roamPlace(true)});
-if(location.hostname==='localhost')window.__pet=(p,m,z)=>petSVG({...p,color:p.color||PET_DEF_COLOR[p.type]},m,z||120);if(location.hostname==='localhost')window.__wq={pendingCount:()=>pendingCount(),remindN:()=>pendingForRemind().length,loadEmps:f=>loadEmps(f),loadAdminData:f=>loadAdminData(f),get S(){return S},fixedOn:k=>fixedOn(k),today:()=>today(),addDays:(k,n)=>addDays(k,n),sb:()=>sb};
+if(location.hostname==='localhost'){window.__bg=id=>bgHtml(id);window.__bgc=id=>BGS[id].c}if(location.hostname==='localhost')window.__pet=(p,m,z)=>petSVG({...p,color:p.color||PET_DEF_COLOR[p.type]},m,z||120);if(location.hostname==='localhost')window.__wq={pendingCount:()=>pendingCount(),remindN:()=>pendingForRemind().length,loadEmps:f=>loadEmps(f),loadAdminData:f=>loadAdminData(f),get S(){return S},fixedOn:k=>fixedOn(k),today:()=>today(),addDays:(k,n)=>addDays(k,n),sb:()=>sb};
 addEventListener('hashchange',()=>{if(route()!=='admin')adminSel=null;render();scrollTo(0,0)});
-const BUILD=13;let UPD_AT=0;
+const BUILD=16;let UPD_AT=0;
 function checkUpdate(){if(inClaude||location.protocol!=='https:'||now()-UPD_AT<6e4)return;UPD_AT=now();
   fetch('./index.html',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/name="wq-build" content="(\d+)"/.exec(t);if(!m||+m[1]<=BUILD)return;
     navigator.serviceWorker?.getRegistration().then(r=>r&&r.update()).catch(()=>{});
     const busy=()=>document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select');
     if(!busy()){if(isSupa()&&dirty){clearTimeout(saveT);supaFlush()}setTimeout(()=>location.reload(),400)}
-    else toast('A new WorkQuest version is ready. It will load next time you open the app.')}).catch(()=>{})}
+    else toast('A new TBC version is ready. It will load next time you open the app.')}).catch(()=>{})}
 setInterval(checkUpdate,30*6e4);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate();awayWatch(document.hidden);if(!document.hidden){supaPull();tick()}else if(isSupa()&&dirty){clearTimeout(saveT);supaFlush()}});
 setInterval(()=>{if(!document.hidden)supaPull()},90000);
