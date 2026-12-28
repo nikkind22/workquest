@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f1626">
-<meta name="wq-build" content="19">
+<meta name="wq-build" content="21">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -242,7 +242,7 @@ dialog form{padding:22px;max-height:86vh;overflow-y:auto}
 .petsvg{overflow:visible;shape-rendering:geometricPrecision}.petsvg .pbody{transform-origin:60px 118px;animation:pbob 3s ease-in-out infinite}
 .petsvg .pfl,.petsvg .pfr{transform-box:fill-box;transform-origin:center}
 .petsvg.m-angry .pbody{animation:pshake .5s ease-in-out infinite}.petsvg.m-excited .pbody,.petsvg.m-love .pbody{animation:pjump .8s ease-in-out infinite}
-.petsvg.m-sleepy .pbody{animation:pbob 5s ease-in-out infinite}.petsvg.m-sad .pbody{animation:none;transform:scaleY(.97)}
+.petsvg.m-sleepy .pbody{animation:pbob 5s ease-in-out infinite}.m-yay .pbody{animation:pjump .6s ease-in-out infinite}.m-curious .pbody{animation:ptilt 2.4s ease-in-out infinite;transform-origin:60px 118px}.m-worried .pbody{animation:pshiver 1.6s ease-in-out infinite}.m-wink .pbody{animation:ptilt 3s ease-in-out infinite;transform-origin:60px 118px}@keyframes ptilt{50%{transform:rotate(-5deg)}}@keyframes pshiver{25%{transform:translateX(-1px)}75%{transform:translateX(1px)}}.petsvg.m-sad .pbody{animation:none;transform:scaleY(.97)}
 .petsvg .pfx{animation:pfx 1.6s ease-in-out infinite}.petsvg .ptail{transform-box:fill-box;transform-origin:0% 100%;animation:pwag 1s ease-in-out infinite}
 .petsvg .pbub{transform-box:fill-box;transform-origin:center;animation:pbubl 2.4s ease-in-out infinite}
 .pxq{display:inline-block;transform-origin:50% 95%;animation:pbob 3s steps(4) infinite}.pxq.m-angry{animation:pshake .5s steps(3) infinite}.pxq.m-excited,.pxq.m-love{animation:pjump .8s steps(4) infinite}
@@ -549,7 +549,11 @@ async function supaLoad(user){
   const cache=cacheFor(user.id);
   if(offline&&!cache){MODE='supa-auth';AUTH.err=/relation|does not exist|schema cache|Could not find the table/i.test(loadErr)?'The database is not set up yet. Run the setup script in Supabase first.':"Couldn't load your data. Check your internet connection and try again.";render();return}
   let base=st&&st.data?st.data:null,baseAt=st?Number(st.saved_at)||0:0;
-  if(cache&&(!base||(cache.savedAt||0)>baseAt))base=cache;
+  {const keep=MODE;MODE='supa';loadBase();MODE=keep}
+  if(base&&cache){const localEdits=BASE===null?(cache.savedAt||0)>baseAt:_j(Object.assign({},cache,{savedAt:0}))!==_j(Object.assign({},BASE,{savedAt:0}));
+    if(localEdits){base=mergeState(normalize(base),normalize(cache))}}
+  else if(cache&&!base)base=cache;
+  if(st&&st.data)setBase(st.data,baseAt);
   let migrated=false;
   if(!base&&!localStorage.getItem(LKEY+'_migrated')){try{const lg=JSON.parse(localStorage.getItem(LKEY)||'null');if(lg&&lg.tasks&&lg.tasks.length){base=lg;migrated=true}}catch(e){}}
   S=normalize(base||{});dedupeFixed(S);
@@ -559,29 +563,77 @@ async function supaLoad(user){
   if(!offline)await loadMyFixed();
   MODE='supa';
   if(migrated){try{localStorage.setItem(LKEY+'_migrated','1')}catch(e){}}
-  ensureFixed();save();
+  ensureFixed();if(!st||_j(Object.assign({},S,{savedAt:0}))!==_j(Object.assign({},st.data||{},{savedAt:0})))save();else{try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}}
   setSync(offline?'Offline · saved on this device':'Synced');
   if(!location.hash)location.hash='today';
   render();
   if(migrated)toast('Your earlier entries on this device were added to your account');
   if(!offline){syncAssign();loadMyRequests();syncActions();loadLeaves();syncKudos();loadGoal()}
 }
+
+/* ---------- sync: 3-way merge between devices ---------- */
+let BASE=null,BASE_AT=0;
+const bkey=()=>lkey()+'_base';
+function loadBase(){try{const o=JSON.parse(localStorage.getItem(bkey())||'null');if(o){BASE=o.data;BASE_AT=Number(o.at)||0}}catch(e){}}
+function setBase(data,at){BASE=JSON.parse(JSON.stringify(data));BASE_AT=Number(at)||0;try{localStorage.setItem(bkey(),JSON.stringify({at:BASE_AT,data:BASE}))}catch(e){}}
+const _j=x=>JSON.stringify(x===undefined?null:x);
+const _isO=x=>x&&typeof x==='object'&&!Array.isArray(x);
+const _idArr=a=>Array.isArray(a)&&a.every(x=>_isO(x)&&x.id!=null);
+function merge3(b,r,l,pr){
+  if(_j(l)===_j(r))return l;
+  if(b!==undefined&&_j(l)===_j(b))return r;
+  if(b!==undefined&&_j(r)===_j(b))return l;
+  if(_isO(l)&&_isO(r)){const B=_isO(b)?b:{},o={};
+    for(const k of new Set([...Object.keys(r),...Object.keys(l)])){
+      if(k==='savedAt')continue;const inB=k in B;
+      if(k in l&&k in r)o[k]=merge3(inB?B[k]:undefined,r[k],l[k],pr);
+      else if(k in r){if(!(inB&&_j(B[k])===_j(r[k])))o[k]=r[k]}
+      else{if(!(inB&&_j(B[k])===_j(l[k])))o[k]=l[k]}}
+    return o}
+  if(Array.isArray(l)&&Array.isArray(r)){const ba=Array.isArray(b)?b:[];
+    if((_idArr(l)||!l.length)&&(_idArr(r)||!r.length)&&(_idArr(ba)||!ba.length)){
+      const bm=new Map(ba.map(x=>[String(x.id),x])),lm=new Map(l.map(x=>[String(x.id),x])),rm=new Map(r.map(x=>[String(x.id),x])),out=[];
+      for(const x of r){const k=String(x.id);if(lm.has(k))out.push(merge3(bm.get(k),x,lm.get(k),pr));else if(!(bm.has(k)&&_j(bm.get(k))===_j(x)))out.push(x)}
+      for(const x of l){const k=String(x.id);if(!rm.has(k)&&!(bm.has(k)&&_j(bm.get(k))===_j(x)))out.push(x)}
+      return out}
+    const bs=new Set(ba.map(_j)),ls=new Set(l.map(_j)),rs=new Set(r.map(_j)),out=[];
+    for(const x of r){const k=_j(x);if(ls.has(k)||!bs.has(k))out.push(x)}
+    for(const x of l){const k=_j(x);if(!rs.has(k)&&!bs.has(k))out.push(x)}
+    return out}
+  return pr?r:l;
+}
+function mergeState(remote,local){const m=merge3(BASE===null?undefined:BASE,remote,local,BASE===null);const out=normalize(m);dedupeFixed(out);out.profile=Object.assign({},out.profile,local.profile);return out}
 const e_msg=x=>x&&x.message||'';
 async function supaFlush(){
   if(!sb||!SUID||writing||!dirty)return;writing=true;dirty=false;
-  const at=S.savedAt;
-  const {error}=await sb.from('employee_state').upsert({user_id:SUID,data:S,saved_at:at,updated_at:new Date().toISOString()});
-  writing=false;
-  if(error){dirty=true;setSync('Offline · will sync');clearTimeout(retryT);retryT=setTimeout(supaFlush,15000);return}
-  setSync('Synced');if(dirty)supaFlush();
+  try{
+    const cur=await sb.from('employee_state').select('data,saved_at').eq('user_id',SUID).maybeSingle();
+    if(cur.error)throw cur.error;
+    const rAt=cur.data?Number(cur.data.saved_at)||0:0;
+    if(cur.data&&rAt!==BASE_AT){S=mergeState(normalize(cur.data.data),S);ensureFixed();render()}
+    const at=Math.max(now(),rAt+1);S.savedAt=at;const snap=JSON.parse(JSON.stringify(S));
+    let res;
+    if(cur.data)res=await sb.from('employee_state').update({data:snap,saved_at:at,updated_at:new Date().toISOString()}).eq('user_id',SUID).eq('saved_at',cur.data.saved_at).select('saved_at');
+    else res=await sb.from('employee_state').upsert({user_id:SUID,data:snap,saved_at:at,updated_at:new Date().toISOString()}).select('saved_at');
+    if(res.error)throw res.error;
+    writing=false;
+    if(!res.data||!res.data.length){dirty=true;return supaFlush()}  // another device saved at the same moment: merge again
+    setBase(snap,at);try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}
+    setSync('Synced');if(dirty)supaFlush();
+  }catch(e){writing=false;dirty=true;setSync('Offline · will sync');clearTimeout(retryT);retryT=setTimeout(supaFlush,15000)}
 }
 async function supaPull(){
-  if(!isSupa()||dirty||writing)return;
+  if(!isSupa()||writing)return;
   try{
     const [r,o]=await Promise.all([sb.from('employee_state').select('data,saved_at').eq('user_id',SUID).maybeSingle(),sb.from('org_settings').select('*').eq('id',1).maybeSingle()]);
     if(o.data)CONF=confFrom(o.data);
     await loadMyFixed();
-    if(r.data&&Number(r.data.saved_at)>(S.savedAt||0)&&!dirty){const prof=S.profile;S=normalize(r.data.data);dedupeFixed(S);S.profile=Object.assign({},S.profile,prof);try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}if(ensureFixed())save();render();setSync('Synced')}
+    if(writing)return;
+    const rAt=r.data?Number(r.data.saved_at)||0:0;
+    if(r.data&&rAt!==BASE_AT){
+      if(dirty){S=mergeState(normalize(r.data.data),S);setBase(r.data.data,rAt);ensureFixed();save()}
+      else{const prof=S.profile;S=normalize(r.data.data);dedupeFixed(S);S.profile=Object.assign({},S.profile,prof);setBase(r.data.data,rAt);try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}if(ensureFixed())save()}
+      render();setSync('Synced')}
     else if(ensureFixed()){save();render()}
     syncAssign();loadMyRequests(true);syncActions();loadLeaves();syncKudos();loadGoal();
   }catch(e){}
@@ -1219,10 +1271,10 @@ const SHOP=[
  {id:'bowtie',slot:'neck',name:'Bow tie',cost:50},{id:'bell',slot:'neck',name:'Bell collar',cost:60},{id:'bandana',slot:'neck',name:'Bandana',cost:70},{id:'scarf',slot:'neck',name:'Scarf',cost:90},{id:'medal',slot:'neck',name:'Star medal',cost:300}
 ];
 const FOOD=[{id:'apple',name:'Apple',e:'🍎',cost:8,fill:15},{id:'cookie',name:'Cookie',e:'🍪',cost:10,fill:20},{id:'bone',name:'Treat',e:'🦴',cost:15,fill:30},{id:'fish',name:'Fish',e:'🐟',cost:15,fill:30},{id:'boba',name:'Bubble tea',e:'🧋',cost:20,fill:35},{id:'pizza',name:'Pizza',e:'🍕',cost:25,fill:45},{id:'cake',name:'Cake',e:'🎂',cost:40,fill:80}];
-const MOOD_LABEL={happy:'Happy',excited:'Excited',love:'In love',hungry:'Hungry',sleepy:'Sleepy',sad:'Worried',angry:'Angry'};
-const MOOD_EMOJI={happy:'😊',excited:'🤩',love:'😍',hungry:'🤤',sleepy:'😴',sad:'🥺',angry:'😤'};
+const MOOD_LABEL={happy:'Happy',excited:'Excited',love:'In love',hungry:'Hungry',sleepy:'Sleepy',sad:'Sad',angry:'Angry',wink:'Winking',curious:'Curious',worried:'Worried',yay:'Cheering'};
+const MOOD_EMOJI={happy:'😊',excited:'🤩',love:'😍',hungry:'🤤',sleepy:'😴',sad:'😢',angry:'😤',wink:'😉',curious:'🤔',worried:'🥺',yay:'🥳'};
 const PO='#2a2438';
-const EYE_IRIS={crab:'#3d2a6b',pony:'#7a4a2a',dragon:'#c98a14',dino:'#2f6f8f',critter:'#7a3fbf',unicorn:'#c0477f',fox:'#8a4a12',cat:'#6b4a12',screenbot:'#1f6fb8',domebot:'#1f6fb8',wheelbot:'#1f6fb8',propbot:'#1f6fb8',chefbot:'#1f6fb8',ghost:'#3d3a6b'};
+const EYE_IRIS={fluff:'#3a2f9e',crab:'#3d2a6b',pony:'#7a4a2a',dragon:'#c98a14',dino:'#2f6f8f',critter:'#7a3fbf',unicorn:'#c0477f',fox:'#8a4a12',cat:'#6b4a12',screenbot:'#1f6fb8',domebot:'#1f6fb8',wheelbot:'#1f6fb8',propbot:'#1f6fb8',chefbot:'#1f6fb8',ghost:'#3d3a6b'};
 function pet(){return S.pet||null}
 function petNew(){return{type:'cat',name:'Kiku',color:PET_DEF_COLOR.cat,img:null,worn:{},owned:[],spent:0,log:[],full:70,fullAt:now(),createdAt:now(),cheerAt:0,feedAt:0,angryUntil:0,show:true,style:'cute',mute:false}}
 const petEmoji=p=>p?.type==='photo'?'⭐':(PET_TYPES.find(x=>x[0]===p?.type)||[0,0,'🐾'])[2];
@@ -1239,11 +1291,13 @@ function petMood(p=pet()){
   if((p.angryUntil||0)>t)return'angry';
   const d=S.days[today()];
   if(!d||!d.login||d.logout)return'sleepy';
-  if(openBreak(d))return'happy';
+  if(t-d.login<18e4)return'wink';
+  if(openBreak(d))return'curious';
   if(petFull(p)<30)return'hungry';
-  {const pw=pendingList();if(pw.length)return oldestAge()>3?'angry':'sad'}
+  {const pw=pendingList();if(pw.length)return oldestAge()>3?'angry':'worried'}
   const all=[...fixedOn(today()),...varOn(today())];const done=all.filter(x=>x.status==='Completed').length;
   const h=+new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',hourCycle:'h23'}).format(new Date());
+  if(all.length&&done===all.length)return'yay';
   if(all.some(x=>x.status==='Missed')||(h>=17&&all.length&&done/all.length<.5))return'sad';
   return'happy';
 }
@@ -1257,6 +1311,10 @@ function petLine(m=petMood(),p=pet()){
     hungry:[`${n} is hungry… 🤤 Buy me a snack?`,`My tummy is rumbling, ${f}!`],
     sleepy:[`Zzz… log in to wake ${n} up`,`${n} is napping 😴`],
     sad:pw?[`${n} is worried: ${pw} pending task${pw===1?'':'s'} from earlier 🥺`,`Clear one pending task for +20 XP, ${f}?`]:[`${n} is worried. ${k} open today 🥺`,`One more task, ${f}? Please?`],
+    wink:[`Welcome back, ${f}! 😉 Let's do this`,`${n} saved you a seat. Ready?`],
+    curious:[`Break time? ${n} is wondering what's next 🤔`,`Ooh, what are we doing after the break?`],
+    worried:[`${n} is worried: ${pw} pending task${pw===1?'':'s'} 🥺`,`Clear one pending task for +20 XP, ${f}?`],
+    yay:[`Yay! Every task done today! 🥳`,`${n} is cheering for you, ${f}! All clear!`],
     angry:pw&&age>3?[`${n} is grumpy 😾 A task has been pending ${age} days!`,`${pw} pending, oldest ${age} days. Let's clear it, ${f}!`]:[`Hey! Stop poking me 😤`,`${n} is angry! ${both} 😾`,`Back to work, ${f}! 😤`]
   }[m];return L[Math.floor(Math.random()*L.length)];
 }
@@ -1265,12 +1323,13 @@ const lum=hex=>{const n=parseInt(hex.slice(1),16);return((n>>16)*.299+(n>>8&255)
 
 /* ---- drawing (kawaii sticker style: thick dark outline, big head, small body) ---- */
 let PSEQ=0;
+const mixC=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 function petSVG(p,mood,size){
   p=p||petNew();mood=mood||'happy';const id='pg'+(++PSEQ);
   const T=p.type,c=p.color||PET_DEF_COLOR[T]||'#f5a33b',dk=shade(c,-.25),lt=shade(c,.6),cream='#fff6ea',pink='#ff9fb8',O=PO;
   const st=(w=3.2)=>`stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   const dark=lum(c)<.38;
-  const EX=T==='axolotl'||T==='crab'?16:14,EY=T==='crab'?40:T==='pony'?50:58,EL=[60-EX,EY],ER=[60+EX,EY],CY=T==='crab'?88:T==='pony'?62:67;
+  const EX=T==='axolotl'||T==='crab'?16:T==='fluff'?15:14,EY=T==='crab'?40:T==='pony'?50:T==='fluff'?54:58,EL=[60-EX,EY],ER=[60+EX,EY],CY=T==='crab'?88:T==='pony'?62:T==='fluff'?66:67;
   let tail='',ears='',earsFront='',body='',head='',marks='',extra='';
   // tails (behind)
   if(T==='cat')tail=`<path class="ptail" d="M80 106 Q104 106 101 84 Q99 74 105 68" fill="none" stroke="${O}" stroke-width="11" stroke-linecap="round"/><path class="ptail" d="M80 106 Q104 106 101 84 Q99 74 105 68" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
@@ -1309,45 +1368,56 @@ function petSVG(p,mood,size){
   if(T==='owl')marks=`<circle cx="${EL[0]}" cy="${EY}" r="12" fill="${lt}"/><circle cx="${ER[0]}" cy="${EY}" r="12" fill="${lt}"/>`;
   if(T==='penguin')marks=`<path d="M60 44 Q50 32 40 40 Q30 52 36 68 Q46 82 60 80 Q74 82 84 68 Q90 52 80 40 Q70 32 60 44Z" fill="#fff"/>`;
   if(T==='dog')earsFront=`<path d="M31 34 Q15 38 17 62 Q21 73 32 65 Q34 50 41 35Z" fill="${dk}" ${st()}/><path d="M89 34 Q105 38 103 62 Q99 73 88 65 Q86 50 79 35Z" fill="${dk}" ${st()}/>`;
-  {const X=EXTRA_PARTS[T]&&EXTRA_PARTS[T]({c,dk,lt,cream,pink,st,O});if(X){if(X.tail!=null)tail=X.tail;if(X.ears!=null)ears=X.ears;if(X.marks!=null)marks=X.marks;if(X.head!=null)head=X.head;if(X.body!=null)body=capeBack(p)+X.body+(X.robot?'':bodyWear(p,id));if(X.bodyX)body+=X.bodyX}}
+  {const X=EXTRA_PARTS[T]&&EXTRA_PARTS[T]({c,dk,lt,cream,pink,st,O,id});if(X){if(X.tail!=null)tail=X.tail;if(X.ears!=null)ears=X.ears;if(X.marks!=null)marks=X.marks;if(X.head!=null)head=X.head;if(X.body!=null)body=capeBack(p)+X.body+(X.robot?'':bodyWear(p,id));if(X.bodyX)body+=X.bodyX}}
   // eyes
   const sclera=(dark&&!['penguin','owl'].includes(T))||T==='panda';
-  const eyeO=([x,y],s=1)=>`${sclera?`<circle cx="${x}" cy="${y}" r="${7*s}" fill="#fff"/>`:''}<ellipse cx="${x}" cy="${y}" rx="${5.3*s}" ry="${6.4*s}" fill="${O}"/><ellipse cx="${x}" cy="${y+2*s}" rx="${3.7*s}" ry="${3.3*s}" fill="${EYE_IRIS[T]||'#54497e'}" opacity=".95"/><circle cx="${x+1.9*s}" cy="${y-2.5*s}" r="${2.4*s}" fill="#fff"/><circle cx="${x-1.9*s}" cy="${y+2.4*s}" r="${1.1*s}" fill="#fff"/><circle cx="${x+2.4*s}" cy="${y+2.6*s}" r="${.6*s}" fill="#fff" opacity=".9"/>`;
+  const ES=T==='fluff'?1.25:1;const eyeF=([x,y],s)=>`<ellipse cx="${x}" cy="${y}" rx="${5.6*s}" ry="${7.4*s}" fill="${O}"/><ellipse cx="${x}" cy="${y+1.2*s}" rx="${4.3*s}" ry="${5.8*s}" fill="url(#${id}I)"/><path d="M${x+1.8*s} ${y-5.4*s} l${.9*s} ${2*s} ${2.1*s} ${.6*s} ${-2.1*s} ${.6*s} ${-.9*s} ${2*s} ${-.9*s} ${-2*s} ${-2.1*s} ${-.6*s} ${2.1*s} ${-.6*s}Z" fill="#fff"/><circle cx="${x-2*s}" cy="${y+3.2*s}" r="${1.1*s}" fill="#fff" opacity=".85"/>`;const eyeO=([x,y],s=ES)=>T==='fluff'?eyeF([x,y],s):`${sclera?`<circle cx="${x}" cy="${y}" r="${7*s}" fill="#fff"/>`:''}<ellipse cx="${x}" cy="${y}" rx="${5.3*s}" ry="${6.4*s}" fill="${O}"/><ellipse cx="${x}" cy="${y+2*s}" rx="${3.7*s}" ry="${3.3*s}" fill="${EYE_IRIS[T]||'#54497e'}" opacity=".95"/><circle cx="${x+1.9*s}" cy="${y-2.5*s}" r="${2.4*s}" fill="#fff"/><circle cx="${x-1.9*s}" cy="${y+2.4*s}" r="${1.1*s}" fill="#fff"/><circle cx="${x+2.4*s}" cy="${y+2.6*s}" r="${.6*s}" fill="#fff" opacity=".9"/>`;
   const lc=sclera&&T==='panda'?'#fff':O;
   const arcUp=([x,y])=>`<path d="M${x-6} ${y+2} Q${x} ${y-6} ${x+6} ${y+2}" stroke="${lc}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
   const arcDn=([x,y])=>`<path d="M${x-6} ${y} Q${x} ${y+5} ${x+6} ${y}" stroke="${lc}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
   const heart=([x,y])=>`<path d="M${x} ${y+6} C${x-10} ${y-2} ${x-5} ${y-9} ${x} ${y-3} C${x+5} ${y-9} ${x+10} ${y-2} ${x} ${y+6}Z" fill="#ff4d7d" stroke="${O}" stroke-width="1.6"/>`;
-  const sparkle=([x,y])=>eyeO([x,y],1.18)+`<circle cx="${x-2}" cy="${y-3}" r="1.2" fill="#fff"/>`;
-  const E={happy:eyeO(EL)+eyeO(ER),excited:arcUp(EL)+arcUp(ER),love:heart(EL)+heart(ER),hungry:sparkle(EL)+sparkle(ER),sleepy:arcDn(EL)+arcDn(ER),sad:eyeO(EL)+eyeO(ER),angry:eyeO(EL,.85)+eyeO(ER,.85)}[mood];
-  const brow={sad:`<path d="M${EL[0]-8} ${EY-9} Q${EL[0]} ${EY-14} ${EL[0]+6} ${EY-11}" stroke="${O}" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M${ER[0]+8} ${EY-9} Q${ER[0]} ${EY-14} ${ER[0]-6} ${EY-11}" stroke="${O}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`,
+  const sparkle=([x,y])=>eyeO([x,y],ES*1.18)+`<circle cx="${x-2}" cy="${y-3}" r="1.2" fill="#fff"/>`;
+  const E={happy:eyeO(EL)+eyeO(ER),excited:arcUp(EL)+arcUp(ER),love:heart(EL)+heart(ER),hungry:sparkle(EL)+sparkle(ER),sleepy:arcDn(EL)+arcDn(ER),sad:eyeO(EL)+eyeO(ER),angry:eyeO(EL,ES*.85)+eyeO(ER,ES*.85),wink:eyeO(EL)+arcUp(ER),curious:eyeO(EL,ES*1.12)+eyeO(ER,ES*.88),worried:eyeO(EL,ES*1.06)+eyeO(ER,ES*1.06),yay:arcUp(EL)+arcUp(ER)}[mood];
+  const browW=`<path d="M${EL[0]-7} ${EY-11} Q${EL[0]} ${EY-15} ${EL[0]+7} ${EY-12}" stroke="${O}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M${ER[0]+7} ${EY-11} Q${ER[0]} ${EY-15} ${ER[0]-7} ${EY-12}" stroke="${O}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  const brow={worried:browW,curious:`<path d="M${ER[0]-6} ${EY-12} Q${ER[0]} ${EY-17} ${ER[0]+7} ${EY-14}" stroke="${O}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,sad:`<path d="M${EL[0]-8} ${EY-9} Q${EL[0]} ${EY-14} ${EL[0]+6} ${EY-11}" stroke="${O}" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M${ER[0]+8} ${EY-9} Q${ER[0]} ${EY-14} ${ER[0]-6} ${EY-11}" stroke="${O}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`,
     angry:`<path d="M${EL[0]-8} ${EY-13} L${EL[0]+7} ${EY-7}" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/><path d="M${ER[0]+8} ${EY-13} L${ER[0]-7} ${EY-7}" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/>`}[mood]||'';
   // nose & mouth
   let nose='';
   if(['cat','bunny','hamster'].includes(T))nose=`<path d="M57 64 Q60 62 63 64 Q60 68 57 64Z" fill="#ff8aa5" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`;
   else if(['dog','bear','panda','fox'].includes(T))nose=`<ellipse cx="60" cy="64.5" rx="4.4" ry="3.1" fill="${O}"/><ellipse cx="58.8" cy="63.6" rx="1.3" ry=".8" fill="#fff" opacity=".7"/>`;
+  else if(T==='fluff')nose=`<path d="M57.5 63 Q60 61.5 62.5 63 Q60 66.5 57.5 63Z" fill="#ff8fc0" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>`;
   else if(T==='owl')nose=`<path d="M56 63 L64 63 L60 71Z" fill="#f6a531" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
   else if(T==='penguin')nose=`<path d="M55 64 Q60 60 65 64 Q60 70 55 64Z" fill="#f6a531" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
-  const mY=T==='owl'||T==='penguin'?74:T==='crab'?88:T==='pony'?80:69;
+  const mY=T==='owl'||T==='penguin'?74:T==='crab'?88:T==='pony'?80:T==='fluff'?70:69;
   const wM=['cat','bunny','hamster'].includes(T);
-  const M={happy:T==='axolotl'?`<path d="M50 68 Q60 77 70 68" stroke="${O}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`:wM?`<path d="M53 ${mY} Q56.5 ${mY+4} 60 ${mY} Q63.5 ${mY+4} 67 ${mY}" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`:`<path d="M54 ${mY-1} Q60 ${mY+3} 60 ${mY-1} Q60 ${mY+3} 66 ${mY-1}" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M57 ${mY+1} Q60 ${mY+8} 63 ${mY+1}Z" fill="#ff7a93" stroke="${O}" stroke-width="1.6"/>`,
+  let M={happy:T==='axolotl'?`<path d="M50 68 Q60 77 70 68" stroke="${O}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`:wM?`<path d="M53 ${mY} Q56.5 ${mY+4} 60 ${mY} Q63.5 ${mY+4} 67 ${mY}" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`:`<path d="M54 ${mY-1} Q60 ${mY+3} 60 ${mY-1} Q60 ${mY+3} 66 ${mY-1}" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M57 ${mY+1} Q60 ${mY+8} 63 ${mY+1}Z" fill="#ff7a93" stroke="${O}" stroke-width="1.6"/>`,
     excited:`<path d="M51 ${mY-2} Q60 ${mY+14} 69 ${mY-2}Z" fill="#8a2a3f" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M55 ${mY+5} Q60 ${mY+10} 65 ${mY+5}" fill="#ff7a93"/>`,
     love:`<path d="M54 ${mY} Q60 ${mY+6} 66 ${mY}" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
     hungry:`<ellipse cx="60" cy="${mY+2}" rx="5" ry="5.5" fill="#8a2a3f" stroke="${O}" stroke-width="2"/><path d="M57 ${mY+4} Q60 ${mY+12} 63 ${mY+4}Z" fill="#ff7a93"/><path d="M67 ${mY+3} Q69 ${mY+10} 67 ${mY+12} Q64 ${mY+10} 67 ${mY+3}Z" fill="#8fd3ff" stroke="${O}" stroke-width="1.2"/>`,
     sleepy:`<ellipse cx="60" cy="${mY+1}" rx="2.6" ry="2" fill="${O}"/><circle class="pbub" cx="68" cy="${mY-6}" r="5" fill="#cfeaff" opacity=".85" stroke="${O}" stroke-width="1.3"/>`,
+    wink:`<path d="M53 ${mY} Q60 ${mY+7} 67 ${mY-1}" stroke="${O}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M60 ${mY+3.2} q3 4 6 -1" fill="#ff7a93" stroke="${O}" stroke-width="1.4"/>`,
+    curious:`<ellipse cx="62" cy="${mY+1}" rx="3" ry="3.4" fill="#8a2a3f" stroke="${O}" stroke-width="1.8"/>`,
+    worried:`<path d="M52 ${mY+3} q4 -3 8 0 q4 3 8 0" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    yay:`<path d="M49 ${mY-3} Q60 ${mY+16} 71 ${mY-3}Z" fill="#8a2a3f" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M54 ${mY+6} Q60 ${mY+12} 66 ${mY+6}" fill="#ff7a93"/>`,
     sad:`<path d="M53 ${mY+4} Q60 ${mY-2} 67 ${mY+4}" stroke="${O}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
     angry:`<path d="M52 ${mY+4} Q60 ${mY-3} 68 ${mY+4}Z" fill="#8a2a3f" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M56 ${mY+1} L57.5 ${mY+4} L59 ${mY+1}Z" fill="#fff"/>`}[mood];
+  if(T==='fluff'&&(mood==='happy'||mood==='excited'||mood==='yay'))M+=`<path d="M63 ${mood==='happy'?mY+1:mY} l2.2 4 l2.2 -4.4Z" fill="#fff" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>`;
   const chk=mood==='angry'?'#ff4b4b':'#ff8fab';
   const cheeks=T==='photo'?'':`<ellipse cx="${EL[0]-(T==='crab'?2:9)}" cy="${CY}" rx="5.5" ry="3.2" fill="${chk}" opacity="${mood==='sad'?.35:.6}"/><ellipse cx="${ER[0]+(T==='crab'?2:9)}" cy="${CY}" rx="5.5" ry="3.2" fill="${chk}" opacity="${mood==='sad'?.35:.6}"/>`;
   // photo buddy
   let photo='';
   if(T==='photo'){photo=`<defs><clipPath id="${id}c"><circle cx="60" cy="56" r="31"/></clipPath></defs><circle cx="60" cy="56" r="35" fill="${c}" ${st()}/>${p.img?`<image href="${p.img}" x="29" y="25" width="62" height="62" clip-path="url(#${id}c)" preserveAspectRatio="xMidYMid slice"/>`:`<circle cx="60" cy="56" r="31" fill="#2a3a55"/><text x="60" y="64" font-size="22" text-anchor="middle">📷</text>`}`;head='';ears='';marks='';}
   const shine=ROBOTS.includes(T)||T==='crab'?'':`<path d="M33 46 Q38 32 52 28" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".4"/><circle cx="30.5" cy="52" r="1.8" fill="#fff" opacity=".4"/>`;
-  const twinkle=['happy','love','excited'].includes(mood)&&T!=='photo'?`<g fill="#fff" opacity=".85"><circle cx="${EL[0]-11}" cy="${CY-2}" r="1"/><circle cx="${ER[0]+11}" cy="${CY-2}" r="1"/></g>`:'';
+  const twinkle=['happy','love','excited','wink','yay'].includes(mood)&&T!=='photo'?`<g fill="#fff" opacity=".85"><circle cx="${EL[0]-11}" cy="${CY-2}" r="1"/><circle cx="${ER[0]+11}" cy="${CY-2}" r="1"/></g>`:'';
   const face=T==='photo'?'':shine+marks+cheeks+twinkle+E+brow+nose+M;
   const fx={angry:`<g class="pfx"><path d="M99 22 l4 -6 M105 26 l6 -2 M101 30 l6 4" stroke="#ff3b3b" stroke-width="3.4" stroke-linecap="round"/><circle cx="15" cy="40" r="5" fill="#fff" opacity=".75"/><circle cx="9" cy="31" r="3.5" fill="#fff" opacity=".6"/></g>`,
     sleepy:`<g class="pfx" font-weight="900" fill="#8ab6f9" stroke="${O}" stroke-width=".8"><text x="92" y="28" font-size="14">z</text><text x="101" y="17" font-size="11">z</text><text x="108" y="8" font-size="8">z</text></g>`,
     love:`<g class="pfx" stroke="${O}" stroke-width="1.2"><path d="M101 26 c-6 -5 -3 -10 0 -6 c3 -4 6 1 0 6Z" fill="#ff4d7d"/><path d="M17 30 c-5 -4 -2.5 -8 0 -5 c2.5 -3 5 1 0 5Z" fill="#ff4d7d"/></g>`,
     excited:`<g class="pfx" fill="#ffd23f" stroke="${O}" stroke-width="1.2"><path d="M13 30 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z"/><path d="M105 18 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z"/></g>`,
+    curious:`<g class="pfx"><text x="100" y="26" font-size="20" font-weight="900" fill="#8b7cf6" stroke="${O}" stroke-width="1" text-anchor="middle">?</text></g>`,
+    worried:`<g class="pfx"><path d="M96 14 q8 -2 6 6 q-2 8 -9 4 q-6 -6 3 -10 q6 0 4 5" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/><path d="M${ER[0]+9} ${EY-4} q-2.5 5 0 7 q2.5 -2 0 -7Z" fill="#8fd3ff" stroke="${O}" stroke-width="1"/></g>`,
+    yay:`<g class="pfx" fill="#ffd23f" stroke="${O}" stroke-width="1.2"><path d="M10 26 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z"/><path d="M108 16 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z"/><path d="M18 8 l1.4 3.4 3.4 1.4 -3.4 1.4 -1.4 3.4 -1.4 -3.4 -3.4 -1.4 3.4 -1.4Z"/></g>`,
+    wink:`<g class="pfx" fill="#ffd23f" stroke="${O}" stroke-width="1.1"><path d="M104 40 l1.5 3.6 3.6 1.5 -3.6 1.5 -1.5 3.6 -1.5 -3.6 -3.6 -1.5 3.6 -1.5Z"/></g>`,
     sad:`<path class="pfx" d="M${EL[0]+3} ${EY+6} q-3.5 7 0 9.5 q3.5 -2.5 0 -9.5Z" fill="#8fd3ff" stroke="${O}" stroke-width="1.2"/>`,
     hungry:`<g class="pfx"><rect x="86" y="6" width="28" height="22" rx="10" fill="#fff" stroke="${O}" stroke-width="2"/><text x="100" y="22" font-size="13" text-anchor="middle" stroke="none">🍪</text></g>`}[mood]||'';
   const badge=T==='photo'?`<circle cx="91" cy="84" r="11" fill="#fff" ${st(2.2)}/><text x="91" y="89" font-size="13" text-anchor="middle">${MOOD_EMOJI[mood]}</text>`:'';
@@ -1781,7 +1851,7 @@ async function adminVoices(uid){const el=$('#avList');if(!el)return;el.innerHTML
   const st=EMPS[uid];el.innerHTML=(data||[]).map(v=>`<div style="margin-top:10px"><div style="font-size:13px"><b>${esc(st?.tasks.find(t=>t.id===v.task_id)?.title||'Task')}</b> <span class="mut">· ${fD(dkey(Date.parse(v.created_at)))} · ${v.secs}s</span></div><audio controls preload="none" src="data:${esc(v.mime)};base64,${v.audio}" style="width:100%"></audio></div>`).join('')||'<p class="mut" style="margin-top:8px">No voice notes yet.</p>'}
 function buddyWall(){const E=empList();
   return `<section class="card"><div class="secH"><h3>Team buddies</h3><span class="mut">Just for fun. XP spending stays private.</span></div>
-   <div class="wall">${E.map(e=>{const p=e.st.pet;const pl=pendingList(e.st);const m=!p?'happy':!e.st.days[today()]?.login||e.st.days[today()]?.logout?'sleepy':oldestAge(e.st)>3?'angry':pl.length?'sad':'happy';
+   <div class="wall">${E.map(e=>{const p=e.st.pet;const pl=pendingList(e.st);const m=!p?'happy':!e.st.days[today()]?.login||e.st.days[today()]?.logout?'sleepy':oldestAge(e.st)>3?'angry':pl.length?'worried':'happy';
      return `<div class="wallc">${p?petSVG(p,m,96):'<div style="font-size:42px;height:99px;display:grid;place-items:center">🥚</div>'}<b>${esc(e.st.profile.name)}</b><span class="mut">${p?`${esc(p.name)} · Lv ${petLevel(p)} · ${MOOD_LABEL[m]}`:'No buddy yet'}</span></div>`}).join('')||'<p class="mut">No team members yet.</p>'}</div></section>`}
 function templatesCard(){const T=org().taskTemplates||[];const E=empList();
   return `<section class="card" style="margin-top:16px"><div class="secH"><h3>Task templates</h3><button class="btn s g" data-act="tplnew">+ New template</button></div>
@@ -1863,11 +1933,11 @@ function bgHtml(id){const b=BGS[id];if(!b)return'';return `<svg class="bgsvg" vi
 
 /* ---------- v14: creatures & robots, themes, personal tab (screen time, reading) ---------- */
 PET_TYPES.forEach(x=>x[3]='Animals');
-PET_TYPES.push(['dragon','Baby dragon','🐲','Creatures'],['critter','Space critter','👾','Creatures'],['ghost','Little ghost','👻','Creatures'],['unicorn','Unicorn','🦄','Creatures'],['dino','Baby dino','🦕','Creatures'],
+PET_TYPES.push(['fluff','Fluffy alien','💜','Creatures'],['dragon','Baby dragon','🐲','Creatures'],['critter','Space critter','👾','Creatures'],['ghost','Little ghost','👻','Creatures'],['unicorn','Unicorn','🦄','Creatures'],['dino','Baby dino','🦕','Creatures'],
   ['screenbot','Screen bot','🤖','Robots'],['wheelbot','Wheel bot','🤖','Robots'],['propbot','Propeller bot','🤖','Robots'],['_','_','','_']);PET_TYPES.pop();
 Object.assign(PET_DEF_COLOR,{dragon:'#7ccf8a',critter:'#b9a3ff',ghost:'#f7f3ee',unicorn:'#fff1f6',dino:'#7fd8be',screenbot:'#9fd3ff',domebot:'#c7d2e0',wheelbot:'#ffd27a',propbot:'#ff8f80',chefbot:'#d9e4ef'});
 const ROBOTS=['screenbot','domebot','wheelbot','propbot','chefbot'];
-PET_DEF_COLOR.crab='#e5533d';PET_DEF_COLOR.pony='#fbe0c4';
+PET_DEF_COLOR.crab='#e5533d';PET_DEF_COLOR.fluff='#9aa8ff';PET_DEF_COLOR.pony='#fbe0c4';
 const EXTRA_PARTS={
   dragon:({c,dk,lt,cream,st,O})=>({
     tail:`<path d="M30 70 Q8 54 12 34 Q22 46 30 44 Q24 58 38 64Z" fill="${dk}" ${st()}/><path d="M90 70 Q112 54 108 34 Q98 46 90 44 Q96 58 82 64Z" fill="${dk}" ${st()}/><path class="ptail" d="M80 106 Q106 110 108 90" fill="none" stroke="${O}" stroke-width="11" stroke-linecap="round"/><path class="ptail" d="M80 106 Q106 110 108 90" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M104 88 l8 -6 l-1 10Z" fill="${cream}" ${st(2)}/>`,
@@ -1885,6 +1955,24 @@ const EXTRA_PARTS={
     tail:`<path class="ptail" d="M78 108 Q110 112 112 94 Q100 100 82 98Z" fill="${c}" ${st()}/><path d="M96 101 l4 -7 l3 6Z M88 99 l3 -6 l3 6Z" fill="${dk}" ${st(1.8)}/>`,
     ears:`${[[44,30],[56,25],[68,25],[80,30]].map(([x,y])=>`<path d="M${x-5} ${y+6} L${x} ${y-6} L${x+5} ${y+6}Z" fill="${dk}" ${st(2.2)}/>`).join('')}`,
     marks:`<ellipse cx="60" cy="70" rx="13" ry="9" fill="${lt}"/><circle cx="55.5" cy="66" r="1.6" fill="${O}"/><circle cx="64.5" cy="66" r="1.6" fill="${O}"/>`}),
+  fluff:({c,st,O,id})=>{
+    const lt=shade(c,.5),ed=shade(mixC(c,'#7b52d9',.45),-.12);
+    const G=`<defs><radialGradient id="${id}f" cx="38%" cy="26%" r="80%"><stop offset="0" stop-color="${lt}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${ed}"/></radialGradient>
+      <radialGradient id="${id}I" cx="50%" cy="65%" r="70%"><stop offset="0" stop-color="#8ff0ff"/><stop offset=".45" stop-color="#6a5cf0"/><stop offset="1" stop-color="#241a5e"/></radialGradient>
+      <radialGradient id="${id}m" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff7c2"/><stop offset=".6" stop-color="#ffe680"/><stop offset="1" stop-color="#ffe680" stop-opacity="0"/></radialGradient></defs>`;
+    const ant=(x1,x2,y2,q)=>`<path d="M${x1} 32 Q${q} 18 ${x2} ${y2}" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M${x1} 32 Q${q} 18 ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>
+      <g class="pfx"><circle cx="${x2}" cy="${y2}" r="9" fill="url(#${id}m)" opacity=".8"/><path d="M${x2} ${y2-6.5} l1.9 4 4.4.6 -3.2 3.1.8 4.4 -3.9-2.1 -3.9 2.1.8-4.4 -3.2-3.1 4.4-.6Z" fill="#ffe36b" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/></g>`;
+    return{tail:'',noFeet:true,
+      ears:G+`<g class="pear">${ant(48,34,10,38)}</g><g class="pear r">${ant(72,86,10,82)}</g>`,
+      body:`<path d="M40 78 Q24 88 27 104 Q30 120 60 121 Q90 120 93 104 Q96 88 80 78Z" fill="url(#${id}f)" ${st()}/><path d="M36 106 q4 4 8 2 M76 108 q4 2 8 -2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+        <path d="M44 90 Q40 104 46 112 Q60 118 74 112 Q80 104 76 90 Q60 96 44 90Z" fill="#f6f3ff" opacity=".92"/><path d="M45 92 l2 -3 2 3 2 -3 2 3 2 -3 2 3 2 -3 2 3 2 -3 2 3 2 -3 2 3 2 -3 2 3 2 -3" fill="none" stroke="#f6f3ff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="60" cy="102" r="10" fill="url(#${id}m)" opacity=".75"/><path d="M63 95 A7.5 7.5 0 1 0 63 109 A5.8 5.8 0 1 1 63 95Z" fill="#ffe680" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>
+        <ellipse cx="27" cy="95" rx="6" ry="8.5" transform="rotate(30 27 95)" fill="url(#${id}f)" ${st(2.6)}/><ellipse cx="93" cy="95" rx="6" ry="8.5" transform="rotate(-30 93 95)" fill="url(#${id}f)" ${st(2.6)}/>
+        <ellipse cx="46" cy="119" rx="8.5" ry="5" fill="url(#${id}f)" ${st(2.6)}/><ellipse cx="74" cy="119" rx="8.5" ry="5" fill="url(#${id}f)" ${st(2.6)}/><g fill="#ffc1e3" stroke="${O}" stroke-width=".7">${[46,74].map(x=>`<path d="M${x} ${116} l1 2.1 2.3.3 -1.7 1.6.4 2.3 -2-1.1 -2 1.1.4-2.3 -1.7-1.6 2.3-.3Z"/>`).join('')}</g>
+        <g fill="${c}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"><path d="M27 84 l-3 -4 4 1 0 -4 3 4"/><path d="M93 84 l3 -4 -4 1 0 -4 -3 4"/></g>`,
+      head:`<path d="M25 74 Q12 62 23 49 Q20 33 37 31 Q43 17 60 21 Q77 17 83 31 Q100 33 97 49 Q108 62 95 74 Q60 92 25 74Z" fill="url(#${id}f)" ${st()}/><g fill="url(#${id}f)" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"><path d="M18 60 l-5 -2 4 -2 -3 -4 5 1"/><path d="M102 60 l5 -2 -4 -2 3 -4 -5 1"/><path d="M56 21 l2 -6 2 4 3 -5 1 6"/></g>`,
+      marks:`<path d="M38 30 Q44 26 50 27" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/><ellipse cx="40" cy="42" rx="8" ry="4" transform="rotate(-25 40 42)" fill="#fff" opacity=".3"/>
+        <g fill="#fff" stroke="${O}" stroke-width=".9" opacity=".95"><path d="M31 73 l.9 1.9 2 .3 -1.5 1.4.4 2 -1.8-1 -1.8 1 .4-2 -1.5-1.4 2-.3Z"/><path d="M89 73 l.9 1.9 2 .3 -1.5 1.4.4 2 -1.8-1 -1.8 1 .4-2 -1.5-1.4 2-.3Z"/></g>
+        <g fill="${O}" opacity=".35"><circle cx="27" cy="69" r="1"/><circle cx="93" cy="69" r="1"/></g>`}},
   ghost:({c,st,O})=>({tail:'',ears:'',body:'',noFeet:true,marks:`<path d="M40 96 q6 4 12 0 M66 98 q6 -4 12 0" fill="none" stroke="#dcd6ea" stroke-width="2" stroke-linecap="round"/><g fill="#b9b1d6" opacity=".7"><circle cx="86" cy="30" r="2"/><circle cx="92" cy="40" r="1.3"/></g>`,
     head:`<path d="M26 64 Q26 22 60 22 Q94 22 94 64 L94 106 q-8.5 10 -17 0 q-8.5 10 -17 0 q-8.5 10 -17 0 q-8.5 10 -17 0Z" fill="${c}" ${st()}/><ellipse cx="24" cy="80" rx="6" ry="10" transform="rotate(25 24 80)" fill="${c}" ${st(2.6)}/><ellipse cx="96" cy="80" rx="6" ry="10" transform="rotate(-25 96 80)" fill="${c}" ${st(2.6)}/>`}),
   screenbot:R=>robot(R,{face:`<rect x="32" y="36" width="56" height="42" rx="12" fill="#e9fbff" stroke="${R.O}" stroke-width="2.4"/>`,top:`<path d="M60 26 L60 14" stroke="${R.O}" stroke-width="3"/><circle class="pfx" cx="60" cy="11" r="5" fill="#ffd23f" ${R.st(2)}/>`}),
@@ -3134,9 +3222,9 @@ $('#budBub').addEventListener('click',e=>{if(e.target.closest('[data-budx]'))$('
 document.addEventListener('focusin',e=>{if(e.target.matches('input:not([type=checkbox]):not([type=radio]),textarea,select')&&matchMedia('(max-width:860px)').matches){ROAM.typing=true;updateBuddy()}});
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(!document.activeElement?.matches('input,textarea,select')){ROAM.typing=false;updateBuddy()}},80)});
 addEventListener('resize',()=>{if(!ROAM.hidden)roamPlace(true)});
-if(location.hostname==='localhost'){window.__bg=id=>bgHtml(id);window.__bgc=id=>BGS[id].c}if(location.hostname==='localhost')window.__pet=(p,m,z)=>petSVG({...p,color:p.color||PET_DEF_COLOR[p.type]},m,z||120);if(location.hostname==='localhost')window.__wq={pendingCount:()=>pendingCount(),remindN:()=>pendingForRemind().length,loadEmps:f=>loadEmps(f),loadAdminData:f=>loadAdminData(f),get S(){return S},fixedOn:k=>fixedOn(k),today:()=>today(),addDays:(k,n)=>addDays(k,n),sb:()=>sb};
+if(location.hostname==='localhost'){window.__bg=id=>bgHtml(id);window.__bgc=id=>BGS[id].c}if(location.hostname==='localhost')window.__pet=(p,m,z)=>petSVG({...p,color:p.color||PET_DEF_COLOR[p.type]},m,z||120);if(location.hostname==='localhost')window.__wq={save:()=>save(),setS:x=>{S=x},pull:()=>supaPull(),pendingCount:()=>pendingCount(),remindN:()=>pendingForRemind().length,loadEmps:f=>loadEmps(f),loadAdminData:f=>loadAdminData(f),get S(){return S},fixedOn:k=>fixedOn(k),today:()=>today(),addDays:(k,n)=>addDays(k,n),sb:()=>sb};
 addEventListener('hashchange',()=>{if(route()!=='admin')adminSel=null;render();scrollTo(0,0)});
-const BUILD=19;let UPD_AT=0;
+const BUILD=21;let UPD_AT=0;
 function checkUpdate(){if(inClaude||location.protocol!=='https:'||now()-UPD_AT<6e4)return;UPD_AT=now();
   fetch('./index.html',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/name="wq-build" content="(\d+)"/.exec(t);if(!m||+m[1]<=BUILD)return;
     navigator.serviceWorker?.getRegistration().then(r=>r&&r.update()).catch(()=>{});
@@ -3145,7 +3233,7 @@ function checkUpdate(){if(inClaude||location.protocol!=='https:'||now()-UPD_AT<6
     else toast('A new TBC version is ready. It will load next time you open the app.')}).catch(()=>{})}
 setInterval(checkUpdate,30*6e4);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate();awayWatch(document.hidden);if(!document.hidden){supaPull();tick()}else if(isSupa()&&dirty){clearTimeout(saveT);supaFlush()}});
-setInterval(()=>{if(!document.hidden)supaPull()},90000);
+setInterval(()=>{if(!document.hidden)supaPull()},30000);addEventListener('pageshow',()=>{if(isSupa())supaPull()});addEventListener('focus',()=>{if(isSupa())supaPull()});
 addEventListener('online',()=>{if(isSupa()){dirty=true;supaFlush()}});
 if(S.profile&&ensureFixed())save();
 setInterval(tick,1000);
