@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f1626">
-<meta name="wq-build" content="21">
+<meta name="wq-build" content="22">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -393,6 +393,14 @@ dialog form{padding:22px;max-height:86vh;overflow-y:auto}
 @keyframes fadein{from{opacity:0}}
 @media(max-width:520px){.ptab{flex-direction:column;gap:2px;font-size:12px;padding:6px 4px;min-height:54px}.ptab span{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.sr1,.walker,.walker>*,.fp,.rsky span,.rflag,.sbars i,.shoebob{animation:none!important}.fp{opacity:.75}}
+
+.mtag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--tint);white-space:nowrap}.mtag.ok{background:var(--greenbg);color:var(--green)}.mtag.od{background:rgba(224,80,90,.16);color:var(--rose)}.mtag.op{background:rgba(230,170,40,.18);color:var(--amber)}.mtag.st{background:rgba(60,140,230,.16);color:var(--blue)}
+.alarmov{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(5,9,18,.62);animation:fadein .2s;padding:16px}
+.alarmcard{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:22px 22px 20px;text-align:center;width:min(380px,100%);animation:popin .35s cubic-bezier(.2,1.4,.4,1)}
+.alarmcard h3{text-transform:none;font-size:24px;margin:6px 0 2px}.alarmpet{display:grid;place-items:center;animation:bob .5s ease-in-out infinite}
+.alarmring{position:absolute;top:14px;right:22px;font-size:40px;animation:ringb .35s ease-in-out infinite;transform-origin:50% 10%}
+@keyframes ringb{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}@keyframes popin{from{transform:scale(.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){.alarmring,.alarmpet,.alarmcard{animation:none!important}}
 </style>
 </head>
 <body>
@@ -768,7 +776,7 @@ function adminPerformance(){
   const [a,b]=pfRange();const days=daysIn(a,b);const single=PF.emp!=='all';
   const {T,c}=taskMix(S2,a,b);const ts=timeSplit(S2,a,b);
   let onTime=0,late=0,absentDays=0,present=0,leaveDays=0;
-  L.forEach(e=>{const first=Object.keys(e.st.days).filter(k=>e.st.days[k].login).sort()[0];days.forEach(k=>{const d=e.st.days[k];if(d&&d.login){present++;isLate(d)?late++:onTime++}else if(first&&k>first&&isWorkDay(k)&&k<today()){if(offDay(e.key,k))leaveDays++;else absentDays++}})});
+  L.forEach(e=>{const first=Object.keys(e.st.days).filter(k=>e.st.days[k].login).sort()[0];days.forEach(k=>{const d=e.st.days[k];if(d&&d.login){present++;isLate(d,st)?late++:onTime++}else if(first&&k>first&&isWorkDay(k)&&k<today()){if(offDay(e.key,k))leaveDays++;else absentDays++}})});
   const att=a===b&&a===today()?(()=>{const s={w:0,b:0,o:0,n:0};L.forEach(e=>{const d=e.st.days[a];if(!d||!d.login)s.n++;else if(d.logout)s.o++;else if(openBreak(d))s.b++;else s.w++});return donut([{label:'Working',value:s.w,color:CH.good},{label:'On break',value:s.b,color:CH.warn},{label:'Logged out',value:s.o,color:CH.grey},{label:'Not logged in',value:s.n,color:CH.crit}],String(L.length),'employees')})()
     :donut([{label:'On time',value:onTime,color:CH.good},{label:'Late',value:late,color:CH.warn},{label:'Leave / holiday',value:leaveDays,color:CH.blue},{label:'Absent (working days)',value:absentDays,color:CH.crit}],String(present),'days present');
   const dl=k=>days.length>8?String(Number(k.slice(8))):fDay(k).split(',')[0];
@@ -811,10 +819,10 @@ function myCharts(){
 /* ---------- admin panel v2: assign work, per-employee fixed work, approvals, attendance ---------- */
 let USER_FIXED=null,ASSIGN=[],ADM_FIXED={},ADM_REQ=[],MY_REQ=[],ADM_ERR='',admLoadAt=0,adTab='overview';
 let AF={emps:[],kind:'DAILY',date:'',start:'',dl:'',dlt:'',note:'',drafts:[],src:''},AL={f:'open',emp:'all'},AT={from:'',to:'',emp:'all',dept:'All'},FX={emp:'',draft:null,for:null,dirty:false};
-function confFrom(o){return {templates:Array.isArray(o.templates)?o.templates:[],eodTime:o.eod_time||'20:00',workingDays:Array.isArray(o.working_days)&&o.working_days.length?o.working_days:[1,2,3,4,5,6],officeStart:o.office_start||'09:30',teamGoal:o.team_goal||null,switchCost:o.switch_cost??100,taskTemplates:Array.isArray(o.task_templates)?o.task_templates:[]}}
+function confFrom(o){return {templates:Array.isArray(o.templates)?o.templates:[],eodTime:o.eod_time||'20:00',workingDays:Array.isArray(o.working_days)&&o.working_days.length?o.working_days:[1,2,3,4,5,6],officeStart:o.office_start||'09:30',teamGoal:o.team_goal||null,switchCost:o.switch_cost??100,taskTemplates:Array.isArray(o.task_templates)?o.task_templates:[],meetings:Array.isArray(o.meetings)?o.meetings:[],xpPenalty:o.xp_penalty??40}}
 const nowIso=()=>new Date().toISOString();
 const empName=id=>EMPS[id]?.profile?.name||(id===SUID?S.profile?.name:'')||'Employee';
-async function loadMyFixed(){if(!sb||!SUID)return;try{const {data,error}=await sb.from('employee_settings').select('fixed_templates').eq('user_id',SUID).maybeSingle();if(error)return;USER_FIXED=data&&Array.isArray(data.fixed_templates)&&data.fixed_templates.length?data.fixed_templates:null}catch(e){}}
+async function loadMyFixed(){if(!sb||!SUID)return;try{let {data,error}=await sb.from('employee_settings').select('fixed_templates,work_hours').eq('user_id',SUID).maybeSingle();if(error){({data,error}=await sb.from('employee_settings').select('fixed_templates').eq('user_id',SUID).maybeSingle())}if(error)return;MY_HOURS=data&&data.work_hours&&data.work_hours.start?data.work_hours:null;USER_FIXED=data&&Array.isArray(data.fixed_templates)&&data.fixed_templates.length?data.fixed_templates:null}catch(e){}}
 async function loadMyRequests(rerender){if(!sb||!SUID)return;try{const {data,error}=await sb.from('fixed_requests').select('*').eq('user_id',SUID).order('created_at',{ascending:false});if(error)return;const before=JSON.stringify(MY_REQ);MY_REQ=data||[];if(rerender&&before!==JSON.stringify(MY_REQ))render()}catch(e){}}
 function closeMissed(){let ch=false;const k=today();S.tasks.forEach(t=>{if((t.assignKind==='DAILY'||t.type==='FIXED')&&t.planned<k&&isOpen(t)&&t.status!=='On Hold'){const s=t.sessions.find(x=>!x.e);if(s)s.e=Math.min(now(),istMs(t.planned,'23:59'));t.status='Missed';t.updated=now();ev('Task Missed',{taskId:t.id,text:t.title,cat:t.type==='FIXED'?'FIXED':'VARIABLE'});ch=true}});return ch}
 async function syncAssign(){
@@ -825,7 +833,7 @@ async function syncAssign(){
     let t=S.tasks.find(x=>x.assignId===a.id);
     const dl=a.kind==='WEEKLY'?(a.deadline||''):'',dt=a.kind==='WEEKLY'&&a.deadline?(a.deadline_time||''):'';
     if(!t){if(a.status==='cancelled')return;
-      t={id:uid(),assignId:a.id,type:'VARIABLE',title:a.title,planned:a.start_date,order:-1e6+S.tasks.length,status:'Pending',created:now(),updated:now(),completed:null,notes:'',sessions:[],history:[],remind:true,deadline:dl,deadlineTime:dt,assignKind:a.kind,assignNote:a.note||'',source:'Admin'};
+      t={id:uid(),assignId:a.id,type:'VARIABLE',title:a.title,planned:a.start_date,order:-1e6+S.tasks.length,status:'Pending',created:now(),updated:now(),completed:null,notes:'',sessions:[],history:[],remind:true,deadline:dl,deadlineTime:dt,assignKind:a.kind,assignNote:a.note||'',source:(a.source||'').startsWith('meeting:')?'Meeting':'Admin'};
       S.tasks.push(t);ev('Work Assigned',{taskId:t.id,text:`${a.title} (${a.kind==='DAILY'?'Daily':'Weekly'})`,cat:'VARIABLE'});fresh.push(t);ch=true;return}
     if(t.title!==a.title||t.deadline!==dl||(t.deadlineTime||'')!==dt||t.assignKind!==a.kind||(t.assignNote||'')!==(a.note||'')||(t.planned!==a.start_date&&t.status==='Pending'&&!t.sessions.length)){
       t.title=a.title;t.deadline=dl;t.deadlineTime=dt;t.assignKind=a.kind;t.assignNote=a.note||'';if(t.status==='Pending'&&!t.sessions.length)t.planned=a.start_date;t.updated=now();ch=true}
@@ -838,9 +846,10 @@ async function syncAssign(){
 }
 async function loadAdminData(force){
   if(!isSupa()||!IS_ADMIN)return;if(!force&&now()-admLoadAt<15000)return;admLoadAt=now();loadAlerts();loadGoal();
-  const [a,f,q]=await Promise.all([sb.from('assignments').select('*').order('created_at',{ascending:false}),sb.from('employee_settings').select('user_id,fixed_templates'),sb.from('fixed_requests').select('*').order('created_at',{ascending:false})]);
+  const [a,f,q]=await Promise.all([sb.from('assignments').select('*').order('created_at',{ascending:false}),sb.from('employee_settings').select('*'),sb.from('fixed_requests').select('*').order('created_at',{ascending:false})]);
   if(a.error){ADM_ERR=/assignments|schema cache|does not exist/i.test(e_msg(a.error))?'Assign work, per-employee fixed work and approvals need the admin update script (WorkQuest_Admin_Update.sql) run once in Supabase.':'Could not load assignments: '+e_msg(a.error)}else{ADM_ERR='';ASSIGN=a.data||[]}
-  if(!f.error){ADM_FIXED={};(f.data||[]).forEach(r=>{if(Array.isArray(r.fixed_templates)&&r.fixed_templates.length)ADM_FIXED[r.user_id]=r.fixed_templates})}
+  if(!f.error){ADM_FIXED={};ADM_HOURS={};(f.data||[]).forEach(r=>{if(Array.isArray(r.fixed_templates)&&r.fixed_templates.length)ADM_FIXED[r.user_id]=r.fixed_templates;if(r.work_hours&&r.work_hours.start)ADM_HOURS[r.user_id]=r.work_hours})}
+  loadMeetItems();
   if(!q.error)ADM_REQ=q.data||[];
   try{const ta=await sb.from('task_actions').select('*');if(!ta.error)ADM_ACTS=ta.data||[]}catch(e){}
   await loadLeaves();
@@ -862,7 +871,7 @@ function aStatus(a){
 const teaOf=d=>d?d.breaks.filter(b=>/tea/i.test(b.type)):[];
 function teaCell(d){const t=teaOf(d);return t.length?`<b>${t.length}</b> <span class="mut">${t.map(b=>fT(b.start)+(b.end?` (${Math.round((b.end-b.start)/6e4)}m)`:' (now)')).join(', ')}</span>`:'<span class="mut">—</span>'}
 const teaText=d=>teaOf(d).map(b=>`${fT(b.start)}${b.end?` (${Math.round((b.end-b.start)/6e4)}m)`:''}`).join(', ');
-const isLate=d=>!!(d&&d.login&&hhmm(d.login)>companyOrg().officeStart);
+const isLate=(d,st)=>{if(!d||!d.login)return false;const u=st?uidOfState(st):SUID,k=dkey(d.login),w=shiftFor(u,k);return hhmm(d.login)>w.start};
 const minsT=x=>{if(x==null)return '';x=Math.round(x);return `${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`};
 const mm=x=>x==null?'—':fT(istMs(today(),minsT(x)));
 
@@ -1065,7 +1074,7 @@ function adminSettings(){
 }
 /* ---------- v3: hold, admin actions, leave & holidays, reporting stats, weekly summary, task timeline, fixed-work upload ---------- */
 let LEAVES=[],ADM_ACTS=[],LV={emp:'',from:'',to:'',kind:'Casual leave',half:false,note:''},HD={name:'',from:'',to:''},Q={task:'',emp:'',due:'today',date:'',note:''},CAL={ym:'',sel:null};
-const LEAVE_KINDS=['Casual leave','Sick leave','Half day','Other'];
+const LEAVE_KINDS=['Casual leave','Sick leave','Other'];
 
 /* hold */
 function holdTask(t){const s=t.sessions.find(x=>!x.e);if(s)s.e=now();t.status='On Hold';t.heldAt=now();t.updated=now();ev('Task On Hold',{taskId:t.id,text:t.title,cat:t.type});save();render();toast('On hold. It carries to your list every day until completed.')}
@@ -1090,7 +1099,7 @@ function adminComplete(uid,taskId,title){ask('Mark as completed?',`"${title}" wi
 async function loadLeaves(){if(!isSupa())return;try{const r=await sb.from('leaves').select('*').order('date_from',{ascending:true});if(!r.error){const b=JSON.stringify(LEAVES);LEAVES=r.data||[];if(b!==JSON.stringify(LEAVES)&&['leave','admin','today'].includes(route()))render()}}catch(e){}}
 function offDay(uid,k){
   const h=LEAVES.find(l=>l.user_id==null&&l.status==='approved'&&l.date_from<=k&&l.date_to>=k);if(h)return {type:'holiday',label:'Holiday · '+h.kind,half:false};
-  const l=LEAVES.find(l=>l.user_id===uid&&l.status==='approved'&&l.date_from<=k&&l.date_to>=k);if(l)return {type:'leave',label:l.half_day?'Half day':l.kind,half:!!l.half_day};
+  const l=LEAVES.find(l=>l.user_id===uid&&l.status==='approved'&&l.date_from<=k&&l.date_to>=k);if(l){const ses=l.half_session||(/first half/i.test(l.kind)?'first':/second half/i.test(l.kind)?'second':'');return {type:'leave',label:l.half_day?`Half day${ses?' · '+(ses==='first'?'first half':'second half'):''}`:l.kind,half:!!l.half_day,session:ses}}
   return null;
 }
 function leaveDialog(forAdmin){
@@ -1098,12 +1107,15 @@ function leaveDialog(forAdmin){
   dialog(`<h3 style="text-transform:none;font-size:20px">${forAdmin?'Add leave for an employee':'Apply for leave'}</h3>
    ${forAdmin?`<label for="lvE">Employee</label><select id="lvE">${E.map(e=>`<option value="${esc(e.key)}">${esc(e.st.profile.name)}</option>`).join('')}</select>`:''}
    <div class="two"><div><label for="lvF">From</label><input type="date" id="lvF" value="${t}" required></div><div><label for="lvT">To</label><input type="date" id="lvT" value="${t}" required></div></div>
-   <label for="lvK">Type</label><select id="lvK">${LEAVE_KINDS.map(k=>`<option>${k}</option>`).join('')}</select>
+   <div class="two"><div><label for="lvK">Type</label><select id="lvK">${LEAVE_KINDS.map(k=>`<option>${k}</option>`).join('')}</select></div><div><label for="lvH">Duration</label><select id="lvH"><option value="">Full day</option><option value="first">Half day · first half</option><option value="second">Half day · second half</option></select></div></div>
+   <p class="mut" style="font-size:13px;margin-top:4px">First half = morning off, come in by mid-shift. Second half = leave at mid-shift.</p>
    <label for="lvN">Reason</label><input id="lvN" ${forAdmin?'':'required'} placeholder="e.g. Family function">
    <p class="mut">${forAdmin?'Added as approved.':'Your admin approves it. Approved leave days are not counted as absent.'}</p>`,f=>{
     const g=s=>f.querySelector(s).value;const from=g('#lvF'),to=g('#lvT');if(to<from){toast('“To” is before “From”');return false}
-    const kind=g('#lvK');const row={user_id:forAdmin?g('#lvE'):SUID,date_from:from,date_to:to,kind,half_day:kind==='Half day',note:g('#lvN').trim(),status:forAdmin?'approved':'pending',created_by:SUID,decided_at:forAdmin?nowIso():null};
-    sb.from('leaves').insert(row).then(({error})=>{if(error)toast(/leaves|schema cache/i.test(e_msg(error))?'Run database update v3 first':'Could not save: '+error.message);else{toast(forAdmin?'Leave added':'Leave request sent');loadLeaves().then(render)}});
+    const kind=g('#lvK'),ses=g('#lvH');if(ses&&to!==from){toast('A half day is for one date. Set "To" the same as "From".');return false}
+    const row={user_id:forAdmin?g('#lvE'):SUID,date_from:from,date_to:to,kind,half_day:!!ses,note:g('#lvN').trim(),status:forAdmin?'approved':'pending',created_by:SUID,decided_at:forAdmin?nowIso():null};if(ses)row.half_session=ses;
+    const ins=r=>sb.from('leaves').insert(r);
+    ins(row).then(res=>res.error&&ses&&/half_session/i.test(e_msg(res.error))?ins(Object.assign({},row,{half_session:undefined,kind:kind+(ses==='first'?' (first half)':' (second half)')})):res).then(({error})=>{if(error)toast(/leaves|schema cache/i.test(e_msg(error))?'Run database update v3 first':'Could not save: '+error.message);else{toast(forAdmin?'Leave added':'Leave request sent');loadLeaves().then(render)}});
   },forAdmin?'Add leave':'Send request');
 }
 function holidayDialog(){const t=today();
@@ -1795,11 +1807,38 @@ function goalDialog(){const g=org().teamGoal||{};
 const fMonth=k=>new Date(istMs(k,'12:00')).toLocaleString('en-IN',{month:'long',year:'numeric',timeZone:TZ});
 
 /* focus mode */
-function startFocus(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;if(t.status!=='In Progress')start(id);S.focus={id,until:now()+25*6e4};S.settings.snoozeUntil=S.focus.until;save();render();toast('🎯 Focus mode: 25 minutes. Reminders are paused.')}
-function stopFocus(done){const f=S.focus;if(!f)return;S.focus=null;S.settings.snoozeUntil=0;if(done){addXP(3,'Focus session');const t=S.tasks.find(x=>x.id===f.id);save();render();celebrate('Focus session done! 🎯',t?t.title:'25 minutes of deep work',3)}else{save();render();toast('Focus stopped')}}
+let ALARM=null,ACTX=null;
+function audioCtx(){try{ACTX=ACTX||new (window.AudioContext||window.webkitAudioContext)();if(ACTX.state==='suspended')ACTX.resume()}catch(e){}return ACTX}
+function startFocus(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;
+  dialog(`<div class="shoebob" aria-hidden="true">⏱️</div><h3 style="text-transform:none;font-size:22px;text-align:center">Focus timer</h3><p class="mut" style="text-align:center">${esc(t.title)}</p>
+   <div class="pgquick">${[25,45,60,90].map(n=>`<button type="button" class="chip ${n===60?'on':''}" data-fm="${n}">${n} min</button>`).join('')}</div>
+   <label for="fmC">Minutes</label><input id="fmC" type="number" min="1" max="240" value="60" inputmode="numeric">
+   <p class="mut" style="font-size:13px">Reminders pause while you focus. When time is up your buddy pops up and an alarm rings until you stop it.</p>`,
+  f=>{const m=Math.max(1,Math.min(240,Number(f.querySelector('#fmC').value)||60));audioCtx();
+    if(t.status!=='In Progress')start(id);S.focus={id,until:now()+m*6e4,mins:m};S.settings.snoozeUntil=S.focus.until;save();render();toast(`⏱️ Focus timer: ${m} minutes`)},'Start timer');
+  document.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{$('#fmC').value=b.dataset.fm;document.querySelectorAll('[data-fm]').forEach(x=>x.classList.toggle('on',x===b))});
+}
+function pauseFocus(){const f=S.focus;if(!f)return;if(f.paused){f.until=now()+f.paused;f.paused=0;S.settings.snoozeUntil=f.until;toast('Timer resumed')}else{f.paused=Math.max(0,f.until-now());S.settings.snoozeUntil=0;toast('Timer paused')}save();focusTick()}
+function stopFocus(done){const f=S.focus;if(!f)return;S.focus=null;S.settings.snoozeUntil=0;
+  if(done){const m=f.mins||25,xp=Math.max(3,Math.round(m/12));addXP(xp,`Focus ${m} min`);save();render();ringAlarm(f,xp)}else{save();render();toast('Focus stopped')}}
+function ringAlarm(f,xp){const t=S.tasks.find(x=>x.id===f.id);stopAlarm();
+  deviceNotify(`⏰ Time's up! ${f.mins||25} min done`,t?`"${t.title}" · tap to stop the alarm`:'Tap to stop the alarm');
+  const ctx=audioCtx();let on=true;const beep=()=>{if(!on||!ctx)return;const t0=ctx.currentTime;[0,.22,.44].forEach((d,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=[880,1175,1568][i];g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(.35,t0+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.2);o.connect(g).connect(ctx.destination);o.start(t0+d);o.stop(t0+d+.22)})};
+  beep();const iv=setInterval(beep,1400);const vib=setInterval(()=>{try{navigator.vibrate&&navigator.vibrate([300,120,300])}catch(e){}},1400);
+  const o=document.createElement('div');o.className='alarmov';o.setAttribute('role','alertdialog');o.setAttribute('aria-label','Focus timer finished');
+  o.innerHTML=`<div class="alarmcard"><div class="alarmpet">${S.pet?petHtml(S.pet,'yay',150):'<span style="font-size:80px">⏰</span>'}</div><div class="alarmring" aria-hidden="true">🔔</div>
+   <h3>Time's up! ${f.mins||25} min done</h3><p class="mut">${t?esc(t.title)+' · ':''}+${xp} XP</p>
+   <div class="row" style="justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px"><button class="btn g" data-al="stop">Stop alarm</button>${t&&isOpen(t)?'<button class="btn" data-al="done">Stop · mark task done</button>':''}<button class="btn ghost" data-al="more">+10 min</button></div></div>`;
+  document.body.append(o);o.querySelector('[data-al=stop]').focus();
+  ALARM={off:()=>{on=false;clearInterval(iv);clearInterval(vib);try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}o.remove();ALARM=null}};
+  o.onclick=e=>{const a=e.target.closest('[data-al]')?.dataset.al;if(!a)return;stopAlarm();
+    if(a==='done'&&t){complete?complete(t.id):null}
+    if(a==='more'&&t){S.focus={id:t.id,until:now()+10*6e4,mins:10};S.settings.snoozeUntil=S.focus.until;save();render();toast('⏱️ 10 more minutes')}}
+}
+function stopAlarm(){if(ALARM)ALARM.off()}
 function focusTick(){const el=$('#focusBar');if(!el)return;const f=S.focus;if(!f){el.classList.add('hide');return}
-  const left=f.until-now();if(left<=0)return stopFocus(true);const t=S.tasks.find(x=>x.id===f.id);
-  el.classList.remove('hide');el.innerHTML=`<span>🎯 Focus</span><b class="time">${String(Math.floor(left/6e4)).padStart(2,'0')}:${String(Math.floor(left/1e3)%60).padStart(2,'0')}</b><span class="fbt">${esc(t?t.title:'')}</span><button class="btn s ghost" data-fstop>Stop</button>`}
+  const left=f.paused||f.until-now();if(!f.paused&&left<=0)return stopFocus(true);const t=S.tasks.find(x=>x.id===f.id);
+  el.classList.remove('hide');el.innerHTML=`<span>⏱️ ${f.paused?'Paused':'Focus'}</span><b class="time">${String(Math.floor(left/6e4)).padStart(2,'0')}:${String(Math.floor(left/1e3)%60).padStart(2,'0')}</b><span class="fbt">${esc(t?t.title:'')}</span><button class="btn s ghost" data-fpause>${f.paused?'Resume':'Pause'}</button><button class="btn s ghost" data-fstop>Stop</button>`}
 
 /* voice notes */
 let REC=null;
@@ -2190,6 +2229,112 @@ function stepAnim(from,to,then){if(matchMedia('(prefers-reduced-motion: reduce)'
   const tick=t=>{const q=Math.min(1,(t-t0)/D),e=1-Math.pow(1-q,3);el.textContent=fN(Math.round(from+(to-from)*e));if(q<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);
   setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();then&&then()},250)},1700)}
 
+/* ---------- v22: working hours, XP cuts, meetings ---------- */
+let MY_HOURS=null,ADM_HOURS={},MEET_ITEMS=[];
+const DEF_END='19:00';
+function uidOfState(st){if(st===S)return SUID;for(const k in EMPS)if(EMPS[k]===st)return k;return SUID}
+function hoursFor(u){const h=(u===SUID&&!IS_ADMIN?MY_HOURS:null)||ADM_HOURS[u]||(u===SUID?MY_HOURS:null);const o=org();
+  return {start:h?.start||o.officeStart||'09:30',end:h?.end||DEF_END,days:Array.isArray(h?.days)&&h.days.length?h.days:(o.workingDays||[1,2,3,4,5,6]),custom:!!h}}
+const toMin=t=>{const [h,m]=(t||'0:0').split(':').map(Number);return h*60+(m||0)};
+function shiftFor(u,k){const h=hoursFor(u);let start=h.start,end=h.end;const off=isSupa()?offDay(u,k):null;
+  if(off&&off.half){const mid=minsT(Math.round((toMin(h.start)+toMin(h.end))/2));if(off.session==='first')start=mid;else if(off.session==='second')end=mid}
+  return {start,end,work:h.days.includes(wday(k))&&!(off&&!off.half)}}
+const f12=t=>{const [h,m]=t.split(':').map(Number);return `${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+/* XP cuts for late / missed login and forgotten logout */
+function penaltyTick(){
+  if(!isSupa()||IS_ADMIN||!S.profile||!SUID)return;const N=org().xpPenalty??40;if(!N)return;
+  S.pen=S.pen||{};const t=today();if(!S.pen.from){S.pen.from=t;save();return}
+  let changed=false;
+  for(let i=7;i>=0;i--){const k=addDays(t,-i);if(k<S.pen.from)continue;
+    const w=shiftFor(SUID,k);if(!w.work)continue;const p=S.pen[k]=S.pen[k]||{},d=S.days[k];
+    const due=istMs(k,w.start)+30*6e4;
+    if(!p.li&&now()>due){if(!d||!d.login||d.login>due){p.li=1;addXP(-N,d&&d.login?'Late login (30+ min)':'Missed login');penNote(k,d&&d.login?`Logged in after ${f12(minsT(toMin(w.start)+30))}`:'No login on a working day',N);changed=true}else{p.li=1;changed=true}}
+    if(!p.lo&&d&&d.login&&!d.logout&&k<t){p.lo=1;addXP(-N,'Forgot to log out');penNote(k,`Shift ended at ${f12(w.end)} but you didn't log out`,N);changed=true}
+    else if(!p.lo&&d&&d.logout){p.lo=1;changed=true}
+  }
+  if(changed){save();render()}
+}
+function penNote(k,why,N){const title=`−${N} XP · ${fD(k)}`;S.notifs.push({id:uid(),at:now(),kind:'penalty',title,body:why,taskIds:[],read:false});toast(`⚠️ ${title}: ${why}`)}
+/* gentle nudges before any XP is cut (when the app is open) */
+function shiftNudgeTick(){if(!isSupa()||IS_ADMIN||!S.profile)return;const k=today(),w=shiftFor(SUID,k);if(!w.work)return;const d=S.days[k],n=now();
+  const key='wq_nudge_'+k,done=(()=>{try{return JSON.parse(localStorage.getItem(key)||'{}')}catch(e){return{}}})(),mark=x=>{done[x]=1;try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}};
+  if(!done.in&&!(d&&d.login)&&n>=istMs(k,w.start)&&n<istMs(k,w.start)+30*6e4){mark('in');deviceNotify('Time to log in',`Your shift started at ${f12(w.start)}. Log in within 30 minutes to keep your XP.`);toast(`⏰ Your shift started at ${f12(w.start)}. Log in to keep your XP.`)}
+  if(!done.out&&d&&d.login&&!d.logout&&n>=istMs(k,w.end)+15*6e4){mark('out');deviceNotify("Don't forget to log out",`Your shift ended at ${f12(w.end)}. Log out today to keep your XP.`);toast(`⏰ Shift ended at ${f12(w.end)}. Don't forget to log out.`)}}
+/* admin: working hours per person */
+function adminHours(){const E=empList();const o=org();
+  return `<section class="card"><div class="row sb"><h3>Working hours</h3><span class="mut">Company default ${f12(o.officeStart||'09:30')} – ${f12(DEF_END)}</span></div>
+   <p class="mut">Late logins, reminders and XP cuts follow each person's own hours. Cut: −${o.xpPenalty??40} XP if not logged in 30 min after start, −${o.xpPenalty??40} XP for a missed logout.</p>
+   <div class="list" style="margin-top:8px">${E.map(e=>{const h=hoursFor(e.key);return `<div class="row sb" style="padding:10px 0;gap:10px;flex-wrap:wrap"><div><b>${esc(e.st.profile.name)}</b><div class="mut" style="font-size:13px">${h.days.map(x=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][x]).join(', ')}</div></div>
+     <div class="row" style="gap:8px"><span class="tag" style="${h.custom?'':'opacity:.7'}">${f12(h.start)} – ${f12(h.end)}${h.custom?'':' · default'}</span><button class="btn s" data-hrs="${esc(e.key)}">Edit</button></div></div>`}).join('')||'<p class="mut">No employees yet.</p>'}</div></section>
+   <section class="card" style="margin-top:18px"><div class="row sb" style="flex-wrap:wrap;gap:8px"><div><b>XP cut amount</b><p class="mut" style="margin:2px 0 0">For a late/missed login or a missed logout. 0 turns it off.</p></div><div class="row" style="gap:6px"><input id="penN" type="number" min="0" max="500" value="${o.xpPenalty??40}" style="width:100px" aria-label="XP cut amount"><button class="btn s" data-act="pensave">Save</button></div></div></section>`}
+function hoursDialog(u){const h=hoursFor(u);const D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  dialog(`<h3 style="text-transform:none;font-size:22px">Working hours · ${esc(empName(u))}</h3>
+   <div class="two"><div><label for="whS">Start</label><input type="time" id="whS" value="${h.start}" required></div><div><label for="whE">End</label><input type="time" id="whE" value="${h.end}" required></div></div>
+   <div class="pgquick" style="justify-content:flex-start;margin-top:8px">${[['09:30','19:00'],['09:30','19:30'],['13:00','19:00'],['10:00','18:00']].map(([a,b])=>`<button type="button" class="chip" data-whp="${a}|${b}">${f12(a)}–${f12(b)}</button>`).join('')}</div>
+   <label>Working days</label><div class="row" style="flex-wrap:wrap;gap:6px">${D.map((n,i)=>`<label class="chip" style="cursor:pointer"><input type="checkbox" value="${i}" ${h.days.includes(i)?'checked':''} style="margin-right:4px">${n}</label>`).join('')}</div>
+   ${h.custom?'<label class="row" style="gap:6px;margin-top:10px"><input type="checkbox" id="whR"> Reset to company default</label>':''}`,
+  f=>{const reset=f.querySelector('#whR')?.checked;const st=f.querySelector('#whS').value,en=f.querySelector('#whE').value;const days=[...f.querySelectorAll('input[type=checkbox][value]')].filter(x=>x.checked).map(x=>+x.value);
+    if(!reset&&(!st||!en||en<=st)){toast('End time must be after start time');return false}if(!reset&&!days.length){toast('Pick at least one working day');return false}
+    const wh=reset?null:{start:st,end:en,days};(async()=>{
+    let r=await sb.from('employee_settings').update({work_hours:wh,updated_at:nowIso()}).eq('user_id',u).select('user_id');
+    if(!r.error&&(!r.data||!r.data.length))r=await sb.from('employee_settings').upsert({user_id:u,fixed_templates:ADM_FIXED[u]||[],work_hours:wh,updated_at:nowIso()}).select('user_id');
+    if(r.error){toast(/work_hours|schema cache/i.test(e_msg(r.error))?'Run database update v8 first':'Could not save: '+r.error.message);return}
+    if(wh)ADM_HOURS[u]=wh;else delete ADM_HOURS[u];if(u===SUID)MY_HOURS=wh;render();toast(`Saved · ${empName(u)}: ${wh?f12(st)+' – '+f12(en):'company default'}`)})()},'Save hours');
+  document.querySelectorAll('[data-whp]').forEach(b=>b.onclick=()=>{const [a,c]=b.dataset.whp.split('|');$('#whS').value=a;$('#whE').value=c})}
+/* meetings */
+const DAYN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const myMeetings=()=>(org().meetings||[]).filter(m=>m.active!==false&&(IS_ADMIN||m.who==='all'||(Array.isArray(m.who)&&m.who.includes(SUID))));
+function nextOcc(m,from=now()){const t=today();for(let i=0;i<8;i++){const k=addDays(t,i);if(wday(k)!==m.day)continue;const at=istMs(k,m.time);if(at+(m.dur||30)*6e4>from)return {k,at}}return null}
+function gcalUrl(m){const n=nextOcc(m);if(!n)return '#';const fmt=ms=>{const d=new Date(ms+5.5*36e5).toISOString();return d.slice(0,19).replace(/[-:]/g,'')};
+  const by=['SU','MO','TU','WE','TH','FR','SA'][m.day];
+  return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:m.title,dates:fmt(n.at)+'/'+fmt(n.at+(m.dur||30)*6e4),ctz:'Asia/Kolkata',recur:'RRULE:FREQ=WEEKLY;BYDAY='+by,details:(m.notes?m.notes+'\n\n':'')+'Action items and reminders: https://nikkind22.github.io/workquest/#meetings'}).toString()}
+async function loadMeetItems(){if(!isSupa())return;try{let q=sb.from('assignments').select('*').like('source','meeting:%');if(!IS_ADMIN)q=q.eq('user_id',SUID);const r=await q;if(!r.error){const b=JSON.stringify(MEET_ITEMS);MEET_ITEMS=r.data||[];if(b!==JSON.stringify(MEET_ITEMS)&&route()==='meetings')render()}}catch(e){}}
+function itemStatus(a){const st=a.user_id===SUID&&!IS_ADMIN?S:EMPS[a.user_id];const t=st&&st.tasks.find(x=>x.assignId===a.id);
+  if(a.status==='cancelled')return ['Cancelled','mut'];if(t&&t.status==='Completed')return ['Done','ok'];if(a.deadline&&a.deadline<today())return ['Overdue','od'];if(t&&t.sessions.length)return ['Started','st'];return ['Open','op']}
+function meetCard(m){const n=nextOcc(m);const its=MEET_ITEMS.filter(a=>a.source==='meeting:'+m.id&&a.status!=='cancelled').sort((a,b)=>(a.deadline||'').localeCompare(b.deadline||''));
+  const who=m.who==='all'?'Everyone':(m.who||[]).map(empName).join(', ');const inDays=n?Math.round((istMs(n.k,'12:00')-istMs(today(),'12:00'))/864e5):null;
+  return `<section class="card meetc"><div class="row sb" style="gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h3 style="margin:0">📅 ${esc(m.title)}</h3>
+    <div class="mut" style="margin-top:4px">Every ${DAYN[m.day]} · ${f12(m.time)} · ${m.dur||30} min${n?` · next ${inDays===0?'today':inDays===1?'tomorrow':'in '+inDays+' days'}`:''}</div>
+    <div class="mut" style="font-size:13px">With: ${esc(who)} · reminders 1 day and 15 min before</div>${m.notes?`<div style="font-size:14px;margin-top:6px">${esc(m.notes)}</div>`:''}</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn s" href="${gcalUrl(m)}" target="_blank" rel="noopener">＋ Google Calendar</a>${IS_ADMIN?`<button class="btn s ghost" data-mtedit="${m.id}">Edit</button>`:''}</div></div>
+   <div class="row sb" style="margin-top:14px"><b>Action items</b>${IS_ADMIN?`<button class="btn s g" data-mtitem="${m.id}">+ Action item</button>`:''}</div>
+   <div class="list" style="margin-top:6px">${its.map(a=>{const [l,c]=itemStatus(a);return `<div class="row sb" style="padding:9px 0;gap:10px"><div><div>${esc(a.title)}</div><div class="mut" style="font-size:13px">👤 ${esc(empName(a.user_id))}${a.deadline?' · due '+fD(a.deadline):''}</div></div><div class="row" style="gap:6px"><span class="mtag ${c}">${l}</span>${IS_ADMIN&&l!=='Done'?`<button class="btn s ghost" data-mtdel="${a.id}" aria-label="Cancel action item">✕</button>`:''}</div></div>`}).join('')||'<p class="mut" style="margin:6px 0">No action items yet.</p>'}</div></section>`}
+function viewMeetings(){loadMeetItems();const M=myMeetings();
+  const mine=!IS_ADMIN?MEET_ITEMS.filter(a=>a.user_id===SUID&&a.status!=='cancelled'):[];
+  return `<div class="row sb"><h2>Meetings</h2>${IS_ADMIN?'<button class="btn g s" data-act="mtnew">+ New meeting</button>':''}</div>
+   ${!IS_ADMIN&&mine.length?`<section class="card" style="margin-top:16px"><h3>My action items</h3><div class="list">${mine.map(a=>{const [l,c]=itemStatus(a);return `<div class="row sb" style="padding:9px 0"><div>${esc(a.title)}<div class="mut" style="font-size:13px">${a.deadline?'Due '+fD(a.deadline):''} · also in your Daily work list</div></div><span class="mtag ${c}">${l}</span></div>`}).join('')}</div></section>`:''}
+   <div style="display:grid;gap:18px;margin-top:16px">${M.map(meetCard).join('')||`<section class="card"><p class="mut" style="margin:0">${IS_ADMIN?'No meetings yet. Create your weekly meeting to send everyone reminders.':'No meetings scheduled for you yet.'}</p></section>`}</div>`}
+async function saveMeetings(list){const r=await sb.from('org_settings').update({meetings:list,updated_at:nowIso()}).eq('id',1).select('id');
+  if(r.error){toast(/meetings|schema cache/i.test(e_msg(r.error))?'Run database update v8 first':'Could not save: '+r.error.message);return false}
+  CONF=Object.assign({},CONF||{},{meetings:list});render();return true}
+function meetDialog(id){const L=(org().meetings||[]).slice();const m=L.find(x=>x.id===id)||{id:'m'+uid(),title:'Weekly team meeting',day:1,time:'10:00',dur:45,who:'all',notes:''};const E=empList();
+  dialog(`<h3 style="text-transform:none;font-size:22px">${id?'Edit meeting':'New weekly meeting'}</h3>
+   <label for="mtT">Title</label><input id="mtT" value="${esc(m.title)}" required>
+   <div class="two"><div><label for="mtD">Every</label><select id="mtD">${DAYN.map((d,i)=>`<option value="${i}" ${i===m.day?'selected':''}>${d}</option>`).join('')}</select></div><div><label for="mtH">Time</label><input type="time" id="mtH" value="${m.time}" required></div></div>
+   <label for="mtL">Length (minutes)</label><input id="mtL" type="number" min="5" max="480" value="${m.dur||45}">
+   <label>Who attends</label><label class="row" style="gap:6px"><input type="checkbox" id="mtAll" ${m.who==='all'?'checked':''}> Everyone</label>
+   <div class="row" id="mtPick" style="flex-wrap:wrap;gap:6px;margin-top:6px">${E.map(e=>`<label class="chip" style="cursor:pointer"><input type="checkbox" value="${esc(e.key)}" ${m.who!=='all'&&(m.who||[]).includes(e.key)?'checked':''} style="margin-right:4px">${esc(e.st.profile.name)}</label>`).join('')}</div>
+   <label for="mtN">Agenda / notes</label><input id="mtN" value="${esc(m.notes||'')}" placeholder="e.g. Review last week, plan this week">
+   ${id?'<label class="row" style="gap:6px;margin-top:10px"><input type="checkbox" id="mtX"> Delete this meeting</label>':''}`,
+  f=>{const g=q=>f.querySelector(q);if(g('#mtX')?.checked){saveMeetings(L.filter(x=>x.id!==m.id)).then(ok=>ok&&toast('Meeting deleted'));return}
+    const title=g('#mtT').value.trim();if(!title){toast('Add a title');return false}
+    const who=g('#mtAll').checked?'all':[...f.querySelectorAll('#mtPick input:checked')].map(x=>x.value);if(who!=='all'&&!who.length){toast('Pick who attends');return false}
+    Object.assign(m,{title,day:+g('#mtD').value,time:g('#mtH').value,dur:Math.max(5,Math.min(480,+g('#mtL').value||45)),who,notes:g('#mtN').value.trim(),active:true});
+    const out=L.filter(x=>x.id!==m.id).concat(m);saveMeetings(out).then(ok=>ok&&toast('Meeting saved · reminders are on'))},id?'Save':'Create meeting')}
+function itemDialog(mid){const m=(org().meetings||[]).find(x=>x.id===mid);if(!m)return;const E=empList();const t=today();
+  dialog(`<h3 style="text-transform:none;font-size:22px">Action item</h3><p class="mut">${esc(m.title)}</p>
+   <label for="aiT">What needs to be done</label><input id="aiT" required placeholder="e.g. Send the Shivay Motors proposal">
+   <div class="two"><div><label for="aiW">Who will do it</label><select id="aiW">${E.map(e=>`<option value="${esc(e.key)}">${esc(e.st.profile.name)}</option>`).join('')}</select></div><div><label for="aiD">Due by</label><input type="date" id="aiD" value="${addDays(t,2)}" min="${t}" required></div></div>
+   <p class="mut" style="font-size:13px">It goes straight into their Daily work list with this due date.</p>`,
+  f=>{const g=q=>f.querySelector(q).value;const title=g('#aiT').trim(),u=g('#aiW'),due=g('#aiD');if(!title){toast('Describe the action item');return false}if(!due||due<t){toast('Pick a due date from today on');return false}
+    (async()=>{const {error}=await sb.from('assignments').insert({user_id:u,title,kind:'WEEKLY',start_date:t,deadline:due,note:'From meeting: '+m.title,source:'meeting:'+m.id,status:'active',created_by:SUID});
+    if(error){toast('Could not save: '+error.message);return}await loadMeetItems();loadAdminData(true);if(u===SUID)syncAssign();render();toast(`Assigned to ${empName(u)} · due ${fD(due)}`)})()},'Assign')}
+/* meeting reminders while the app is open (the server also sends phone reminders) */
+function meetTick(){if(!isSupa()||!S.profile)return;const n=now();
+  myMeetings().forEach(m=>{const o=nextOcc(m);if(!o)return;[[1440,'tomorrow'],[15,'in 15 minutes']].forEach(([mins,when])=>{const at=o.at-mins*6e4;if(n<at||n>at+10*6e4)return;
+    const key=`wq_mt_${m.id}_${o.k}_${mins}`;try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(e){}
+    const body=`${m.title} · ${f12(m.time)}${mins===1440?' '+DAYN[m.day]:''}`;S.notifs.push({id:uid(),at:n,kind:'meeting',title:`📅 Meeting ${when}`,body,taskIds:[],read:false});save();
+    deviceNotify(`📅 Meeting ${when}`,body);toast(`📅 Meeting ${when}: ${body}`)})})}
 /* ---------- derived ---------- */
 const curDay=(st=S)=>{const d=st.days[today()];return d&&d.login&&!d.logout?d:null};
 const openBreak=d=>d&&d.breaks.find(b=>!b.end);
@@ -2638,10 +2783,10 @@ function finishLogout(){
 }
 
 /* ---------- views ---------- */
-const NAV=[['today','Dashboard','i-home'],['tasks','Daily work','i-task'],['timeline','Timeline','i-tl'],['report','Daily report','i-rep'],['progress','Performance','i-xp'],['leave','Leave','i-cal'],['personal','Personal','i-paw'],['export','Excel export','i-xl'],['alerts','Notifications','i-bell'],['settings','Settings','i-set'],['admin','Admin','i-adm']];
+const NAV=[['today','Dashboard','i-home'],['tasks','Daily work','i-task'],['timeline','Timeline','i-tl'],['report','Daily report','i-rep'],['progress','Performance','i-xp'],['leave','Leave','i-cal'],['meetings','Meetings','i-cal'],['personal','Personal','i-paw'],['export','Excel export','i-xl'],['alerts','Notifications','i-bell'],['settings','Settings','i-set'],['admin','Admin','i-adm']];
 const BNAV=[['today','Home','i-home'],['tasks','Daily work','i-task'],['report','Report','i-rep'],['timeline','Timeline','i-tl'],['more','More','i-more']];
 const V={};
-V.leave=viewLeave;V.personal=viewPersonal;V.buddy=()=>{PTAB='buddy';return viewPersonal()};
+V.leave=viewLeave;V.meetings=viewMeetings;V.personal=viewPersonal;V.buddy=()=>{PTAB='buddy';return viewPersonal()};
 function taskItem(t,opts={}){
   const st=t.status,col=TYPE_COL[t.type];const future=t.planned>today();const canTime=!future&&isOpen(t);
   return `<div class="ti ${st==='In Progress'?'run':''} ${st==='Completed'?'done':''}">
@@ -2933,9 +3078,9 @@ function adminOverview(){
 V.admin=()=>{
   if(!showAdmin())return adminOverview();
   subscribeEmps();if(isSupa())loadAdminData();
-  const tabs=[['overview','Overview'],['performance','Performance'],['assign','Task timeline'],['attendance','Attendance'],['leave','Leave & holidays'],['fixed','Fixed work'],['buddies','Buddies'],['settings','Settings & export']];
+  const tabs=[['overview','Overview'],['performance','Performance'],['assign','Task timeline'],['attendance','Attendance'],['leave','Leave & holidays'],['hours','Working hours'],['fixed','Fixed work'],['buddies','Buddies'],['settings','Settings & export']];
   const pend=ADM_REQ.filter(r=>r.status==='pending').length;
-  const body=adTab==='buddies'?buddyWall():adTab==='assign'?adminTimeline():adTab==='leave'?adminLeave():adTab==='attendance'?adminAttendance():adTab==='fixed'?adminFixed():adTab==='settings'?adminSettings():adTab==='performance'?adminPerformance():adminOverview();
+  const body=adTab==='hours'?adminHours():adTab==='buddies'?buddyWall():adTab==='assign'?adminTimeline():adTab==='leave'?adminLeave():adTab==='attendance'?adminAttendance():adTab==='fixed'?adminFixed():adTab==='settings'?adminSettings():adTab==='performance'?adminPerformance():adminOverview();
   return `<div class="row sb"><h2>Admin panel</h2><div class="row"><span class="mut hide-sm">Live · refreshes every 30 seconds</span><button class="btn s p" data-act="wkly">Weekly summary</button></div></div>
   <div class="chips" style="margin:14px 0 18px">${tabs.map(([x,l])=>`<button class="chip ${adTab===x?'on':''}" data-adtab="${x}">${l}${x==='fixed'&&pend?` (${pend})`:''}</button>`).join('')}</div>${body}`;
 };
@@ -3037,6 +3182,7 @@ function tick(){
   if(!S.profile)return;
   if(today()!==lastDay){lastDay=today();if(ensureFixed()){save()}render()}
   remindTick();focusTick();
+  if(((tick._m=(tick._m||0)+1)%30)===1){penaltyTick();shiftNudgeTick();meetTick()}
   if(((tick._n=(tick._n||0)+1)%5)===0)updateBuddy();
   const d=S.days[today()];if(!d)return;
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
@@ -3193,7 +3339,7 @@ $('#main').addEventListener('click',e=>{const el=e.target.closest('button,[data-
 });
 $('#main').addEventListener('click',e=>{const b=e.target.closest('button,[data-act]');if(!b)return;const D=b.dataset;
   if(D.prio){const t=S.tasks.find(x=>x.id===D.prio);if(t){t.prio=t.prio==='high'?'':'high';save();render()}}
-  else if(D.pdone)complete(D.pdone);else if(D.voice)voiceDialog(D.voice);else if(D.focus)startFocus(D.focus);
+  else if(D.pdone)complete(D.pdone);else if(D.voice)voiceDialog(D.voice);else if(D.focus)startFocus(D.focus);else if(D.fpause!==undefined)pauseFocus();
   else if(D.kudos!==undefined&&b.matches('[data-kudos]'))kudosDialog(D.kudos||null);else if(D.act==='kudos')kudosDialog(null);
   else if(D.pext){const [u,id]=D.pext.split('|');extendDialog(u,id)}else if(D.preas){const [u,id]=D.preas.split('|');reassignDialog(u,id)}
   else if(D.avoice)adminVoices(D.avoice);else if(D.rcard)reportCard(D.rcard);else if(D.alseen)alertSeen(D.alseen);
@@ -3208,6 +3354,7 @@ $('#main').addEventListener('click',e=>{const b=e.target.closest('button,[data-a
   else if(D.stm){SCR_MONTH=D.stm;render()}
   else if(D.act==='stlog')screenDialog(today());else if(D.act==='stlogy')screenDialog(addDays(today(),-1));else if(D.act==='stshot')viewShot(today());
   else if(D.act==='stgoal'){const g=ST().goal;dialog(`<h3 style="text-transform:none;font-size:22px">Daily screen-time goal</h3><div class="two"><div><label for="sgH">Hours</label><input id="sgH" type="number" min="0" max="16" value="${Math.floor(g/60)}"></div><div><label for="sgM">Minutes</label><input id="sgM" type="number" min="0" max="59" value="${g%60}"></div></div>`,f=>{const v=Number(f.querySelector('#sgH').value||0)*60+Number(f.querySelector('#sgM').value||0);if(v<15){toast('Set at least 15 minutes');return false}ST().goal=v;save();render()},'Save goal')}
+  else if(D.hrs)hoursDialog(D.hrs);else if(D.act==='mtnew')meetDialog(null);else if(D.mtedit)meetDialog(D.mtedit);else if(D.mtitem)itemDialog(D.mtitem);else if(D.mtdel){const id=D.mtdel;ask('Cancel this action item?','It is removed from their Daily work list.',async()=>{const {error}=await sb.from('assignments').update({status:'cancelled'}).eq('id',id);if(error)toast('Could not cancel: '+error.message);else{await loadMeetItems();loadAdminData(true);render();toast('Action item cancelled')}},'Cancel item')}else if(D.act==='pensave'){const v=Math.max(0,Math.min(500,Number($('#penN').value)||0));sb.from('org_settings').update({xp_penalty:v,updated_at:nowIso()}).eq('id',1).then(({error})=>{if(error)toast(/xp_penalty|schema cache/i.test(e_msg(error))?'Run database update v8 first':'Could not save: '+error.message);else{CONF=Object.assign({},CONF||{},{xpPenalty:v});render();toast(v?`XP cut set to ${v}`:'XP cuts turned off')}})}
   else if(D.act==='splog')stepsDialog(today());else if(D.act==='splogy')stepsDialog(addDays(today(),-1));else if(D.act==='spgoal'){const g=STP().goal;dialog(`<h3 style="text-transform:none;font-size:22px">Daily step goal</h3><label for="sgS">Steps a day</label><input id="sgS" type="number" min="500" max="50000" step="500" inputmode="numeric" value="${g}"><div class="pgquick" style="margin-top:10px">${[4000,6000,8000,10000].map(n=>`<button type="button" class="chip" onclick="document.getElementById('sgS').value=${n}">${fN(n)}</button>`).join('')}</div>`,f=>{const v=Math.max(500,Math.min(50000,Number(f.querySelector('#sgS').value)||6000));STP().goal=v;save();render();toast('Step goal set to '+fN(v))},'Save goal')}
   else if(D.act==='bkadd')bookDialog(null);else if(D.bklog)logDialog(D.bklog);else if(D.bkedit)bookDialog(D.bkedit);
   else if(D.act==='swsave'){const v=Math.max(0,Math.min(2000,Number($('#swC').value)||0));sb.from('org_settings').update({switch_cost:v}).eq('id',1).then(({error})=>{if(error)return toast(/switch_cost|schema cache/i.test(error.message)?'Run database update v7 first':'Could not save: '+error.message);CONF=Object.assign({},CONF,{switchCost:v});render();toast(`Buddy change price: ${v} XP`)})}
@@ -3224,7 +3371,7 @@ document.addEventListener('focusout',()=>{setTimeout(()=>{if(!document.activeEle
 addEventListener('resize',()=>{if(!ROAM.hidden)roamPlace(true)});
 if(location.hostname==='localhost'){window.__bg=id=>bgHtml(id);window.__bgc=id=>BGS[id].c}if(location.hostname==='localhost')window.__pet=(p,m,z)=>petSVG({...p,color:p.color||PET_DEF_COLOR[p.type]},m,z||120);if(location.hostname==='localhost')window.__wq={save:()=>save(),setS:x=>{S=x},pull:()=>supaPull(),pendingCount:()=>pendingCount(),remindN:()=>pendingForRemind().length,loadEmps:f=>loadEmps(f),loadAdminData:f=>loadAdminData(f),get S(){return S},fixedOn:k=>fixedOn(k),today:()=>today(),addDays:(k,n)=>addDays(k,n),sb:()=>sb};
 addEventListener('hashchange',()=>{if(route()!=='admin')adminSel=null;render();scrollTo(0,0)});
-const BUILD=21;let UPD_AT=0;
+const BUILD=22;let UPD_AT=0;
 function checkUpdate(){if(inClaude||location.protocol!=='https:'||now()-UPD_AT<6e4)return;UPD_AT=now();
   fetch('./index.html',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/name="wq-build" content="(\d+)"/.exec(t);if(!m||+m[1]<=BUILD)return;
     navigator.serviceWorker?.getRegistration().then(r=>r&&r.update()).catch(()=>{});
